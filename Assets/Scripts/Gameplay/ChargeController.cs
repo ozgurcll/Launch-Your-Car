@@ -1,0 +1,138 @@
+using UnityEngine;
+using LaunchYourCar.Core;
+using LaunchYourCar.Data;
+using LaunchYourCar.Economy;
+using LaunchYourCar.Events;
+using LaunchYourCar.Input;
+
+namespace LaunchYourCar.Gameplay
+{
+    public class ChargeController : MonoBehaviour
+    {
+        [Header("Dependencies")]
+        [SerializeField] private ChargeConfigSO chargeConfig;
+        [SerializeField] private UpgradeManager upgradeManager;
+        [SerializeField] private GameplayInputReader inputReader;
+
+        [Header("Events")]
+        [SerializeField] private RunEventsSO runEvents;
+
+        private bool _isChargingPhase;
+        private bool _hasStartedCountdown;
+        private float _timeRemaining;
+        private float _needle01;
+        private float _greenTimeAccumulated;
+        private float _greenMin;
+        private float _greenMax;
+
+        public bool IsHolding => _isChargingPhase && inputReader != null && inputReader.IsHolding;
+        public float Needle01 => _needle01;
+        public bool IsInGreenZone => _needle01 >= _greenMin && _needle01 <= _greenMax;
+        public bool IsInRedZone => _needle01 > _greenMax;
+
+        private void OnEnable()
+        {
+            if (runEvents != null)
+            {
+                runEvents.PhaseChanged += HandlePhaseChanged;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (runEvents != null)
+            {
+                runEvents.PhaseChanged -= HandlePhaseChanged;
+            }
+        }
+
+        private void HandlePhaseChanged(GamePhase phase)
+        {
+            if (phase == GamePhase.Charging)
+            {
+                BeginChargeState();
+            }
+            else
+            {
+                _isChargingPhase = false;
+                _hasStartedCountdown = false;
+            }
+        }
+
+        private void BeginChargeState()
+        {
+            _isChargingPhase = true;
+            _hasStartedCountdown = false;
+            _needle01 = 0f;
+            _greenTimeAccumulated = 0f;
+
+            float duration = chargeConfig != null ? chargeConfig.DurationSeconds : 3.75f;
+            _timeRemaining = duration;
+
+            if (upgradeManager != null)
+            {
+                PlayerStats stats = upgradeManager.CurrentStats;
+                _greenMin = stats.LaunchGreenMin;
+                _greenMax = Mathf.Clamp01(stats.LaunchGreenMin + stats.LaunchGreenWidth);
+            }
+            else if (chargeConfig != null)
+            {
+                _greenMin = chargeConfig.GreenZoneMin;
+                _greenMax = Mathf.Clamp01(chargeConfig.GreenZoneMin + chargeConfig.GreenZoneBaseWidth);
+            }
+            else
+            {
+                _greenMin = 0.55f;
+                _greenMax = 0.75f;
+            }
+
+            runEvents?.RaiseChargeUpdated(_needle01, _timeRemaining, false, false, false);
+        }
+
+        private void Update()
+        {
+            if (!_isChargingPhase || Time.timeScale <= 0f || chargeConfig == null) return;
+
+            bool holding = inputReader != null && inputReader.IsHolding;
+
+            // GDD §2.1: Countdown waits for the player's first hold and never pauses once started.
+            if (!_hasStartedCountdown)
+            {
+                if (!holding) return;
+                _hasStartedCountdown = true;
+            }
+
+            float dt = Time.deltaTime;
+            float rate = holding ? chargeConfig.NeedleRiseRate : -chargeConfig.NeedleFallRate;
+            _needle01 = Mathf.Clamp01(_needle01 + rate * dt);
+
+            bool inGreen = _needle01 >= _greenMin && _needle01 <= _greenMax;
+            bool inRed = _needle01 > _greenMax;
+
+            if (inGreen)
+            {
+                _greenTimeAccumulated += dt;
+            }
+
+            _timeRemaining = Mathf.Max(0f, _timeRemaining - dt);
+            runEvents?.RaiseChargeUpdated(_needle01, _timeRemaining, inGreen, inRed, holding);
+
+            if (_timeRemaining <= 0f)
+            {
+                CompleteCharge();
+            }
+        }
+
+        private void CompleteCharge()
+        {
+            _isChargingPhase = false;
+            _hasStartedCountdown = false;
+
+            float duration = Mathf.Max(0.01f, chargeConfig.DurationSeconds);
+            float quality01 = Mathf.Clamp01(_greenTimeAccumulated / duration);
+            LaunchOutcome outcome = chargeConfig.EvaluateOutcome(quality01);
+
+            runEvents?.RaiseLaunchExecuted(outcome);
+        }
+    }
+}
