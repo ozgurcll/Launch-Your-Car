@@ -1,0 +1,182 @@
+# Launch Your Car — Art Bible v0.1
+
+Kaynak: `Assets/Concepts/concept1-3`, `concept_mechanic`, `Assets/Art/Textures/*`, `Assets/Screenshots/ArtShowcase_*`, `Docs/GDD_MVP.md`.
+Not: Oyun **3D low-poly**; "2D" işi = UI, ikon, logo, VFX sprite'ları, doku/atlas, yükleme ekranı. Karakter/çevre = düz renk (palet atlas) 3D, 2D sadece dekal/maske.
+
+## 1. Görsel Kimlik (tek cümle)
+"Roblox benzeri, yumuşak köşeli blok dünya; doygun gökyüzü-çimen-sarı üçlüsü, kalın okunaklı UI, tek ışık yönü."
+
+## 2. Renk Paleti (HEX)
+Mevcut `TEX_PaletteAtlas` (16×16 px hücre) ile uyumlu; yeni renk eklemeden önce buraya yazılır.
+
+| Rol | Ad | HEX |
+|---|---|---|
+| Zemin – Meadow üst | Çimen | `#8DE02A` (atlas'ın üst şeridindeki lime hücreyle eşleştir, doğrula) |
+| Zemin – Meadow yan | Toprak | `#9E6830` / `#D49B54` |
+| Zemin – Desert | Kum | `#F0D080` |
+| Zemin – Snow | Kar | `#F5F8FA` / `#E2E9F0` |
+| Ağaç | Yaprak koyu / açık | `#3A8A45` / `#5BB86B` |
+| Gövde/ahşap | Kahve | `#6E4420` |
+| Gökyüzü üst | Mavi | `#6CC4F2` |
+| Gökyüzü ufuk | Açık mavi | `#D8F0FF` |
+| Su | Turkuaz | `#3FC8F0` (Audit A4: şu an fazla neon) |
+| Araba gövde (starter) | Mint | `#8CE0B0` |
+| Araba gölge tonu | Mint koyu | `#67B98B` |
+| Cam | Lacivert | `#3A5F8A` / `#6392C2` |
+| Lastik / kontur | Koyu | `#1C212A` / `#12161D` |
+| Jant / vurgu | Sarı | `#FFD600` / `#FFC400` |
+| Aksiyon (nitro/uyarı) | Turuncu | `#FF6F1A` / `#FF8A1E` |
+| Tehlike / kırmızı bölge | Kırmızı | `#E53935` / `#FF3838` |
+| Başarı / yeşil bölge | Yeşil | `#39D353` |
+| Nitro/enerji | Camgöbeği | `#18F2FF` |
+| UI panel | Gece mavisi | `#232B38` / `#333C4A` / `#526075` |
+| UI metin | Beyaz | `#FFFFFF` (kontur `#12161D`) |
+
+**Kural:** Bir sahnede ≤ 6 ana renk ailesi; vurgu renkleri (sarı/turuncu/kırmızı/camgöbeği) ekranın ≤ %10'unda.
+**Değer hiyerarşisi:** Oyuncu araba (en yüksek kontrast + doygunluk) > etkileşimli objeler (coin, fuel, rampa) > engeller > dekor > zemin/gökyüzü (en düşük).
+
+## 3. Işık / Gölge
+- Tek yönlü güneş: **sol-üst-ön**, yaklaşık Euler (50°, −30°, 0).
+- Gölge: yumuşak **blob shadow** (`TEX_BlobShadow`), alfa max %45, renk `#12161D`. Gerçek gölge yok (mobil).
+- Yüzey gölgelemesi: üst yüzey en açık, ön yüz −%15, yan yüz −%30 değer (palet atlasında açık/koyu çiftleri kullan).
+- Ambient: gökyüzü rengine hafif mavi (`#B8D8F0`), karanlık ton asla saf siyah olmaz.
+- Ufuk: sis `#D8F0FF`, yoğunluk düşük; kamera mesafesinde zemin–gökyüzü geçişi yumuşak.
+
+## 4. Çizgi (Outline) ve Doku Dili
+- 3D model: kontur yok, bevel (yuvarlatılmış kenar) ile okunaklılık. Araba için opsiyonel inverted-hull outline: 1.5–2 px ekran kalınlığı, `#12161D`.
+- UI: kontur dış **4 px @1080p** (`#12161D`), metin gölgesi alt-yön **3 px**.
+- Doku: yüzeyde sadece `TEX_BlockyStudMask` tipi tekrar eden "stud" deseni, düşük kontrast (±8% değer). Gürültü/fotoğraf dokusu yok.
+- Şekil dili: yuvarlak-kare (köşe yarıçapı = kısa kenarın %15–25), UI'da pill/rounded-rect.
+
+## 5. Siluet ve Okunabilirlik
+- Test: Her asset 64 px'e küçültülüp siyah doldurulduğunda tanınmalı.
+- Engeller (cone/crate/wall) araba renginden (mint) ve zeminden belirgin ayrılır: turuncu, kahverengi-sarı, gri-mavi.
+- Toplanabilirler (coin sarı, fuel kırmızı-sarı) hafif parlayan + dönen; her zaman açık zemin üzerinde koyu kontur.
+- Rampa/booster: zeminden %25 daha açık/doygun, booster `#FFD600` ok deseni (`TEX_BoostChevron`).
+- Uzakta (>60 m) detaylar kaybolur; yalnızca ana renk blokları kalmalı.
+
+## 6. UI Hiyerarşisi
+1. Şarj kadranı / geri sayım (merkez-alt, en büyük)
+2. Mesafe (üst-orta, 48–56 pt)
+3. Benzin + nitro (alt köşeler, ≥ 96×96 px dokunma alanı)
+4. "END RUN HERE" / Yükselt butonları (sonuç ekranında tek baskın CTA)
+5. Bölge adı (geçişte 2 sn, üst-orta, ≤ 1 satır)
+- Font: kalın, yuvarlak sans (örn. Lilita One / Fredoka Bold), tek aile.
+- Metin kontrastı ≥ 7:1; beyaz + koyu kontur; sarı metin sadece koyu panel üstünde.
+- Süsleme yok: panel kenarı + ikon + sayı yeterli. Parıltı yalnızca durum bildirir (yeşil bölge, rekor).
+
+## 7. Unity Teknik Standartları
+
+### 7.1 Genel
+- Kamera referansı: **Canvas Scaler → Scale With Screen Size, 1080×1920 (portrait) veya 1920×1080 (landscape — tek yönü kilitle), Match 0.5**.
+- UI sprite **PPU = 100** (1 px = 0.01 birim; UI için önemsiz), dünya-uzayı 2D efekt sprite'ları **PPU = 128**.
+- Boyutlar **Power of Two** (veya 4'ün katı); atlas başına max **2048×2048** (mobil güvenli).
+- Sprite Atlas: `UI_Common`, `UI_Icons`, `VFX_Sprites`, ayrı **Include in Build + Allow Rotation off + Tight Packing off + Padding 4**.
+
+### 7.2 Import Settings
+
+| Asset türü | Texture Type | Filter | Mipmaps | Compression (iOS / Android) | PPU | Diğer |
+|---|---|---|---|---|---|---|
+| Palet atlas (3D albedo) | Default | **Point** | Kapalı | **None / Normal** (bandsız renk) | – | Wrap Clamp, sRGB on, Max 256 |
+| UI sprite / ikon | Sprite (2D and UI) | Bilinear | Kapalı | ASTC 6×6 / ASTC 6×6 (keskin kenar için ikon: 4×4) | 100 | Mesh Type **Full Rect** (9-slice için) |
+| UI logo / büyük arka plan | Sprite | Bilinear | Kapalı | ASTC 6×6 | 100 | Max 2048 |
+| VFX sprite (alev, duman, chevron) | Default veya Sprite | Bilinear | **Açık** (dünya uzayı) | ASTC 6×6 | 128 | Alpha Is Transparency, **Premultiply** yok |
+| Blob shadow | Default | Bilinear | Kapalı | ASTC 6×6 | – | Wrap Clamp, alfa kanalı |
+| Tiling doku (stud mask) | Default | Bilinear | **Açık** | ASTC 6×6 | – | Wrap **Repeat**, Aniso 1 |
+| Loading/Splash | Sprite | Bilinear | Kapalı | ASTC 8×8 (büyük görsel) | 100 | Max 2048 |
+
+### 7.3 Pivot
+- Dünya sprite'ları (ağaç, tabela, dekal): **Bottom Center** (0.5, 0).
+- Coin/fuel ikon efektleri, VFX: **Center** (0.5, 0.5).
+- UI butonları/paneller: Center; ibre (needle): **Custom (0.5, 0.1)** — dönme ekseni tabanda.
+- Hız çizgileri: Left Center (0, 0.5).
+
+### 7.4 9-Slice ve Pivot Tablosu (Üretilen UI Kit — `Assets/Art/UI/`)
+
+Tüm UI sprite'ları: **Texture Type:** `Sprite (2D and UI)`, **Sprite Mode:** `Single`, **PPU:** `100`, **Filter Mode:** `Bilinear`, **Mipmaps:** `Kapalı`, **Alpha Is Transparency:** `Açık`, **Mesh Type:** `Full Rect`, **Compression:** `ASTC 6×6` (ikonlar için keskin kenar istenirse `ASTC 4×4`).
+
+#### `Assets/Art/UI/Panels/` (9-Slice Ready, Metinsiz — TMP ile kullanılır)
+
+| Sprite | Boyut | 9-Slice Border (L, B, R, T) | Image Type | Kullanım |
+|---|---|---|---|---|
+| `UI_Btn_Primary.png` | 256×128 | 40, 48, 40, 40 | Sliced | Ana CTA ("Yükselt", "Tekrar Fırlat") |
+| `UI_Btn_Success.png` | 256×128 | 40, 48, 40, 40 | Sliced | Alınabilir yükseltme / "Başla" |
+| `UI_Btn_Danger.png` | 256×128 | 40, 48, 40, 40 | Sliced | "END RUN HERE" (sol alt) |
+| `UI_Btn_Action_Yellow.png` | 256×256 | 36, 44, 36, 36 | Sliced | Ödüllü Reklam / "EXTRA FUEL" (sağ alt) |
+| `UI_Btn_Action_Red.png` | 256×256 | 36, 44, 36, 36 | Sliced | "NITRO" aksiyon butonu (sağ alt) |
+| `UI_Btn_Action_Dark.png` | 256×256 | 36, 44, 36, 36 | Sliced | "NITRO REFILL" / pasif aksiyon |
+| `UI_Panel_Dark.png` | 256×256 | 48, 48, 48, 48 | Sliced | Sonuç ekranı & Garaj ana paneli |
+| `UI_Panel_Card.png` | 256×128 | 32, 32, 32, 32 | Sliced | Upgrade satır kartları / skor satırları |
+| `UI_Pill_Badge.png` | 256×96 | 44, 24, 44, 24 | Sliced | Coin sayacı, Best rozeti, Bölge bandı |
+| `UI_Bar_Frame.png` | 256×64 | 28, 20, 28, 20 | Sliced | Benzin / yükleme barı çerçevesi |
+| `UI_Bar_Fill.png` | 128×48 | 20, 16, 20, 16 | Sliced / Filled (Horizontal) | Beyaz dolgu — Unity Image Color ile boyanır: Yeşil `#39D353` → Sarı `#FFD600` → Kırmızı `#E53935` |
+
+#### `Assets/Art/UI/Gauge/` (Modüler Şarj Kadranı)
+
+| Sprite | Boyut | Pivot | Image Type | Not |
+|---|---|---|---|---|
+| `UI_Gauge_Bg.png` | 512×256 | Center (0.5, 0.5) | Simple | Koyu gövde + 11 kademe çizgisi |
+| `UI_Gauge_ArcFill.png` | 512×256 | Center (0.5, 0.5) | Filled → Radial 180 (Bottom) | Beyaz yay; yeşil bölge (`#39D353`) ve kırmızı bölge (`#E53935`) için iki katman olarak renklendirilir |
+| `UI_Gauge_Needle.png` | 64×256 | **Custom (0.5, 0.125)** | Simple | Tabandaki göbek merkezinden döner (−90° .. +90°) |
+
+#### `Assets/Art/UI/Icons/` (256×256 Şeffaf PNG, Pivot Center, `#12161D` Kontur)
+- **HUD & Sistem:** `ICON_Coin`, `ICON_FuelCan`, `ICON_NitroFlame`, `ICON_Rocket`, `ICON_Trophy`, `ICON_VideoAd`, `ICON_Gear` (Ayarlar), `ICON_Pause` (Duraklat)
+- **Upgrade:** `ICON_Speedometer` (`speed`), `ICON_Launch` (`launch`), `ICON_Wings` (`wings`), `ICON_BigTire` (`big_tires`) — ayrıca `fuel` için `ICON_FuelCan`, `income` için `ICON_Coin`, `nitro` için `ICON_NitroFlame`.
+
+#### `Assets/Art/UI/Banners/` (512×128, Tier Başlık Kurdeleleri — TMP ile kullanılır)
+- `UI_Banner_Weak.png` (gri-lacivert), `UI_Banner_Good.png` (gök mavisi), `UI_Banner_Great.png` (yeşil + 2 yıldız), `UI_Banner_Perfect.png` (altın-turuncu + 4 yıldız).
+- **Image Type:** `Simple` (veya genişlik değişecekse `Sliced`, Border: `128, 24, 128, 24`).
+
+#### `Assets/Art/UI/VFX/` (Beyaz Renklendirilebilir UI Efektleri)
+- `UI_Glow_Soft.png` (`256×256`, yumuşak dairesel parlama — yeşil bölge `#39D353`, altın `#FFD600`, nitro `#18F2FF` ile boyanır; Compression: `None` veya `ASTC 4×4` önerilir).
+- `UI_Glow_Starburst.png` (`512×512`, 12 ışınlı dönen starburst — `PERFECT!` ve `NEW BEST!` arkasında düşük hızda döndürülür).
+
+#### `Assets/Art/UI/Controls/` (Ayarlar Toggle Bileşenleri)
+- `UI_Toggle_Track.png` (`128×64`, `Sliced`, Border: `30, 16, 30, 16` — beyaz taban; Unity Image Color ile Açık: `#39D353`, Kapalı: `#333C4A`).
+- `UI_Toggle_Knob.png` (`64×64`, `Simple`, Pivot Center — açma/kapama topuzu).
+
+Kural: köşe yarıçapı < border; ortadaki alan düz renk/gradyan (desen yok).
+
+## 8. Asset Listesi (üretim backlog'u)
+
+**Var:** `TEX_PaletteAtlas`, `TEX_BlobShadow`, `TEX_BoostChevron`, `TEX_BlockyStudMask`.
+
+| Kategori | Asset | Boyut | Öncelik |
+|---|---|---|---|
+| Logo | `LOGO_Main` (2:1), `ICON_App` 1024² (ve adaptive 432² safe-zone) | 1024×512 / 1024² | P0 |
+| Yükleme | `SCR_Loading` (araba + yol + ilerleme barı) | 2048×1024 | P1 |
+| HUD | Şarj kadranı (zemin, yeşil bölge, ibre), benzin ikonu, nitro ikonu, END RUN butonu | 512²/256² | P0 |
+| HUD | Coin, fuel can ikonları | 128² | P0 |
+| Sonuç | Panel, tier başlıkları (Weak/Good/Great/PERFECT), "NEW BEST" bandı | 512×128 | P0 |
+| Upgrade | fuel / speed / income / launch / wings / big_tires / nitro ikonları | 128² | P0 |
+| Dünya | Mesafe tabelası dekalı, cone/crate/wall_low dekalleri | 256² | P1 |
+| VFX | Hız çizgisi, duman puff, kıvılcım, konfeti, nitro alev (sprite sheet 4×4) | 512² / 1024² | P1 |
+| Bölge | Meadow/Desert/Snow başlık banner'ları | 512×128 | P2 |
+
+## 9. Üretim Promptları (görsel üretim araçları için)
+Ortak sonek: *"flat shaded low-poly mobile game UI, rounded chunky shapes, thick dark navy outline #12161D, soft top-left light, saturated cheerful palette, no text, no photo texture, transparent background, centered, 1:1"*
+
+- **Logo:** "Game logo 'LAUNCH YOUR CAR', chunky rounded sans, yellow #FFD600 letters with orange #FF6F1A bottom shade, dark navy outline, a mint green monster truck jumping through the letter 'A', sky blue burst behind. + ortak sonek"
+- **App ikonu:** "App icon, mint green blocky monster truck mid-air with rocket exhaust, bright sky gradient #6CC4F2 to #D8F0FF, bold simple shapes readable at 48px, full-bleed square."
+- **Yükleme ekranı:** "Loading screen, wide shot, blocky green meadow road floating over turquoise ocean, mint truck on a ramp, distant desert and snowy zones, empty area at bottom for progress bar, no text."
+- **Şarj kadranı:** "Semi-circular tachometer gauge, dark panel #232B38, green zone #39D353 arc, red zone #E53935 arc, orange needle, thick outline, glossy highlight, layered parts separate."
+- **Upgrade ikonları (set):** "Set of 7 matching icons: fuel can, speedometer, coin stack, launch pad, wings, big tire, nitro tank; same outline thickness, same light direction, one accent color each, on rounded square badge."
+
+## 10. Tutarlılık Denetimi (Audit)
+
+| # | Seviye | Bulgu | Önerilen düzeltme |
+|---|---|---|---|
+| A1 | Yüksek | `TEX_PaletteAtlas` 256² ama paletin sadece alt 32 px şeridi dolu, kalanı **magenta (#FF00FF)** placeholder. UV hatası = pembe yüzey, 64 KB boşa. | Atlas'ı 16×… küçült (64×32) ya da magentayı paletteki nötr renk yap; mipmap kapalı olduğu için Point + Clamp doğru. |
+| A2 | Yüksek | Showcase'te ufuk çizgisinde **koyu gri bant** (skybox altı/boş arka plan) ve su düzlemi bitiyor; konsept referansta ufuk açık mavi, sisli. | Su düzlemini ufuka kadar büyüt ya da fog rengini `#D8F0FF` yap, kamera Background rengini aynıla. |
+| A3 | Orta | Araba gövdesi mint (`#8CE0B0`), çimen yeşil; showcase'te çimen konsepttekinden daha soluk/kaynıyor. Araba–zemin kontrastı düşme riski. | Çimen sarımsı-lime, araba mint-soğuk; birbirinden ≥ 40° hue ayrımı. |
+| A4 | Orta | Su fazla neon (`#3FC8F0`+ beyaz-mavi lekeler), düz renk lekeleri "UI" gibi okunuyor, yoldan dikkat çekiyor. | Doygunluğu −15%, lekeleri kaldır/çok düşük kontrast yap; yol ve araba öne çıksın. |
+| A5 | Orta | `BoostChevron` ve `BlockyStudMask` mipmap açık, `alphaIsTransparency` kapalı; chevron alfa kullanıyorsa kenarlarda halo çıkar. | Chevron: Alpha Is Transparency **açık**. |
+| A6 | Orta | `BlobShadow` Wrap=Clamp doğru, ama Default Compression (`Normal Quality`) alfa gradyanında banding yapabilir. | Compression `None` (128² küçük) — **uygulandı**. |
+| A7 | Düşük | Concept'te UI bol detaylı (liderlik çubuğu, avatar, kuponlar); MVP kapsamı dışı. HUD kalabalığı okunurluğu düşürür. | MVP HUD'ı §6'daki 5 öğeyle sınırla. |
+| A8 | Düşük | Showcase ölçeği: yol çok ince/uzun, araba tarafından bakınca detay kaybı; ağaç/palmiye boyutu tutarsız (palmiye ağaçtan büyük/küçük karışık). | Dünya ölçek tablosu: araba 1.0 birim = 1 "blok"; ağaç 3×, cone 0.5×, palmiye 3.5× blok. |
+| A9 | Düşük | Dosya adlandırma: `TEX_`, `concept1` karışık. | `TEX_` (3D), `UI_`, `ICON_`, `VFX_`, `SCR_`, `LOGO_` önekleri; PascalCase. |
+
+## 11. Sonraki Adımlar
+1. A1, A2, A4 düzeltmeleri (en görünür hatalar).
+2. P0 UI sprite setini üret (promptlar §9), sonra Sprite Atlas + import preset'leri kur.
+3. Import preset'lerini Unity'de `Presets` olarak kaydet (§7.2 tablosu) — istersen ayar dosyalarını (.meta) ben güncelleyebilirim; C# yazmam.

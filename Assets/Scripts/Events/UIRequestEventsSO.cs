@@ -1,0 +1,37 @@
+using System;
+using UnityEngine;
+
+namespace LaunchYourCar.Events
+{
+    [CreateAssetMenu(fileName = "UIRequestEvents", menuName = "LaunchYourCar/Events/UI Request Events")]
+    public class UIRequestEventsSO : ScriptableObject
+    {
+        public event Action LaunchFromGarageRequested;
+        public event Action LaunchAgainRequested;
+        public event Action ReturnToGarageRequested;
+        public event Action PauseRequested;
+        public event Action ResumeRequested;
+        public event Action RestartRunRequested;
+        public event Action EndRunRequested;
+        public event Action NitroActivateRequested;
+        public event Action NitroRefillRequested;
+        public event Action ExtraFuelAdRequested;
+        public event Action<string> UpgradeBuyRequested;
+        public event Action<bool> SoundToggleChanged;
+        public event Action<bool> HapticsToggleChanged;
+
+        public void RaiseLaunchFromGarage() => LaunchFromGarageRequested?.Invoke();
+        public void RaiseLaunchAgain() => LaunchAgainRequested?.Invoke();
+        public void RaiseReturnToGarage() => ReturnToGarageRequested?.Invoke();
+        public void RaisePause() => PauseRequested?.Invoke();
+        public void RaiseResume() => ResumeRequested?.Invoke();
+        public void RaiseRestartRun() => RestartRunRequested?.Invoke();
+        public void RaiseEndRun() => EndRunRequested?.Invoke();
+        public void RaiseNitroActivate() => NitroActivateRequested?.Invoke();
+        public void RaiseNitroRefill() => NitroRefillRequested?.Invoke();
+        public void RaiseExtraFuelAd() => ExtraFuelAdRequested?.Invoke();
+        public void RaiseUpgradeBuy(string upgradeId) => UpgradeBuyRequested?.Invoke(upgradeId);
+        public void RaiseSoundToggle(bool enabled) => SoundToggleChanged?.Invoke(enabled);
+        public void RaiseHapticsToggle(bool enabled) => HapticsToggleChanged?.Invoke(enabled);
+    }
+}
