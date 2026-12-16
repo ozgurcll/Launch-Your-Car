@@ -10,6 +10,10 @@ namespace LaunchYourCar.UI
     {
         [Header("Dependencies")]
         [SerializeField] private UpgradeManager upgradeManager;
+        [SerializeField] private MissionManager missionManager;
+        [SerializeField] private SkillTreeManager skillTreeManager;
+        [SerializeField] private PrestigeManager prestigeManager;
+        [SerializeField] private Vehicle.VehicleVisualHost vehicleVisualHost;
 
         [Header("Events")]
         [SerializeField] private EconomyEventsSO economyEvents;
@@ -21,6 +25,20 @@ namespace LaunchYourCar.UI
         [SerializeField] private Button launchButton;
         [SerializeField] private Button settingsButton;
 
+        [Header("Action Dock & Separate Panels")]
+        [SerializeField] private Button tabUpgradesButton;
+        [SerializeField] private Button tabCarsButton;
+        [SerializeField] private Button tabMissionsButton;
+        [SerializeField] private Button closeCarsButton;
+        [SerializeField] private Button closeMissionsButton;
+        [SerializeField] private Button missionsDimmerButton;
+        [SerializeField] private GameObject tabUpgradesContent;
+        [SerializeField] private GameObject tabCarsContent;
+        [SerializeField] private GameObject tabMissionsContent;
+        [SerializeField] private GameObject upgradesNotifyDot;
+        [SerializeField] private GameObject carsNotifyDot;
+        [SerializeField] private GameObject missionsNotifyDot;
+
         [Header("Upgrade Cards")]
         [SerializeField] private UpgradeCardView[] upgradeCards;
 
@@ -31,6 +49,12 @@ namespace LaunchYourCar.UI
         {
             if (launchButton != null) launchButton.onClick.AddListener(HandleLaunchClicked);
             if (settingsButton != null) settingsButton.onClick.AddListener(HandleSettingsClicked);
+            if (tabUpgradesButton != null) tabUpgradesButton.onClick.AddListener(HandleOpenSkillTreeClicked);
+            if (tabCarsButton != null) tabCarsButton.onClick.AddListener(() => SelectTab(1));
+            if (tabMissionsButton != null) tabMissionsButton.onClick.AddListener(() => SelectTab(2));
+            if (closeCarsButton != null) closeCarsButton.onClick.AddListener(CloseAllSubPanels);
+            if (closeMissionsButton != null) closeMissionsButton.onClick.AddListener(CloseAllSubPanels);
+            if (missionsDimmerButton != null) missionsDimmerButton.onClick.AddListener(CloseAllSubPanels);
 
             if (upgradeCards != null)
             {
@@ -48,8 +72,12 @@ namespace LaunchYourCar.UI
                 economyEvents.CoinsChanged += HandleCoinsChanged;
                 economyEvents.BestDistanceChanged += HandleBestDistanceChanged;
                 economyEvents.UpgradePurchased += HandleUpgradePurchased;
+                economyEvents.MissionsChanged += RefreshNotifyDots;
+                economyEvents.VehiclePurchased += HandleVehicleUpdated;
+                economyEvents.PrestigeCompleted += HandlePrestigeUpdated;
             }
 
+            CloseAllSubPanels();
             RefreshAll();
         }
 
@@ -57,12 +85,38 @@ namespace LaunchYourCar.UI
         {
             if (launchButton != null) launchButton.onClick.RemoveListener(HandleLaunchClicked);
             if (settingsButton != null) settingsButton.onClick.RemoveListener(HandleSettingsClicked);
+            if (tabUpgradesButton != null) tabUpgradesButton.onClick.RemoveAllListeners();
+            if (tabCarsButton != null) tabCarsButton.onClick.RemoveAllListeners();
+            if (tabMissionsButton != null) tabMissionsButton.onClick.RemoveAllListeners();
+            if (closeCarsButton != null) closeCarsButton.onClick.RemoveListener(CloseAllSubPanels);
+            if (closeMissionsButton != null) closeMissionsButton.onClick.RemoveListener(CloseAllSubPanels);
+            if (missionsDimmerButton != null) missionsDimmerButton.onClick.RemoveListener(CloseAllSubPanels);
 
             if (economyEvents != null)
             {
                 economyEvents.CoinsChanged -= HandleCoinsChanged;
                 economyEvents.BestDistanceChanged -= HandleBestDistanceChanged;
                 economyEvents.UpgradePurchased -= HandleUpgradePurchased;
+                economyEvents.MissionsChanged -= RefreshNotifyDots;
+                economyEvents.VehiclePurchased -= HandleVehicleUpdated;
+                economyEvents.PrestigeCompleted -= HandlePrestigeUpdated;
+            }
+        }
+
+        public void CloseAllSubPanels()
+        {
+            SelectTab(-1);
+        }
+
+        public void SelectTab(int tabIndex)
+        {
+            if (tabUpgradesContent != null) tabUpgradesContent.SetActive(tabIndex == 0);
+            if (tabCarsContent != null) tabCarsContent.SetActive(tabIndex == 1);
+            if (tabMissionsContent != null) tabMissionsContent.SetActive(tabIndex == 2);
+
+            if (tabIndex != 1)
+            {
+                vehicleVisualHost?.RestoreEquippedVehicle();
             }
         }
 
@@ -73,7 +127,36 @@ namespace LaunchYourCar.UI
             UpdateCoinsDisplay(upgradeManager.Coins);
             HandleBestDistanceChanged(upgradeManager.BestDistanceMeters);
             RefreshCards();
+            RefreshNotifyDots();
         }
+
+        private void RefreshNotifyDots()
+        {
+            if (upgradesNotifyDot != null)
+            {
+                bool skillReady = (skillTreeManager != null && skillTreeManager.HasAnyAffordableNode()) ||
+                                  (prestigeManager != null && prestigeManager.CanPrestige);
+                upgradesNotifyDot.SetActive(skillReady);
+            }
+
+            if (carsNotifyDot != null && upgradeManager != null)
+            {
+                carsNotifyDot.SetActive(upgradeManager.HasAnyAffordableUnlockedVehicle());
+            }
+
+            if (missionsNotifyDot != null && missionManager != null)
+            {
+                missionsNotifyDot.SetActive(missionManager.HasAnyClaimableMission());
+            }
+        }
+
+        private void HandleOpenSkillTreeClicked()
+        {
+            CloseAllSubPanels();
+            uiRequests?.RaiseOpenSkillTree();
+        }
+        private void HandlePrestigeUpdated(int _, int __) => RefreshAll();
+        private void HandleVehicleUpdated(string _) => RefreshNotifyDots();
 
         private void RefreshCards()
         {

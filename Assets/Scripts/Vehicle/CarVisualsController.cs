@@ -31,27 +31,79 @@ namespace LaunchYourCar.Vehicle
         [SerializeField] private EconomyEventsSO economyEvents;
 
         [Header("Visual Tuning")]
-        [SerializeField] private float maxRollAngle = 10f;
+        [SerializeField] private float defaultRollAngle = 9f;
         [SerializeField] private float maxAirPitchAngle = 24f;
         [SerializeField] private float wheelRadius = 0.56f;
         [SerializeField] private float chargeShakeAmplitude = 0.04f;
         [SerializeField] private float wingFoldedAngle = 45f;
         [SerializeField] private float blobShadowGroundY = 0.03f;
+        [SerializeField] private float landingSquashDuration = 0.16f;
+
+        [Header("Nitro Flame Visual Tier Colors (GDD v1.0 §5.2)")]
+        [SerializeField] private Color nitroTier1Color = new Color(1.0f, 0.45f, 0.1f, 1f);
+        [SerializeField] private Color nitroTier2Color = new Color(0.1f, 0.9f, 1.0f, 1f);
+        [SerializeField] private Color nitroTier3Color = new Color(0.85f, 0.35f, 1.0f, 1f);
 
         private MeshFilter[] _wheelMeshFilters;
         private Vector3 _bodyRestLocalPos;
-        private Vector3 _blobBaseScale;
+        private Vector3 _bodyRestLocalScale = Vector3.one;
+        private Vector3 _blobBaseScale = Vector3.one;
         private GamePhase _phase;
         private bool _isHoldingCharge;
         private float _chargeNeedle01;
         private float _currentRoll;
         private float _currentPitch;
         private float _wingDeploy01;
+        private float _squashTimer;
+        private float _activeRollAngle = 9f;
+        private float _activeLandingSquash = 0.9f;
 
         private void Awake()
         {
             if (carController == null) carController = GetComponent<CarController>();
-            if (bodyTransform != null) _bodyRestLocalPos = bodyTransform.localPosition;
+            CacheBodyAndWheels();
+        }
+
+        public void BindVehicleModel(GameObject modelRoot)
+        {
+            if (modelRoot == null) return;
+
+            Transform root = modelRoot.transform;
+            bodyTransform = root.Find("Body");
+            blobShadowTransform = root.Find("BlobShadow");
+
+            wheelTransforms = new[]
+            {
+                root.Find("Wheel_FL"),
+                root.Find("Wheel_FR"),
+                root.Find("Wheel_RL"),
+                root.Find("Wheel_RR")
+            };
+
+            Transform wL = root.Find("Slot_Wing_L");
+            Transform wR = root.Find("Slot_Wing_R");
+            Transform nL = root.Find("Slot_Nitro_L");
+            Transform nR = root.Find("Slot_Nitro_R");
+            wingLeft = wL != null ? wL.gameObject : null;
+            wingRight = wR != null ? wR.gameObject : null;
+            nitroLeft = nL != null ? nL.gameObject : null;
+            nitroRight = nR != null ? nR.gameObject : null;
+
+            exhaustSmokeVfx = FindDeepParticle(root, "VFX_ExhaustSmoke");
+            nitroFlameLeftVfx = FindDeepParticle(root, "VFX_NitroFlame_L");
+            nitroFlameRightVfx = FindDeepParticle(root, "VFX_NitroFlame_R");
+            landingDustVfx = FindDeepParticle(root, "VFX_LandingDust");
+
+            CacheBodyAndWheels();
+        }
+
+        private void CacheBodyAndWheels()
+        {
+            if (bodyTransform != null)
+            {
+                _bodyRestLocalPos = bodyTransform.localPosition;
+                _bodyRestLocalScale = bodyTransform.localScale;
+            }
             if (blobShadowTransform != null) _blobBaseScale = blobShadowTransform.localScale;
 
             if (wheelTransforms != null && wheelTransforms.Length > 0)
@@ -132,6 +184,7 @@ namespace LaunchYourCar.Vehicle
             {
                 SetParticlePlaying(nitroFlameLeftVfx, false);
                 SetParticlePlaying(nitroFlameRightVfx, false);
+                _squashTimer = 0f;
             }
         }
 
@@ -148,12 +201,10 @@ namespace LaunchYourCar.Vehicle
             SetParticlePlaying(nitroFlameRightVfx, isActive);
         }
 
-        private void HandleCarLanded(float _)
+        private void HandleCarLanded(float impactSpeed)
         {
-            if (landingDustVfx != null)
-            {
-                landingDustVfx.Play();
-            }
+            if (landingDustVfx != null) landingDustVfx.Play();
+            if (impactSpeed > 2.5f) _squashTimer = landingSquashDuration;
         }
 
         private static void SetParticlePlaying(ParticleSystem ps, bool shouldPlay)
@@ -171,18 +222,28 @@ namespace LaunchYourCar.Vehicle
 
         public void ApplyEquipmentVisuals(PlayerStats stats)
         {
-            bool hasWings = stats.WingsLevel > 0;
+            _activeRollAngle = stats.RollAngleDeg > 0.1f ? stats.RollAngleDeg : defaultRollAngle;
+            _activeLandingSquash = stats.LandingSquash > 0.1f ? stats.LandingSquash : 0.9f;
+
+            bool hasWings = stats.WingsLevel > 0 || stats.PerkType == VehiclePerkType.AfterburnerWings;
             if (wingLeft != null) wingLeft.SetActive(hasWings);
             if (wingRight != null) wingRight.SetActive(hasWings);
 
-            bool hasNitro = stats.NitroLevel > 0;
+            bool hasNitro = stats.NitroLevel > 0 || stats.NitroMaxCharges > 0;
             if (nitroLeft != null) nitroLeft.SetActive(hasNitro);
             if (nitroRight != null) nitroRight.SetActive(hasNitro);
+
+            // Apply Nitro flame color tier (Lv.1 orange, Lv.5 blue plasma, Lv.10 purple-gold).
+            Color flameColor = stats.NitroVisualTier >= 3 ? nitroTier3Color
+                : (stats.NitroVisualTier >= 2 ? nitroTier2Color : nitroTier1Color);
+            ApplyFlameColor(nitroFlameLeftVfx, flameColor);
+            ApplyFlameColor(nitroFlameRightVfx, flameColor);
 
             if (wheelTransforms != null)
             {
                 bool useBig = stats.BigTiresLevel > 0;
-                float tireScale = useBig ? 1f + stats.BigTiresLevel * 0.03f : 1f;
+                float tierBonus = stats.BigTiresVisualTier >= 2 ? 0.08f : 0f;
+                float tireScale = useBig ? 1f + stats.BigTiresLevel * 0.025f + tierBonus : 1f;
                 Vector3 scaleVec = new Vector3(tireScale, tireScale, tireScale);
 
                 for (int i = 0; i < wheelTransforms.Length; i++)
@@ -202,12 +263,19 @@ namespace LaunchYourCar.Vehicle
             }
         }
 
+        private static void ApplyFlameColor(ParticleSystem ps, Color color)
+        {
+            if (ps == null) return;
+            var main = ps.main;
+            main.startColor = color;
+        }
+
         private void UpdateBodyPose(float dt)
         {
             if (bodyTransform == null) return;
 
             float targetRoll = (_phase == GamePhase.Driving || _phase == GamePhase.RollOut)
-                ? -carController.SteerValue * maxRollAngle
+                ? -carController.SteerValue * _activeRollAngle
                 : 0f;
 
             float targetPitch = 0f;
@@ -219,6 +287,23 @@ namespace LaunchYourCar.Vehicle
             _currentRoll = Mathf.Lerp(_currentRoll, targetRoll, Mathf.Clamp01(dt * 10f));
             _currentPitch = Mathf.Lerp(_currentPitch, targetPitch, Mathf.Clamp01(dt * 8f));
             bodyTransform.localRotation = Quaternion.Euler(_currentPitch, 0f, _currentRoll);
+
+            if (_squashTimer > 0f)
+            {
+                _squashTimer = Mathf.Max(0f, _squashTimer - dt);
+                float t = 1f - (_squashTimer / landingSquashDuration);
+                float wave = Mathf.Sin(t * Mathf.PI);
+                float yScale = Mathf.Lerp(1f, _activeLandingSquash, wave);
+                float xzScale = Mathf.Lerp(1f, 1f + (1f - _activeLandingSquash) * 0.6f, wave);
+                bodyTransform.localScale = new Vector3(
+                    _bodyRestLocalScale.x * xzScale,
+                    _bodyRestLocalScale.y * yScale,
+                    _bodyRestLocalScale.z * xzScale);
+            }
+            else if (bodyTransform.localScale != _bodyRestLocalScale)
+            {
+                bodyTransform.localScale = _bodyRestLocalScale;
+            }
 
             if (_phase == GamePhase.Charging && _isHoldingCharge)
             {
@@ -285,6 +370,19 @@ namespace LaunchYourCar.Vehicle
 
             float altFactor = Mathf.Clamp(1f - carController.Altitude * 0.04f, 0.35f, 1f);
             blobShadowTransform.localScale = new Vector3(_blobBaseScale.x * altFactor, _blobBaseScale.y * altFactor, _blobBaseScale.z);
+        }
+
+        private static ParticleSystem FindDeepParticle(Transform root, string targetName)
+        {
+            Transform[] children = root.GetComponentsInChildren<Transform>(true);
+            for (int i = 0; i < children.Length; i++)
+            {
+                if (children[i].name == targetName)
+                {
+                    return children[i].GetComponent<ParticleSystem>();
+                }
+            }
+            return null;
         }
     }
 }

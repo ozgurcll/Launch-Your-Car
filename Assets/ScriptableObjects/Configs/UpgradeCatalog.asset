@@ -10,37 +10,39 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1d5a76d1ed36d4ca285dc322ef4c79b7, type: 3}
-  m_Name: UpgradeCatalog
+  m_Name: 
   m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Data.UpgradeCatalogSO
   upgrades:
   - id: fuel
-    displayName: Fuel
-    effectLabelFormat: +{0:0.0}s
+    displayName: Fuel Tank
+    effectLabelFormat: +{0:0.00}s
     category: 0
     statType: 0
     icon: {fileID: 21300000, guid: 77a8af4b01c6b469b8c117994aff6411, type: 3}
-    perLevelValue: 0.8
+    perLevelValue: 0.65
     secondaryPerLevelValue: 0
     baseValue: 0
     baseCost: 40
     costGrowth: 1.22
-    maxLevel: 20
+    maxLevel: 25
     levelsPerExtraCharge: 3
+    visualTierThresholds: 
   - id: speed
-    displayName: Speed
+    displayName: Top Speed
     effectLabelFormat: +{0:0}%
     category: 0
     statType: 1
     icon: {fileID: 21300000, guid: 25f600a9b47434b67abdb9d6064047fc, type: 3}
-    perLevelValue: 0.08
+    perLevelValue: 0.07
     secondaryPerLevelValue: 0
     baseValue: 0
     baseCost: 50
     costGrowth: 1.22
-    maxLevel: 20
+    maxLevel: 25
     levelsPerExtraCharge: 3
+    visualTierThresholds: 
   - id: income
-    displayName: Income
+    displayName: Coin Income
     effectLabelFormat: +{0:0}%
     category: 0
     statType: 2
@@ -50,10 +52,11 @@ MonoBehaviour:
     baseValue: 0
     baseCost: 60
     costGrowth: 1.22
-    maxLevel: 20
+    maxLevel: 25
     levelsPerExtraCharge: 3
+    visualTierThresholds: 
   - id: launch
-    displayName: Launch
+    displayName: Launch Zone
     effectLabelFormat: +{0:0}%
     category: 0
     statType: 3
@@ -65,9 +68,10 @@ MonoBehaviour:
     costGrowth: 1.22
     maxLevel: 15
     levelsPerExtraCharge: 3
+    visualTierThresholds: 
   - id: wings
-    displayName: Wings
-    effectLabelFormat: -{0:0}% Grav
+    displayName: Glider Wings
+    effectLabelFormat: -{0:0}% Glide
     category: 1
     statType: 4
     icon: {fileID: 21300000, guid: b95482eda2186402384b95b8bb5bc77a, type: 3}
@@ -75,9 +79,10 @@ MonoBehaviour:
     secondaryPerLevelValue: 0
     baseValue: 0
     baseCost: 150
-    costGrowth: 1.22
-    maxLevel: 10
+    costGrowth: 1.24
+    maxLevel: 12
     levelsPerExtraCharge: 3
+    visualTierThresholds: 01000000060000000a000000
   - id: big_tires
     displayName: Big Tires
     effectLabelFormat: +{0:0}% Bounce
@@ -88,11 +93,12 @@ MonoBehaviour:
     secondaryPerLevelValue: 0.04
     baseValue: 0
     baseCost: 120
-    costGrowth: 1.22
-    maxLevel: 10
+    costGrowth: 1.24
+    maxLevel: 12
     levelsPerExtraCharge: 3
+    visualTierThresholds: 01000000060000000a000000
   - id: nitro
-    displayName: Nitro
+    displayName: Nitro Boost
     effectLabelFormat: +{0:0.00}s
     category: 1
     statType: 6
@@ -101,6 +107,7 @@ MonoBehaviour:
     secondaryPerLevelValue: 0
     baseValue: 1.5
     baseCost: 200
-    costGrowth: 1.22
-    maxLevel: 10
+    costGrowth: 1.25
+    maxLevel: 12
     levelsPerExtraCharge: 3
+    visualTierThresholds: 01000000050000000a000000

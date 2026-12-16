@@ -18,6 +18,18 @@ namespace LaunchYourCar.Events
         public event Action NitroRefillRequested;
         public event Action ExtraFuelAdRequested;
         public event Action<string> UpgradeBuyRequested;
+        public event Action<string> VehicleBuyRequested;
+        public event Action<string> VehicleEquipRequested;
+        public event Action<string> VehicleTuneRequested;
+        public event Action<int> MissionClaimRequested;
+        public event Action ResultsDoubleCoinsAdRequested;
+        public event Action OpenSkillTreeRequested;
+        public event Action CloseSkillTreeRequested;
+        public event Action<string> SkillNodeBuyRequested;
+        public event Action<string> PermanentPerkBuyRequested;
+        public event Action OpenPrestigeModalRequested;
+        public event Action ClosePrestigeModalRequested;
+        public event Action ConfirmPrestigeRequested;
         public event Action<bool> SoundToggleChanged;
         public event Action<bool> HapticsToggleChanged;
 
@@ -33,6 +45,18 @@ namespace LaunchYourCar.Events
         public void RaiseNitroRefill() => NitroRefillRequested?.Invoke();
         public void RaiseExtraFuelAd() => ExtraFuelAdRequested?.Invoke();
         public void RaiseUpgradeBuy(string upgradeId) => UpgradeBuyRequested?.Invoke(upgradeId);
+        public void RaiseVehicleBuy(string carId) => VehicleBuyRequested?.Invoke(carId);
+        public void RaiseVehicleEquip(string carId) => VehicleEquipRequested?.Invoke(carId);
+        public void RaiseVehicleTune(string carId) => VehicleTuneRequested?.Invoke(carId);
+        public void RaiseMissionClaim(int slotIndex) => MissionClaimRequested?.Invoke(slotIndex);
+        public void RaiseResultsDoubleCoinsAd() => ResultsDoubleCoinsAdRequested?.Invoke();
+        public void RaiseOpenSkillTree() => OpenSkillTreeRequested?.Invoke();
+        public void RaiseCloseSkillTree() => CloseSkillTreeRequested?.Invoke();
+        public void RaiseSkillNodeBuy(string nodeId) => SkillNodeBuyRequested?.Invoke(nodeId);
+        public void RaisePermanentPerkBuy(string perkId) => PermanentPerkBuyRequested?.Invoke(perkId);
+        public void RaiseOpenPrestigeModal() => OpenPrestigeModalRequested?.Invoke();
+        public void RaiseClosePrestigeModal() => ClosePrestigeModalRequested?.Invoke();
+        public void RaiseConfirmPrestige() => ConfirmPrestigeRequested?.Invoke();
         public void RaiseSoundToggle(bool enabled) => SoundToggleChanged?.Invoke(enabled);
         public void RaiseHapticsToggle(bool enabled) => HapticsToggleChanged?.Invoke(enabled);
     }

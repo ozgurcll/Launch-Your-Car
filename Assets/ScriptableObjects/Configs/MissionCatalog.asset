@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6981ee485fb8b4991aee117b6a2895a3, type: 3}
+  m_Name: MissionCatalog
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Data.MissionCatalogSO
+  activeSlots: 3
+  rewardScalePerTier: 0.15
+  templates:
+  - templateId: ramps
+    type: 0
+    descriptionFormat: Use {0} ramps in 1 run
+    tierTargets: 020000000400000006000000
+    baseRewardCoins: 80
+  - templateId: coins
+    type: 1
+    descriptionFormat: Collect {0} coins
+    tierTargets: 28000000780000002c010000
+    baseRewardCoins: 90
+  - templateId: perfect
+    type: 2
+    descriptionFormat: Hit {0} Perfect launches
+    tierTargets: 010000000200000003000000
+    baseRewardCoins: 100
+  - templateId: nearmiss
+    type: 3
+    descriptionFormat: '{0} Near Misses in 1 run'
+    tierTargets: 03000000060000000a000000
+    baseRewardCoins: 95
+  - templateId: airtime
+    type: 4
+    descriptionFormat: Stay airborne {0}s total
+    tierTargets: 060000000f0000001e000000
+    baseRewardCoins: 85
+  - templateId: fuel
+    type: 5
+    descriptionFormat: Pick up {0} fuel cans
+    tierTargets: 02000000050000000a000000
+    baseRewardCoins: 90
+  - templateId: cars
+    type: 6
+    descriptionFormat: Drive {0} different cars
+    tierTargets: 020000000300000005000000
+    baseRewardCoins: 120

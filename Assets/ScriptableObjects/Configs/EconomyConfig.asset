@@ -10,17 +10,22 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1e1d66655b0a649d1bd4b2a78294d9ab, type: 3}
-  m_Name: EconomyConfig
+  m_Name: 
   m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Data.EconomyConfigSO
   coinsPerMeter: 0.2
   nitroRefillBaseCost: 14
   nitroRefillGrowth: 1.5
+  nitroRefillGracePeriodSeconds: 0.6
   adRevive:
     extraFuelSeconds: 5
     decayPerUse: 0.7
     maxPerRun: 2
     showWhenFuelBelowPct: 25
     minSpeedToShow: 5
+  resultsDoubleCoinAd:
+    enabled: 1
+    minEligibleCoins: 100
+    appliesToMilestones: 0
   milestones:
   - distanceMeters: 250
     coinReward: 50
@@ -28,7 +33,15 @@ MonoBehaviour:
     coinReward: 100
   - distanceMeters: 1000
     coinReward: 250
+  - distanceMeters: 1600
+    coinReward: 450
   - distanceMeters: 2500
-    coinReward: 600
+    coinReward: 800
+  - distanceMeters: 3500
+    coinReward: 1400
   - distanceMeters: 5000
-    coinReward: 1500
+    coinReward: 2500
+  - distanceMeters: 7500
+    coinReward: 4500
+  - distanceMeters: 10000
+    coinReward: 8000

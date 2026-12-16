@@ -10,33 +10,41 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1aa2250a7826942c9842a1cd8b29b437, type: 3}
-  m_Name: ZoneCatalog
+  m_Name: 
   m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Data.ZoneCatalogSO
   zones:
   - id: meadow
-    displayName: Sunny Meadow
+    displayName: Sunny Valley
     startMeters: 0
+    endMeters: 1200
     frictionMultiplier: 1
     firstEnterReward: 0
-    easyWeight: 70
-    midWeight: 30
+    easyWeight: 65
+    midWeight: 35
     hardWeight: 0
     roadChunkPrefab: {fileID: 4990669222576367899, guid: 116f8199c74f24327b0b88896fe0178a, type: 3}
   - id: desert
-    displayName: Sunny Desert
-    startMeters: 1000
-    frictionMultiplier: 1.2
-    firstEnterReward: 250
-    easyWeight: 30
-    midWeight: 60
-    hardWeight: 10
+    displayName: Red Canyon
+    startMeters: 1200
+    endMeters: 2400
+    frictionMultiplier: 1.15
+    firstEnterReward: 0
+    easyWeight: 25
+    midWeight: 55
+    hardWeight: 20
     roadChunkPrefab: {fileID: 484288434932774206, guid: 18e010c2588e94f8c83ac99517529704, type: 3}
   - id: snow
-    displayName: Snowy Peaks
-    startMeters: 2200
-    frictionMultiplier: 0.5
-    firstEnterReward: 600
+    displayName: Alpine Peaks
+    startMeters: 2400
+    endMeters: 4200
+    frictionMultiplier: 0.55
+    firstEnterReward: 0
     easyWeight: 10
-    midWeight: 50
-    hardWeight: 40
+    midWeight: 45
+    hardWeight: 45
     roadChunkPrefab: {fileID: 5765726672821050121, guid: 4619ec4a974df46c1ae276a15079bada, type: 3}
+  overdrive:
+    loopLengthMeters: 2500
+    coinBonusPerLoop: 0.2
+    obstacleDensityPerLoop: 0.15
+    maxObstacleDensityBonus: 0.45

@@ -1,0 +1,215 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using LaunchYourCar.Core;
+using LaunchYourCar.Data;
+using LaunchYourCar.Economy;
+using LaunchYourCar.Events;
+using LaunchYourCar.Vehicle;
+
+namespace LaunchYourCar.UI
+{
+    public class GarageCarShopView : MonoBehaviour
+    {
+        [Header("Dependencies")]
+        [SerializeField] private UpgradeManager upgradeManager;
+        [SerializeField] private VehicleVisualHost vehicleVisualHost;
+
+        [Header("Events")]
+        [SerializeField] private EconomyEventsSO economyEvents;
+        [SerializeField] private UIRequestEventsSO uiRequests;
+
+        [Header("Header & Stats")]
+        [SerializeField] private TMP_Text carNameText;
+        [SerializeField] private TMP_Text carTierText;
+        [SerializeField] private Image[] tuneStarImages;
+        [SerializeField] private GameObject tuneStarsRow;
+        [SerializeField] private Image statSpeedFill;
+        [SerializeField] private Image statFuelFill;
+        [SerializeField] private Image statArmorFill;
+        [SerializeField] private TMP_Text perkDescText;
+
+        [Header("Thumbnails (11 Cars)")]
+        [SerializeField] private Button[] carThumbButtons;
+
+        [Header("Action Bar")]
+        [SerializeField] private GameObject lockedButtonRoot;
+        [SerializeField] private TMP_Text unlockDistText;
+        [SerializeField] private Button buyButton;
+        [SerializeField] private TMP_Text carCostText;
+        [SerializeField] private GameObject ownedActionsRow;
+        [SerializeField] private Button equipButton;
+        [SerializeField] private TMP_Text equipButtonText;
+        [SerializeField] private Button tuneButton;
+        [SerializeField] private TMP_Text tuneButtonText;
+
+        private string _selectedPreviewCarId;
+
+        private void OnEnable()
+        {
+            if (buyButton != null) buyButton.onClick.AddListener(HandleBuyClicked);
+            if (equipButton != null) equipButton.onClick.AddListener(HandleEquipClicked);
+            if (tuneButton != null) tuneButton.onClick.AddListener(HandleTuneClicked);
+
+            if (carThumbButtons != null)
+            {
+                for (int i = 0; i < carThumbButtons.Length; i++)
+                {
+                    int idx = i;
+                    if (carThumbButtons[i] != null)
+                    {
+                        carThumbButtons[i].onClick.AddListener(() => SelectCarByIndex(idx));
+                    }
+                }
+            }
+
+            if (economyEvents != null)
+            {
+                economyEvents.CoinsChanged += HandleEconomyUpdated;
+                economyEvents.VehicleEquipped += HandleVehicleChanged;
+                economyEvents.VehiclePurchased += HandleVehicleChanged;
+                economyEvents.VehicleTuned += HandleVehicleTuned;
+            }
+
+            _selectedPreviewCarId = upgradeManager != null ? upgradeManager.SelectedCarId : "starter_truck";
+            RefreshDisplay();
+        }
+
+        private void OnDisable()
+        {
+            if (buyButton != null) buyButton.onClick.RemoveListener(HandleBuyClicked);
+            if (equipButton != null) equipButton.onClick.RemoveListener(HandleEquipClicked);
+            if (tuneButton != null) tuneButton.onClick.RemoveListener(HandleTuneClicked);
+
+            if (carThumbButtons != null)
+            {
+                for (int i = 0; i < carThumbButtons.Length; i++)
+                {
+                    if (carThumbButtons[i] != null) carThumbButtons[i].onClick.RemoveAllListeners();
+                }
+            }
+
+            if (economyEvents != null)
+            {
+                economyEvents.CoinsChanged -= HandleEconomyUpdated;
+                economyEvents.VehicleEquipped -= HandleVehicleChanged;
+                economyEvents.VehiclePurchased -= HandleVehicleChanged;
+                economyEvents.VehicleTuned -= HandleVehicleTuned;
+            }
+        }
+
+        public void SelectCarByIndex(int index)
+        {
+            if (upgradeManager == null || upgradeManager.VehicleCatalog == null) return;
+            VehicleCatalogSO catalog = upgradeManager.VehicleCatalog;
+            if (index < 0 || index >= catalog.Count) return;
+
+            VehicleDefinition def = catalog.GetAt(index);
+            if (def == null) return;
+
+            _selectedPreviewCarId = def.id;
+            vehicleVisualHost?.PreviewVehicle(def.id);
+            RefreshDisplay();
+        }
+
+        public void RefreshDisplay()
+        {
+            if (upgradeManager == null || upgradeManager.VehicleCatalog == null) return;
+
+            VehicleCatalogSO catalog = upgradeManager.VehicleCatalog;
+            VehicleDefinition def = catalog.FindById(_selectedPreviewCarId);
+            if (def == null) return;
+
+            if (carNameText != null) carNameText.text = def.displayName;
+            if (carTierText != null) carTierText.text = def.tierLabel;
+            if (perkDescText != null) perkDescText.text = $"{def.perkTitle}: {def.perkDescription}";
+
+            // Normalized stat bars (0..1)
+            if (statSpeedFill != null) statSpeedFill.fillAmount = Mathf.Clamp01((def.speedMult - 0.85f) / 1.1f);
+            if (statFuelFill != null) statFuelFill.fillAmount = Mathf.Clamp01((def.fuelBonusSeconds + 1f) / 5.2f);
+            if (statArmorFill != null) statArmorFill.fillAmount = Mathf.Clamp01(1.15f - def.obstacleLossMult * 0.85f);
+
+            int tuneLvl = upgradeManager.SaveData != null ? upgradeManager.SaveData.GetCarTuneLevel(def.id) : 1;
+            bool tuneEnabled = catalog.CarTuneEnabled;
+            if (tuneStarsRow != null) tuneStarsRow.SetActive(tuneEnabled);
+            if (tuneEnabled && tuneStarImages != null)
+            {
+                for (int i = 0; i < tuneStarImages.Length; i++)
+                {
+                    if (tuneStarImages[i] != null)
+                    {
+                        tuneStarImages[i].color = i < tuneLvl
+                            ? new Color(1f, 0.84f, 0f, 1f)
+                            : new Color(0.35f, 0.4f, 0.48f, 0.6f);
+                    }
+                }
+            }
+
+            VehicleUnlockState state = upgradeManager.GetVehicleState(def.id);
+            bool isLocked = state == VehicleUnlockState.Locked;
+            bool isUnlocked = state == VehicleUnlockState.Unlocked;
+            bool isOwnedOrEquipped = state == VehicleUnlockState.Owned || state == VehicleUnlockState.Equipped;
+
+            if (lockedButtonRoot != null) lockedButtonRoot.SetActive(isLocked);
+            if (isLocked && unlockDistText != null) unlockDistText.SetText("REACH {0} m", def.unlockDistanceMeters);
+
+            if (buyButton != null)
+            {
+                buyButton.gameObject.SetActive(isUnlocked);
+                buyButton.interactable = upgradeManager.Coins >= def.unlockCost;
+            }
+            if (isUnlocked && carCostText != null) carCostText.SetText("{0}", def.unlockCost);
+
+            if (ownedActionsRow != null) ownedActionsRow.SetActive(isOwnedOrEquipped);
+            if (isOwnedOrEquipped)
+            {
+                bool equipped = state == VehicleUnlockState.Equipped;
+                if (equipButton != null) equipButton.interactable = !equipped;
+                if (equipButtonText != null) equipButtonText.text = equipped ? "EQUIPPED" : "EQUIP";
+
+                if (tuneButton != null)
+                {
+                    tuneButton.gameObject.SetActive(tuneEnabled);
+                    if (tuneEnabled)
+                    {
+                        int tuneCost = catalog.GetTuneCost(def, tuneLvl);
+                        bool canTune = tuneCost >= 0 && upgradeManager.Coins >= tuneCost;
+                        tuneButton.interactable = canTune;
+                        if (tuneButtonText != null)
+                        {
+                            tuneButtonText.text = tuneCost < 0 ? "MAX ★" : $"TUNE {tuneCost}";
+                        }
+                    }
+                }
+            }
+        }
+
+        private void HandleEconomyUpdated(int _) => RefreshDisplay();
+        private void HandleVehicleChanged(string _) => RefreshDisplay();
+        private void HandleVehicleTuned(string _, int __) => RefreshDisplay();
+
+        private void HandleBuyClicked()
+        {
+            if (!string.IsNullOrEmpty(_selectedPreviewCarId))
+            {
+                uiRequests?.RaiseVehicleBuy(_selectedPreviewCarId);
+            }
+        }
+
+        private void HandleEquipClicked()
+        {
+            if (!string.IsNullOrEmpty(_selectedPreviewCarId))
+            {
+                uiRequests?.RaiseVehicleEquip(_selectedPreviewCarId);
+            }
+        }
+
+        private void HandleTuneClicked()
+        {
+            if (!string.IsNullOrEmpty(_selectedPreviewCarId))
+            {
+                uiRequests?.RaiseVehicleTune(_selectedPreviewCarId);
+            }
+        }
+    }
+}

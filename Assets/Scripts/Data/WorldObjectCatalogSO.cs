@@ -5,11 +5,19 @@ using LaunchYourCar.Core;
 namespace LaunchYourCar.Data
 {
     [Serializable]
+    public struct BiomePrefabOverride
+    {
+        public string zoneId;
+        public GameObject prefab;
+    }
+
+    [Serializable]
     public class WorldObjectDefinition
     {
         public string id;
         public WorldObjectCategory category;
         public GameObject prefab;
+        public BiomePrefabOverride[] biomeOverrides;
 
         [Header("Obstacle")]
         [Range(0f, 100f)] public float speedLossPercent;
@@ -25,6 +33,21 @@ namespace LaunchYourCar.Data
         [Header("Pickup")]
         [Min(0f)] public float fuelSeconds;
         [Min(0)] public int coinValue;
+
+        public GameObject GetPrefabForZone(string zoneId)
+        {
+            if (biomeOverrides != null && !string.IsNullOrEmpty(zoneId))
+            {
+                for (int i = 0; i < biomeOverrides.Length; i++)
+                {
+                    if (biomeOverrides[i].zoneId == zoneId && biomeOverrides[i].prefab != null)
+                    {
+                        return biomeOverrides[i].prefab;
+                    }
+                }
+            }
+            return prefab;
+        }
     }
 
     [CreateAssetMenu(fileName = "WorldObjectCatalog", menuName = "LaunchYourCar/Config/World Object Catalog")]
@@ -40,7 +63,15 @@ namespace LaunchYourCar.Data
             new WorldObjectDefinition { id = "boost_pad", category = WorldObjectCategory.Booster, speedMultiplier = 1.35f, durationSeconds = 1.5f, consumesFuel = false },
             new WorldObjectDefinition { id = "launch_station", category = WorldObjectCategory.Launcher, speedMultiplier = 1.8f, durationSeconds = 2.0f, launchAngleDegrees = 25f, consumesFuel = false },
             new WorldObjectDefinition { id = "fuel_can", category = WorldObjectCategory.Pickup, fuelSeconds = 1.5f },
-            new WorldObjectDefinition { id = "coin", category = WorldObjectCategory.Pickup, coinValue = 1 }
+            new WorldObjectDefinition { id = "coin", category = WorldObjectCategory.Pickup, coinValue = 1 },
+            new WorldObjectDefinition { id = "tire_stack", category = WorldObjectCategory.Obstacle, speedLossPercent = 20f },
+            new WorldObjectDefinition { id = "oil_barrel", category = WorldObjectCategory.Obstacle, speedLossPercent = 25f },
+            new WorldObjectDefinition { id = "road_sign_warning", category = WorldObjectCategory.Obstacle, speedLossPercent = 10f },
+            new WorldObjectDefinition { id = "road_sign_arrow", category = WorldObjectCategory.Obstacle, speedLossPercent = 10f },
+            new WorldObjectDefinition { id = "construction_gate", category = WorldObjectCategory.Obstacle, speedLossPercent = 25f },
+            new WorldObjectDefinition { id = "jersey_barrier", category = WorldObjectCategory.Obstacle, speedLossPercent = 40f },
+            new WorldObjectDefinition { id = "hay_bale", category = WorldObjectCategory.Obstacle, speedLossPercent = 20f },
+            new WorldObjectDefinition { id = "stunt_ring", category = WorldObjectCategory.StuntRing, coinValue = 12 }
         };
 
         public int Count => objects != null ? objects.Length : 0;

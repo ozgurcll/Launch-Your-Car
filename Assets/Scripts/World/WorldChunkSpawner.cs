@@ -9,7 +9,7 @@ namespace LaunchYourCar.World
 {
     public static class ChunkSelectionUtility
     {
-        public static ChunkDifficulty RollDifficulty(ZoneDefinition zone, float distanceMeters, float random01)
+        public static ChunkDifficulty RollDifficulty(ZoneDefinition zone, float distanceMeters, float random01, float overdriveDensityBonus = 0f)
         {
             if (zone == null) return ChunkDifficulty.Easy;
 
@@ -17,12 +17,11 @@ namespace LaunchYourCar.World
             int mid = zone.midWeight;
             int hard = zone.hardWeight;
 
-            // GDD §3: Beyond 4000m, keep scaling hard chunk density.
-            if (distanceMeters > 4000f)
+            if (overdriveDensityBonus > 0.001f)
             {
-                int extraSteps = Mathf.FloorToInt((distanceMeters - 4000f) / 1000f) + 1;
-                hard += extraSteps * 15;
-                easy = Mathf.Max(0, easy - extraSteps * 5);
+                int shift = Mathf.RoundToInt(overdriveDensityBonus * 100f);
+                hard += shift;
+                easy = Mathf.Max(0, easy - shift / 2);
             }
 
             int total = easy + mid + hard;
@@ -34,6 +33,18 @@ namespace LaunchYourCar.World
             return ChunkDifficulty.Hard;
         }
 
+        // GDD v1.0 §6.2: 60% ObstacleOnly, 25% StuntRamp, 15% BoostOrLaunch.
+        public static ChunkType RollChunkType(float random01, int obstacleWeight = 60, int stuntWeight = 25, int boostWeight = 15)
+        {
+            int total = obstacleWeight + stuntWeight + boostWeight;
+            if (total <= 0) return ChunkType.ObstacleOnly;
+
+            float roll = Mathf.Clamp01(random01) * total;
+            if (roll < obstacleWeight) return ChunkType.ObstacleOnly;
+            if (roll < obstacleWeight + stuntWeight) return ChunkType.StuntRamp;
+            return ChunkType.BoostOrLaunch;
+        }
+
         public static ChunkDefinitionSO SelectChunk(
             IReadOnlyList<ChunkDefinitionSO> definitions,
             string zoneId,
@@ -42,28 +53,40 @@ namespace LaunchYourCar.World
             int consecutiveCount,
             int maxConsecutiveSameType,
             List<ChunkDefinitionSO> reusableBuffer,
-            int randomIndexSeed)
+            int randomIndexSeed,
+            ChunkType? preferredType = null)
         {
             if (definitions == null || definitions.Count == 0 || reusableBuffer == null) return null;
 
             bool blockLast = !string.IsNullOrEmpty(lastChunkId) && consecutiveCount >= maxConsecutiveSameType;
+            string excludedId = blockLast ? lastChunkId : null;
 
-            // Pass 1: exact difficulty + zone match + consecutive guard.
-            FillCandidates(definitions, zoneId, preferredDifficulty, true, blockLast ? lastChunkId : null, reusableBuffer);
+            // Pass 1: exact difficulty + chunk type + zone + consecutive guard.
+            if (preferredType.HasValue)
+            {
+                FillCandidates(definitions, zoneId, preferredDifficulty, true, preferredType, excludedId, reusableBuffer);
+                if (reusableBuffer.Count > 0)
+                {
+                    return reusableBuffer[Mathf.Abs(randomIndexSeed) % reusableBuffer.Count];
+                }
+            }
+
+            // Pass 2: exact difficulty + zone + consecutive guard.
+            FillCandidates(definitions, zoneId, preferredDifficulty, true, null, excludedId, reusableBuffer);
             if (reusableBuffer.Count > 0)
             {
                 return reusableBuffer[Mathf.Abs(randomIndexSeed) % reusableBuffer.Count];
             }
 
-            // Pass 2: any difficulty + zone match + consecutive guard.
-            FillCandidates(definitions, zoneId, preferredDifficulty, false, blockLast ? lastChunkId : null, reusableBuffer);
+            // Pass 3: any difficulty + zone + consecutive guard.
+            FillCandidates(definitions, zoneId, preferredDifficulty, false, null, excludedId, reusableBuffer);
             if (reusableBuffer.Count > 0)
             {
                 return reusableBuffer[Mathf.Abs(randomIndexSeed) % reusableBuffer.Count];
             }
 
-            // Pass 3: fallback ignoring consecutive guard so spawning never stalls.
-            FillCandidates(definitions, zoneId, preferredDifficulty, false, null, reusableBuffer);
+            // Pass 4: fallback ignoring consecutive guard so spawning never stalls.
+            FillCandidates(definitions, zoneId, preferredDifficulty, false, null, null, reusableBuffer);
             if (reusableBuffer.Count > 0)
             {
                 return reusableBuffer[Mathf.Abs(randomIndexSeed) % reusableBuffer.Count];
@@ -77,6 +100,7 @@ namespace LaunchYourCar.World
             string zoneId,
             ChunkDifficulty difficulty,
             bool filterDifficulty,
+            ChunkType? filterType,
             string excludedChunkId,
             List<ChunkDefinitionSO> buffer)
         {
@@ -87,6 +111,7 @@ namespace LaunchYourCar.World
                 if (def == null) continue;
                 if (!def.SupportsZone(zoneId)) continue;
                 if (filterDifficulty && def.Difficulty != difficulty) continue;
+                if (filterType.HasValue && def.ChunkType != filterType.Value) continue;
                 if (!string.IsNullOrEmpty(excludedChunkId) && def.ChunkId == excludedChunkId) continue;
 
                 buffer.Add(def);
@@ -122,18 +147,31 @@ namespace LaunchYourCar.World
         [SerializeField] private Transform carTransform;
         [SerializeField] private RunEventsSO runEvents;
 
-        [Header("Streaming Settings (GDD §3)")]
+        [Header("Streaming Settings (GDD v1.0 §6.2)")]
         [SerializeField, Min(10f)] private float chunkLengthMeters = 100f;
         [SerializeField, Min(2)] private int visibleChunksAhead = 4;
         [SerializeField, Min(1)] private int chunksKeptBehind = 1;
-        [SerializeField, Min(1)] private int noSameTypeMoreThan = 3;
+        [SerializeField, Min(1)] private int noSameTypeMoreThan = 1;
         [SerializeField] private float distanceSignOffsetX = 8.4f;
+
+        [Header("Chunk Type Weights (60 / 25 / 15)")]
+        [SerializeField, Min(0)] private int obstacleOnlyWeight = 60;
+        [SerializeField, Min(0)] private int stuntRampWeight = 25;
+        [SerializeField, Min(0)] private int boostOrLaunchWeight = 15;
+
+        [Header("Global Helper Object Distance Cooldowns (m)")]
+        [SerializeField, Min(0f)] private float rampSmallMinDistance = 300f;
+        [SerializeField, Min(0f)] private float fuelCanMinDistance = 400f;
+        [SerializeField, Min(0f)] private float boostPadMinDistance = 450f;
+        [SerializeField, Min(0f)] private float rampBigMinDistance = 600f;
+        [SerializeField, Min(0f)] private float launchStationMinDistance = 1200f;
 
         private Transform _poolRoot;
         private Transform _activeWorldRoot;
 
         private readonly Dictionary<string, GameObjectPool> _roadPools = new Dictionary<string, GameObjectPool>(4);
         private readonly Dictionary<string, GameObjectPool> _objectPools = new Dictionary<string, GameObjectPool>(12);
+        private readonly Dictionary<string, float> _lastSpawnedObjectZ = new Dictionary<string, float>(8);
         private GameObjectPool _signPool;
 
         private readonly Queue<ActiveChunkRecord> _activeChunks = new Queue<ActiveChunkRecord>(8);
@@ -180,7 +218,6 @@ namespace LaunchYourCar.World
         {
             if (!_initialized || carTransform == null || zoneCatalog == null || chunkLengthMeters <= 1f) return;
 
-            // Only stream/despawn chunks while actively driving; prevents stale pre-teleport carZ from despawning 0..300m on Launch Again.
             if (_currentPhase != GamePhase.Driving && _currentPhase != GamePhase.RollOut) return;
 
             float carZ = carTransform.position.z;
@@ -224,6 +261,7 @@ namespace LaunchYourCar.World
             _nextSpawnZ = 0f;
             _lastChunkId = null;
             _consecutiveSameCount = 0;
+            _lastSpawnedObjectZ.Clear();
 
             for (int i = 0; i < visibleChunksAhead + 1; i++)
             {
@@ -261,12 +299,32 @@ namespace LaunchYourCar.World
                 for (int i = 0; i < worldObjectCatalog.Count; i++)
                 {
                     WorldObjectDefinition def = worldObjectCatalog.GetAt(i);
-                    if (def == null || def.prefab == null || _objectPools.ContainsKey(def.id)) continue;
+                    if (def == null) continue;
 
-                    int warm = def.id == "coin" ? 24 : 6;
-                    var pool = new GameObjectPool(def.prefab, _poolRoot, defaultCapacity: warm, maxSize: 64);
-                    pool.Prewarm(warm);
-                    _objectPools.Add(def.id, pool);
+                    int warm = def.id == "coin" ? 28 : (def.category == WorldObjectCategory.Obstacle ? 12 : 4);
+                    if (def.prefab != null && !_objectPools.ContainsKey(def.id))
+                    {
+                        var pool = new GameObjectPool(def.prefab, _poolRoot, defaultCapacity: warm, maxSize: 96);
+                        pool.Prewarm(warm);
+                        _objectPools.Add(def.id, pool);
+                    }
+
+                    // Prewarm biome-specific prefab override pools (Desert / Snow / future biomes).
+                    if (def.biomeOverrides != null)
+                    {
+                        for (int b = 0; b < def.biomeOverrides.Length; b++)
+                        {
+                            BiomePrefabOverride ov = def.biomeOverrides[b];
+                            if (ov.prefab == null || string.IsNullOrEmpty(ov.zoneId)) continue;
+                            string key = GetBiomePoolKey(def.id, ov.zoneId);
+                            if (_objectPools.ContainsKey(key)) continue;
+
+                            int biomeWarm = def.category == WorldObjectCategory.Obstacle ? 6 : 2;
+                            var bPool = new GameObjectPool(ov.prefab, _poolRoot, defaultCapacity: biomeWarm, maxSize: 48);
+                            bPool.Prewarm(biomeWarm);
+                            _objectPools.Add(key, bPool);
+                        }
+                    }
                 }
             }
 
@@ -313,7 +371,11 @@ namespace LaunchYourCar.World
 
             if (!isSafeStart && chunkDefinitions != null && chunkDefinitions.Length > 0)
             {
-                ChunkDifficulty difficulty = ChunkSelectionUtility.RollDifficulty(zone, _nextSpawnZ, Random.value);
+                float overdriveBonus = zoneCatalog.GetOverdriveDensityBonus(_nextSpawnZ);
+                ChunkDifficulty difficulty = ChunkSelectionUtility.RollDifficulty(zone, _nextSpawnZ, Random.value, overdriveBonus);
+                ChunkType preferredType = ChunkSelectionUtility.RollChunkType(
+                    Random.value, obstacleOnlyWeight, stuntRampWeight, boostOrLaunchWeight);
+
                 ChunkDefinitionSO chosen = ChunkSelectionUtility.SelectChunk(
                     chunkDefinitions,
                     zone.id,
@@ -322,7 +384,8 @@ namespace LaunchYourCar.World
                     _consecutiveSameCount,
                     noSameTypeMoreThan,
                     _candidateBuffer,
-                    Random.Range(0, 10000));
+                    Random.Range(0, 10000),
+                    preferredType);
 
                 if (chosen != null)
                 {
@@ -336,7 +399,7 @@ namespace LaunchYourCar.World
                         _consecutiveSameCount = 1;
                     }
 
-                    SpawnChunkObjects(chosen, _nextSpawnZ, record);
+                    SpawnChunkObjects(chosen, zone.id, _nextSpawnZ, record);
                 }
             }
 
@@ -345,7 +408,7 @@ namespace LaunchYourCar.World
             return true;
         }
 
-        private void SpawnChunkObjects(ChunkDefinitionSO chunkDef, float startZ, ActiveChunkRecord record)
+        private void SpawnChunkObjects(ChunkDefinitionSO chunkDef, string zoneId, float startZ, ActiveChunkRecord record)
         {
             ChunkObjectPlacement[] placements = chunkDef.Placements;
             if (placements == null || worldObjectCatalog == null) return;
@@ -353,12 +416,22 @@ namespace LaunchYourCar.World
             for (int i = 0; i < placements.Length; i++)
             {
                 ChunkObjectPlacement p = placements[i];
-                if (!_objectPools.TryGetValue(p.objectId, out GameObjectPool objPool)) continue;
+                float worldZ = startZ + p.localZ;
+
+                // Enforce global distance cooldowns for helper objects (GDD v1.0 §6.2).
+                if (!CanSpawnWithGlobalCooldown(p.objectId, worldZ)) continue;
 
                 WorldObjectDefinition def = worldObjectCatalog.FindById(p.objectId);
                 if (def == null) continue;
 
-                Vector3 worldPos = new Vector3(p.localX, p.localY, startZ + p.localZ);
+                string poolKey = GetBiomePoolKey(p.objectId, zoneId);
+                if (!_objectPools.TryGetValue(poolKey, out GameObjectPool objPool))
+                {
+                    poolKey = p.objectId;
+                    if (!_objectPools.TryGetValue(poolKey, out objPool)) continue;
+                }
+
+                Vector3 worldPos = new Vector3(p.localX, p.localY, worldZ);
                 Quaternion worldRot = Quaternion.Euler(0f, p.yawDegrees, 0f);
                 GameObject go = objPool.Get(worldPos, worldRot, _activeWorldRoot);
 
@@ -370,12 +443,53 @@ namespace LaunchYourCar.World
                 interactable.Configure(def);
                 interactable.ResetInteractable();
 
+                RecordCooldownSpawn(p.objectId, worldZ);
+
                 record.Objects.Add(new SpawnedObjectRecord
                 {
-                    ObjectId = p.objectId,
+                    ObjectId = poolKey,
                     Instance = go
                 });
             }
+        }
+
+        private static string GetBiomePoolKey(string objectId, string zoneId)
+        {
+            return string.IsNullOrEmpty(zoneId) ? objectId : $"{objectId}__{zoneId}";
+        }
+
+        private bool CanSpawnWithGlobalCooldown(string objectId, float worldZ)
+        {
+            float minDist = GetMinDistanceCooldown(objectId);
+            if (minDist <= 0f) return true;
+
+            if (_lastSpawnedObjectZ.TryGetValue(objectId, out float lastZ))
+            {
+                return (worldZ - lastZ) >= minDist;
+            }
+            // Also gate very early launch_station / ramp_big spawns from 0m.
+            return objectId != "launch_station" || worldZ >= 400f;
+        }
+
+        private void RecordCooldownSpawn(string objectId, float worldZ)
+        {
+            if (GetMinDistanceCooldown(objectId) > 0f)
+            {
+                _lastSpawnedObjectZ[objectId] = worldZ;
+            }
+        }
+
+        private float GetMinDistanceCooldown(string objectId)
+        {
+            return objectId switch
+            {
+                "ramp_small" => rampSmallMinDistance,
+                "fuel_can" => fuelCanMinDistance,
+                "boost_pad" => boostPadMinDistance,
+                "ramp_big" => rampBigMinDistance,
+                "launch_station" => launchStationMinDistance,
+                _ => 0f
+            };
         }
 
         private void ReleaseChunk(ActiveChunkRecord record)

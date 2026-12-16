@@ -32,6 +32,9 @@ namespace LaunchYourCar.Events
         public event Action<float> CarLanded;
         public event Action<string> ObstacleHit;
         public event Action<bool> BoostActivated;
+        public event Action StuntRingPassed;
+        public event Action<bool, float, float, int> StuntComboUpdated;
+        public event Action<string, int> StuntPopRequested;
 
         public event Action<RunResult> RunEnded;
 
@@ -57,6 +60,10 @@ namespace LaunchYourCar.Events
         public void RaiseCarLanded(float impactSpeed) => CarLanded?.Invoke(impactSpeed);
         public void RaiseObstacleHit(string objectId) => ObstacleHit?.Invoke(objectId);
         public void RaiseBoostActivated(bool isLaunchStation) => BoostActivated?.Invoke(isLaunchStation);
+        public void RaiseStuntRingPassed() => StuntRingPassed?.Invoke();
+        public void RaiseStuntComboUpdated(bool active, float multiplier, float decay01, int chainCount)
+            => StuntComboUpdated?.Invoke(active, multiplier, decay01, chainCount);
+        public void RaiseStuntPopRequested(string label, int bonusCoins) => StuntPopRequested?.Invoke(label, bonusCoins);
         public void RaiseRunEnded(RunResult result) => RunEnded?.Invoke(result);
     }
 }

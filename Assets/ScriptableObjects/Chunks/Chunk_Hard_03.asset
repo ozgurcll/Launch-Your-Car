@@ -14,41 +14,57 @@ MonoBehaviour:
   m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Data.ChunkDefinitionSO
   chunkId: Chunk_Hard_03
   difficulty: 2
+  chunkType: 0
   lengthMeters: 100
   allowedZoneIds: []
   placements:
-  - objectId: cone
+  - objectId: oil_barrel
     localX: -3.2
-    localZ: 16
+    localZ: 14
+    localY: 0
+    yawDegrees: 0
+  - objectId: jersey_barrier
+    localX: 0
+    localZ: 14
+    localY: 0
+    yawDegrees: 0
+  - objectId: construction_gate
+    localX: -3.2
+    localZ: 34
+    localY: 0
+    yawDegrees: 0
+  - objectId: tire_stack
+    localX: 3.2
+    localZ: 34
+    localY: 0
+    yawDegrees: 0
+  - objectId: oil_barrel
+    localX: 0
+    localZ: 54
+    localY: 0
+    yawDegrees: 0
+  - objectId: jersey_barrier
+    localX: 3.2
+    localZ: 54
+    localY: 0
+    yawDegrees: 0
+  - objectId: wall_low
+    localX: -3.2
+    localZ: 74
+    localY: 0
+    yawDegrees: 0
+  - objectId: construction_gate
+    localX: 3.2
+    localZ: 74
     localY: 0
     yawDegrees: 0
   - objectId: crate
     localX: 0
-    localZ: 26
+    localZ: 92
     localY: 0
     yawDegrees: 0
-  - objectId: wall_low
-    localX: 2.6
-    localZ: 42
-    localY: 0
-    yawDegrees: 0
-  - objectId: boost_pad
-    localX: -2.8
-    localZ: 54
-    localY: 0
-    yawDegrees: 0
-  - objectId: ramp_big
-    localX: -2.8
-    localZ: 66
-    localY: 0
-    yawDegrees: 0
-  - objectId: fuel_can
-    localX: 2.8
-    localZ: 82
-    localY: 0.8
-    yawDegrees: 0
-  - objectId: wall_low
-    localX: -1.8
+  - objectId: road_sign_warning
+    localX: -3.2
     localZ: 92
     localY: 0
     yawDegrees: 0

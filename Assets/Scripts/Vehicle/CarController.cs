@@ -49,7 +49,11 @@ namespace LaunchYourCar.Vehicle
 
         private int _nitroCharges;
         private float _nitroTimer;
+        private float _nitroActiveDuration;
         private int _nitroRefillsUsed;
+        private float _nitroRefillGraceTimer;
+
+        private readonly Collider[] _magnetHitBuffer = new Collider[16];
 
         private float _padBoostTimer;
         private float _padBoostSpeedMult = 1f;
@@ -184,6 +188,7 @@ namespace LaunchYourCar.Vehicle
             UpdateTimers(dt);
             UpdateForwardAndFuel(dt);
             UpdatePositionAndVertical(dt);
+            UpdateSweetMagnet(dt);
             PublishDrivingTelemetry();
             CheckRunCompletion(dt);
         }
@@ -195,15 +200,29 @@ namespace LaunchYourCar.Vehicle
                 _launchBoostTimer = Mathf.Max(0f, _launchBoostTimer - dt);
             }
 
+            if (_nitroRefillGraceTimer > 0f)
+            {
+                _nitroRefillGraceTimer = Mathf.Max(0f, _nitroRefillGraceTimer - dt);
+                if (_nitroRefillGraceTimer <= 0f)
+                {
+                    UpdateNitroRefillVisibility();
+                }
+            }
+
             if (_nitroTimer > 0f)
             {
                 _nitroTimer = Mathf.Max(0f, _nitroTimer - dt);
-                float norm = _stats.NitroDuration > 0.01f ? _nitroTimer / _stats.NitroDuration : 0f;
+                float denom = _nitroActiveDuration > 0.01f ? _nitroActiveDuration : _stats.NitroDuration;
+                float norm = denom > 0.01f ? _nitroTimer / denom : 0f;
                 runEvents?.RaiseNitroCooldownUpdated(norm);
 
                 if (_nitroTimer <= 0f)
                 {
                     runEvents?.RaiseNitroStateChanged(_nitroCharges, _stats.NitroMaxCharges, false);
+                    if (_nitroCharges <= 0 && economyConfig != null)
+                    {
+                        _nitroRefillGraceTimer = economyConfig.NitroRefillGracePeriodSeconds;
+                    }
                     UpdateNitroRefillVisibility();
                 }
             }
@@ -221,11 +240,15 @@ namespace LaunchYourCar.Vehicle
 
         private void UpdateForwardAndFuel(float dt)
         {
-            bool hasFreeBoost = _padBoostTimer > 0f && !_padBoostConsumesFuel;
+            // FluxCapacitor perk: zero fuel drain during Nitro (GDD v1.0 §4.2).
+            bool hasFreeBoost = (_padBoostTimer > 0f && !_padBoostConsumesFuel) ||
+                                (_nitroTimer > 0f && _stats.PerkType == VehiclePerkType.FluxCapacitor);
 
             if (_phase == GamePhase.Driving && _fuelRemaining > 0f && !hasFreeBoost)
             {
-                _fuelRemaining = Mathf.Max(0f, _fuelRemaining - dt);
+                // air_super_space reduces fuel drain while airborne (Skill Tree Spec §4.4).
+                float fuelDrainMult = !_isGrounded ? (1f - _stats.AirFuelSaveFactor) : 1f;
+                _fuelRemaining = Mathf.Max(0f, _fuelRemaining - dt * fuelDrainMult);
                 if (_fuelRemaining <= 0f)
                 {
                     stateMachine?.EnterRollOut();
@@ -269,7 +292,11 @@ namespace LaunchYourCar.Vehicle
             }
             else
             {
-                float decel = _stats.CoastDecel * (_isGrounded ? _zoneFrictionMultiplier : 0.25f);
+                // TurboGrip perk ignores desert/sand drag penalty (>1.0 friction) (GDD v1.0 §4.2).
+                float effectiveFriction = _stats.PerkType == VehiclePerkType.TurboGrip
+                    ? Mathf.Min(1f, _zoneFrictionMultiplier)
+                    : _zoneFrictionMultiplier;
+                float decel = _stats.CoastDecel * (_isGrounded ? effectiveFriction : 0.25f);
                 _forwardSpeed = Mathf.Max(0f, _forwardSpeed - decel * dt);
             }
         }
@@ -325,7 +352,8 @@ namespace LaunchYourCar.Vehicle
             if (impactSpeed >= hardThreshold)
             {
                 float baseLoss = carConfig != null ? carConfig.BaseLandingSpeedLoss : 0.25f;
-                float effectiveLoss = baseLoss * Mathf.Clamp01(1f - _stats.LandingSpeedLossReduction);
+                float carLossMul = _stats.LandingLossMultiplier > 0.01f ? _stats.LandingLossMultiplier : 1f;
+                float effectiveLoss = Mathf.Clamp(baseLoss * Mathf.Clamp01(1f - _stats.LandingSpeedLossReduction) * carLossMul, 0.05f, 0.9f);
                 _forwardSpeed *= (1f - effectiveLoss);
                 runEvents?.RaiseCameraShakeRequested(Mathf.Clamp01(impactSpeed / 25f) * 0.45f);
             }
@@ -406,7 +434,9 @@ namespace LaunchYourCar.Vehicle
 
             _nitroCharges = _stats.NitroMaxCharges;
             _nitroTimer = 0f;
+            _nitroActiveDuration = 0f;
             _nitroRefillsUsed = 0;
+            _nitroRefillGraceTimer = 0f;
 
             _padBoostTimer = 0f;
             _padBoostSpeedMult = 1f;
@@ -450,9 +480,22 @@ namespace LaunchYourCar.Vehicle
 
         private void HandleLaunchExecuted(LaunchOutcome outcome)
         {
-            _launchSpeedMult = outcome.SpeedMultiplier;
-            _launchBoostTimer = launchBoostDuration;
-            _forwardSpeed = _stats.MaxSpeed * outcome.SpeedMultiplier * 0.65f;
+            float launchMult = outcome.SpeedMultiplier;
+            // Supercharger perk & spd_mega_launch: bonus launch speed on Great/Perfect.
+            if (outcome.Tier == LaunchTier.Great || outcome.Tier == LaunchTier.Perfect)
+            {
+                float bonus = _stats.LaunchPowerBonus + (_stats.PerkType == VehiclePerkType.Supercharger ? _stats.PerkParamA : 0f);
+                if (bonus > 0f) launchMult *= (1f + bonus);
+            }
+
+            if (upgradeManager != null && upgradeManager.SaveData != null)
+            {
+                upgradeManager.SaveData.TryRecordDrivenCar(_stats.CarId);
+            }
+
+            _launchSpeedMult = launchMult;
+            _launchBoostTimer = launchBoostDuration + _stats.ExtraLaunchBoostSeconds;
+            _forwardSpeed = _stats.MaxSpeed * launchMult * 0.65f;
             runEvents?.RaiseCameraShakeRequested(0.3f);
             UpdateNitroRefillVisibility();
         }
@@ -463,7 +506,15 @@ namespace LaunchYourCar.Vehicle
             if (_nitroTimer > 0f || _nitroCharges <= 0 || _stats.NitroDuration <= 0f) return;
 
             _nitroCharges--;
-            _nitroTimer = _stats.NitroDuration;
+            float dur = _stats.NitroDuration;
+            // TurboGrip perk: +25% Nitro & Boost Pad duration (GDD v1.0 §4.2).
+            if (_stats.PerkType == VehiclePerkType.TurboGrip)
+            {
+                dur *= (1f + _stats.PerkParamA);
+            }
+
+            _nitroActiveDuration = dur;
+            _nitroTimer = dur;
             runEvents?.RaiseNitroStateChanged(_nitroCharges, _stats.NitroMaxCharges, true);
             runEvents?.RaiseNitroCooldownUpdated(1f);
             runEvents?.RaiseCameraShakeRequested(0.35f);
@@ -473,7 +524,7 @@ namespace LaunchYourCar.Vehicle
         private void TryRefillNitro()
         {
             if (_phase != GamePhase.Driving && _phase != GamePhase.RollOut) return;
-            if (_stats.NitroMaxCharges <= 0 || _nitroCharges > 0 || _nitroTimer > 0f) return;
+            if (_stats.NitroMaxCharges <= 0 || _nitroCharges > 0 || _nitroTimer > 0f || _nitroRefillGraceTimer > 0f) return;
             if (upgradeManager == null || economyConfig == null) return;
 
             int cost = economyConfig.GetNitroRefillCost(_nitroRefillsUsed);
@@ -532,6 +583,7 @@ namespace LaunchYourCar.Vehicle
                               _stats.NitroMaxCharges > 0 &&
                               _nitroCharges <= 0 &&
                               _nitroTimer <= 0f &&
+                              _nitroRefillGraceTimer <= 0f &&
                               economyConfig != null;
 
             int cost = shouldShow ? economyConfig.GetNitroRefillCost(_nitroRefillsUsed) : 0;
@@ -561,11 +613,56 @@ namespace LaunchYourCar.Vehicle
             }
         }
 
+        // Coin Magnet (SweetMagnet perk + eco_magnet Skill Tree node): attracts ONLY coins — fuel_can strictly excluded.
+        private void UpdateSweetMagnet(float dt)
+        {
+            float radius = _stats.MagnetRadius;
+            if (radius <= 0.1f) return;
+
+            int count = Physics.OverlapSphereNonAlloc(_rb.position, radius, _magnetHitBuffer, ~0, QueryTriggerInteraction.Collide);
+            for (int i = 0; i < count; i++)
+            {
+                Collider col = _magnetHitBuffer[i];
+                if (col == null) continue;
+                World.WorldInteractable wi = col.GetComponentInParent<World.WorldInteractable>();
+                if (wi != null && wi.ObjectId == "coin")
+                {
+                    Transform t = wi.transform;
+                    t.position = Vector3.MoveTowards(t.position, _rb.position + Vector3.up * 0.8f, 28f * dt);
+                }
+            }
+        }
+
         // --- ICarInteractableReceiver ---
 
         public void ApplyObstacleSlowdown(float speedLossPercent, string objectId = null)
         {
-            float loss = Mathf.Clamp01(speedLossPercent * 0.01f);
+            // sm_juggernaut: while Nitro is active, crush all obstacles with 0% slowdown & bonus coins.
+            if (IsNitroActive && _stats.NitroCrushCoins > 0)
+            {
+                runEvents?.RaiseCoinPickedUp(_stats.NitroCrushCoins);
+                runEvents?.RaiseObstacleHit(objectId);
+                return;
+            }
+
+            // sm_coin_break: bonus coins from smashing light/medium breakable obstacles.
+            if (_stats.BreakCoinReward > 0 && objectId != "wall_low" && objectId != "jersey_barrier")
+            {
+                runEvents?.RaiseCoinPickedUp(_stats.BreakCoinReward);
+            }
+
+            // HeavyBumper (School Bus): light obstacles (cones & road signs) deal 0% slowdown.
+            if (_stats.PerkType == VehiclePerkType.HeavyBumper &&
+                (objectId == "cone" || objectId == "road_sign_warning" || objectId == "road_sign_arrow"))
+            {
+                runEvents?.RaiseObstacleHit(objectId);
+                return;
+            }
+
+            float carLossMul = _stats.ObstacleLossMultiplier > 0.01f ? _stats.ObstacleLossMultiplier : 1f;
+            bool isHeavy = objectId == "wall_low" || objectId == "jersey_barrier";
+            float smashRed = Mathf.Clamp01(_stats.SmashReduction + (isHeavy ? _stats.HeavyObstacleReduction : 0f));
+            float loss = Mathf.Clamp01(speedLossPercent * 0.01f * carLossMul * (1f - smashRed));
             _forwardSpeed *= (1f - loss);
             runEvents?.RaiseCameraShakeRequested(Mathf.Clamp01(loss * 1.4f));
             runEvents?.RaiseObstacleHit(objectId);
@@ -573,23 +670,43 @@ namespace LaunchYourCar.Vehicle
 
         public void ApplyRampLaunch(float angleDegrees, float speedMultiplier)
         {
-            if (speedMultiplier > 1f)
+            float rampSkillMul = _stats.RampBoostMultiplier > 0.01f ? _stats.RampBoostMultiplier : 1f;
+            float effectiveMult = speedMultiplier * (1f + (rampSkillMul - 1f) * 0.35f);
+            // MegaBounce (Monster Van): +15% ramp exit speed.
+            if (_stats.PerkType == VehiclePerkType.MegaBounce)
             {
-                _forwardSpeed *= speedMultiplier;
+                effectiveMult *= (1f + _stats.PerkParamB);
+            }
+
+            if (effectiveMult > 1f)
+            {
+                _forwardSpeed *= effectiveMult;
+            }
+
+            // AfterburnerWings (Jet Racer): brief free boost burst on ramp exit.
+            if (_stats.PerkType == VehiclePerkType.AfterburnerWings)
+            {
+                ApplyBoost(Mathf.Max(1.25f, _stats.PerkParamA), Mathf.Max(0.8f, _stats.PerkParamB), consumesFuel: false);
             }
 
             float rad = angleDegrees * Mathf.Deg2Rad;
-            float launchVy = Mathf.Max(_forwardSpeed * Mathf.Sin(rad), 6f);
+            float launchVy = Mathf.Max(_forwardSpeed * Mathf.Sin(rad) * rampSkillMul, 6f);
             _verticalVelocity = Mathf.Max(_verticalVelocity, launchVy);
             _isGrounded = false;
 
-            runEvents?.RaiseRampLaunched(angleDegrees, speedMultiplier);
+            runEvents?.RaiseRampLaunched(angleDegrees, effectiveMult);
         }
 
         public void ApplyBoost(float speedMultiplier, float durationSeconds, bool consumesFuel)
         {
+            float dur = durationSeconds;
+            if (_stats.PerkType == VehiclePerkType.TurboGrip)
+            {
+                dur *= (1f + _stats.PerkParamA);
+            }
+
             _padBoostSpeedMult = Mathf.Max(_padBoostSpeedMult, speedMultiplier);
-            _padBoostTimer = Mathf.Max(_padBoostTimer, durationSeconds);
+            _padBoostTimer = Mathf.Max(_padBoostTimer, dur);
             _padBoostConsumesFuel = _padBoostConsumesFuel && consumesFuel;
             _forwardSpeed = Mathf.Max(_forwardSpeed, _stats.MaxSpeed * speedMultiplier * 0.9f);
             runEvents?.RaiseCameraShakeRequested(0.25f);
@@ -609,12 +726,18 @@ namespace LaunchYourCar.Vehicle
 
         public void AddFuel(float seconds)
         {
-            AddFuelInternal(seconds, allowOverfill: false);
+            // MegaTank (Fire Truck): +40% fuel from fuel_can pickups (GDD v1.0 §4.2).
+            float amount = _stats.PerkType == VehiclePerkType.MegaTank
+                ? seconds * (1f + _stats.PerkParamA)
+                : seconds;
+            AddFuelInternal(amount, allowOverfill: false);
         }
 
         private void AddFuelInternal(float seconds, bool allowOverfill)
         {
             if (seconds <= 0f) return;
+
+            bool wasRollOut = _phase == GamePhase.RollOut;
 
             _fuelRemaining = allowOverfill
                 ? _fuelRemaining + seconds
@@ -626,9 +749,15 @@ namespace LaunchYourCar.Vehicle
             }
 
             // Prevent Roll-Out soft-lock when picking up fuel_can or ad fuel during coasting (QA K-2).
-            if (_phase == GamePhase.RollOut && _fuelRemaining > 0f)
+            if (wasRollOut && _fuelRemaining > 0f)
             {
                 stateMachine?.ResumeDrivingFromRollOut();
+
+                // MegaTank perk: Clutch Save from Roll-Out grants free 2s boost (GDD v1.0 §4.2).
+                if (_stats.PerkType == VehiclePerkType.MegaTank)
+                {
+                    ApplyBoost(1.25f, Mathf.Max(1.5f, _stats.PerkParamB), consumesFuel: false);
+                }
             }
 
             _lastPublishedFuel01 = _maxFuel > 0.01f ? Mathf.Clamp01(_fuelRemaining / _maxFuel) : 0f;
@@ -640,6 +769,12 @@ namespace LaunchYourCar.Vehicle
         {
             if (baseAmount <= 0) return;
             runEvents?.RaiseCoinPickedUp(baseAmount);
+        }
+
+        public void TriggerStuntRing()
+        {
+            runEvents?.RaiseStuntRingPassed();
+            runEvents?.RaiseCameraShakeRequested(0.2f);
         }
     }
 }

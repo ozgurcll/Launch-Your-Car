@@ -174,6 +174,11 @@ namespace LaunchYourCar.World
                     SetRenderersVisible(false);
                     enabled = false;
                     break;
+
+                case WorldObjectCategory.StuntRing:
+                    if (impactVfx != null) impactVfx.Play();
+                    receiver.TriggerStuntRing();
+                    break;
             }
         }
 

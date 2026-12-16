@@ -12,9 +12,12 @@ namespace LaunchYourCar.UI
         [Header("Events")]
         [SerializeField] private RunEventsSO runEvents;
         [SerializeField] private EconomyEventsSO economyEvents;
+        [SerializeField] private UIRequestEventsSO uiRequests;
 
         [Header("Screens")]
         [SerializeField] private GameObject garageScreen;
+        [SerializeField] private GameObject skillTreeScreen;
+        [SerializeField] private GameObject prestigeModal;
         [SerializeField] private GameObject chargeHud;
         [SerializeField] private GameObject drivingHud;
         [SerializeField] private PauseModalView pauseModal;
@@ -37,7 +40,14 @@ namespace LaunchYourCar.UI
         [SerializeField] private Sprite perfectBannerSprite;
         [SerializeField] private float tierPopupDuration = 0.85f;
 
+        [Header("Overlay — Stunt Pop Pool (GDD v1.0 §3.3)")]
+        [SerializeField] private GameObject[] stuntPopSlots;
+        [SerializeField] private TMP_Text[] stuntPopTexts;
+        [SerializeField] private float stuntPopDuration = 0.85f;
+
         private readonly Queue<string> _toastQueue = new Queue<string>(8);
+        private float[] _stuntPopTimers;
+        private int _stuntPopCursor;
         private float _toastTimer;
         private float _tierPopupTimer;
         private float _fadeAlpha;
@@ -51,12 +61,21 @@ namespace LaunchYourCar.UI
                 runEvents.PauseStateChanged += HandlePauseChanged;
                 runEvents.SettingsModalStateChanged += HandleSettingsModalChanged;
                 runEvents.LaunchExecuted += HandleLaunchExecuted;
+                runEvents.StuntPopRequested += HandleStuntPopRequested;
                 runEvents.RunEnded += HandleRunEnded;
             }
 
             if (economyEvents != null)
             {
                 economyEvents.ToastRequested += EnqueueToast;
+            }
+
+            if (uiRequests != null)
+            {
+                uiRequests.OpenSkillTreeRequested += HandleOpenSkillTree;
+                uiRequests.CloseSkillTreeRequested += HandleCloseSkillTree;
+                uiRequests.OpenPrestigeModalRequested += HandleOpenPrestigeModal;
+                uiRequests.ClosePrestigeModalRequested += HandleClosePrestigeModal;
             }
         }
 
@@ -68,12 +87,21 @@ namespace LaunchYourCar.UI
                 runEvents.PauseStateChanged -= HandlePauseChanged;
                 runEvents.SettingsModalStateChanged -= HandleSettingsModalChanged;
                 runEvents.LaunchExecuted -= HandleLaunchExecuted;
+                runEvents.StuntPopRequested -= HandleStuntPopRequested;
                 runEvents.RunEnded -= HandleRunEnded;
             }
 
             if (economyEvents != null)
             {
                 economyEvents.ToastRequested -= EnqueueToast;
+            }
+
+            if (uiRequests != null)
+            {
+                uiRequests.OpenSkillTreeRequested -= HandleOpenSkillTree;
+                uiRequests.CloseSkillTreeRequested -= HandleCloseSkillTree;
+                uiRequests.OpenPrestigeModalRequested -= HandleOpenPrestigeModal;
+                uiRequests.ClosePrestigeModalRequested -= HandleClosePrestigeModal;
             }
         }
 
@@ -90,6 +118,15 @@ namespace LaunchYourCar.UI
 
             if (toastRoot != null) toastRoot.SetActive(false);
             if (tierPopupRoot != null) tierPopupRoot.SetActive(false);
+
+            if (stuntPopSlots != null && stuntPopSlots.Length > 0)
+            {
+                _stuntPopTimers = new float[stuntPopSlots.Length];
+                for (int i = 0; i < stuntPopSlots.Length; i++)
+                {
+                    if (stuntPopSlots[i] != null) stuntPopSlots[i].SetActive(false);
+                }
+            }
         }
 
         private void Update()
@@ -126,6 +163,19 @@ namespace LaunchYourCar.UI
                 }
             }
 
+            if (_stuntPopTimers != null)
+            {
+                for (int i = 0; i < _stuntPopTimers.Length; i++)
+                {
+                    if (_stuntPopTimers[i] <= 0f) continue;
+                    _stuntPopTimers[i] -= dt;
+                    if (_stuntPopTimers[i] <= 0f && stuntPopSlots[i] != null)
+                    {
+                        stuntPopSlots[i].SetActive(false);
+                    }
+                }
+            }
+
             if (_fading && screenFadeImage != null)
             {
                 _fadeAlpha = Mathf.MoveTowards(_fadeAlpha, 0f, dt * 4f);
@@ -144,6 +194,8 @@ namespace LaunchYourCar.UI
         private void HandlePhaseChanged(GamePhase phase)
         {
             SetActiveSafe(garageScreen, phase == GamePhase.Garage);
+            SetActiveSafe(skillTreeScreen, false);
+            SetActiveSafe(prestigeModal, false);
             SetActiveSafe(chargeHud, phase == GamePhase.Charging);
             SetActiveSafe(drivingHud, phase == GamePhase.Driving || phase == GamePhase.RollOut);
 
@@ -225,6 +277,41 @@ namespace LaunchYourCar.UI
                 tierLabelText.SetText(label);
             }
         }
+
+        private void HandleStuntPopRequested(string label, int bonusCoins)
+        {
+            if (stuntPopSlots == null || stuntPopSlots.Length == 0) return;
+            if (_stuntPopTimers == null || _stuntPopTimers.Length != stuntPopSlots.Length)
+            {
+                _stuntPopTimers = new float[stuntPopSlots.Length];
+            }
+
+            int idx = _stuntPopCursor;
+            _stuntPopCursor = (_stuntPopCursor + 1) % stuntPopSlots.Length;
+
+            if (stuntPopSlots[idx] != null) stuntPopSlots[idx].SetActive(true);
+            if (stuntPopTexts != null && idx < stuntPopTexts.Length && stuntPopTexts[idx] != null)
+            {
+                stuntPopTexts[idx].text = bonusCoins > 0 ? $"{label} +{bonusCoins}" : label;
+            }
+            _stuntPopTimers[idx] = stuntPopDuration;
+        }
+
+        private void HandleOpenSkillTree()
+        {
+            SetActiveSafe(skillTreeScreen, true);
+            SetActiveSafe(garageScreen, false);
+        }
+
+        private void HandleCloseSkillTree()
+        {
+            SetActiveSafe(prestigeModal, false);
+            SetActiveSafe(skillTreeScreen, false);
+            SetActiveSafe(garageScreen, true);
+        }
+
+        private void HandleOpenPrestigeModal() => SetActiveSafe(prestigeModal, true);
+        private void HandleClosePrestigeModal() => SetActiveSafe(prestigeModal, false);
 
         private void HandleRunEnded(RunResult result)
         {

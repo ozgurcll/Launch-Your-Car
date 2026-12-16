@@ -42,7 +42,6 @@ namespace LaunchYourCar.Editor
                 return;
             }
 
-            // Open target scene BEFORE loading ScriptableObject assets so references are not unloaded by OpenScene.
             Scene scene = EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
 
             EnsureFolders();
@@ -53,20 +52,25 @@ namespace LaunchYourCar.Editor
 
             CarConfigSO carConfig = GetOrCreateAsset<CarConfigSO>($"{ConfigsDir}/CarConfig.asset");
             ChargeConfigSO chargeConfig = GetOrCreateAsset<ChargeConfigSO>($"{ConfigsDir}/ChargeConfig.asset");
-            EconomyConfigSO economyConfig = GetOrCreateAsset<EconomyConfigSO>($"{ConfigsDir}/EconomyConfig.asset");
-            UpgradeCatalogSO upgradeCatalog = GetOrCreateAsset<UpgradeCatalogSO>($"{ConfigsDir}/UpgradeCatalog.asset");
-            ZoneCatalogSO zoneCatalog = GetOrCreateAsset<ZoneCatalogSO>($"{ConfigsDir}/ZoneCatalog.asset");
-            WorldObjectCatalogSO worldObjectCatalog = GetOrCreateAsset<WorldObjectCatalogSO>($"{ConfigsDir}/WorldObjectCatalog.asset");
+            EconomyConfigSO economyConfig = RecreateOrLoadFreshV1<EconomyConfigSO>($"{ConfigsDir}/EconomyConfig.asset");
+            UpgradeCatalogSO upgradeCatalog = RecreateOrLoadFreshV1<UpgradeCatalogSO>($"{ConfigsDir}/UpgradeCatalog.asset");
+            ZoneCatalogSO zoneCatalog = RecreateOrLoadFreshV1<ZoneCatalogSO>($"{ConfigsDir}/ZoneCatalog.asset");
+            WorldObjectCatalogSO worldObjectCatalog = RecreateOrLoadFreshV1<WorldObjectCatalogSO>($"{ConfigsDir}/WorldObjectCatalog.asset");
+            VehicleCatalogSO vehicleCatalog = RecreateOrLoadFreshV1<VehicleCatalogSO>($"{ConfigsDir}/VehicleCatalog.asset");
+            StuntConfigSO stuntConfig = RecreateOrLoadFreshV1<StuntConfigSO>($"{ConfigsDir}/StuntConfig.asset");
+            MissionCatalogSO missionCatalog = GetOrCreateAsset<MissionCatalogSO>($"{ConfigsDir}/MissionCatalog.asset");
+            SkillTreeCatalogSO skillTreeCatalog = RecreateOrLoadFreshV1<SkillTreeCatalogSO>($"{ConfigsDir}/SkillTreeCatalog.asset");
+            PrestigeConfigSO prestigeConfig = RecreateOrLoadFreshV1<PrestigeConfigSO>($"{ConfigsDir}/PrestigeConfig.asset");
 
             ConfigureUpgradeCatalogIcons(upgradeCatalog);
             ConfigureZoneCatalogPrefabs(zoneCatalog);
             ConfigureWorldPrefabsAndCatalog(worldObjectCatalog);
+            ConfigureVehicleCatalogPrefabs(vehicleCatalog);
             ConfigureDistanceSignPrefab();
 
-            ChunkDefinitionSO[] chunks = CreateDefaultChunks();
+            ChunkDefinitionSO[] chunks = CreateV1Chunks15();
             AssetDatabase.SaveAssets();
 
-            // Remove static ArtShowcase display groups & any previous runtime setup to stay idempotent.
             string[] objectsToRemove =
             {
                 "--- 3-BIOME TEST TRACK ---",
@@ -74,6 +78,7 @@ namespace LaunchYourCar.Editor
                 "--- VEHICLES ---",
                 "GameSystems",
                 "PF_StarterTruck",
+                "PlayerVehicleRoot",
                 "PF_UI_CanvasRoot",
                 "EventSystem"
             };
@@ -91,7 +96,7 @@ namespace LaunchYourCar.Editor
                 }
             }
 
-            // Reuse existing Main Camera (preserves URP UniversalAdditionalCameraData & ArtShowcase setup).
+            // Reuse existing Main Camera (preserves URP setup & ArtShowcase sky/fog).
             GameObject camGo = GameObject.Find("Main Camera");
             UnityEngine.Camera cam;
             if (camGo == null)
@@ -107,11 +112,8 @@ namespace LaunchYourCar.Editor
                 if (cam == null) cam = camGo.AddComponent<UnityEngine.Camera>();
                 if (camGo.GetComponent<AudioListener>() == null) camGo.AddComponent<AudioListener>();
             }
-            // Align camera far clip with visible chunk horizon (QA O-2).
             if (cam.farClipPlane < 450f) cam.farClipPlane = 450f;
-
-            FollowCameraController followCam = camGo.GetComponent<FollowCameraController>();
-            if (followCam == null) followCam = camGo.AddComponent<FollowCameraController>();
+            FollowCameraController followCam = GetOrAdd<FollowCameraController>(camGo);
 
             // EventSystem (Input System)
             GameObject esGo = new GameObject("EventSystem");
@@ -128,47 +130,60 @@ namespace LaunchYourCar.Editor
             MockRewardedAdService mockAdService = systemsGo.AddComponent<MockRewardedAdService>();
             ZoneTracker zoneTracker = systemsGo.AddComponent<ZoneTracker>();
             WorldChunkSpawner chunkSpawner = systemsGo.AddComponent<WorldChunkSpawner>();
+            StuntComboTracker stuntTracker = systemsGo.AddComponent<StuntComboTracker>();
+            MissionManager missionManager = systemsGo.AddComponent<MissionManager>();
+            SkillTreeManager skillTreeManager = systemsGo.AddComponent<SkillTreeManager>();
+            PrestigeManager prestigeManager = systemsGo.AddComponent<PrestigeManager>();
             AudioManager audioManager = systemsGo.AddComponent<AudioManager>();
             HapticsService hapticsService = systemsGo.AddComponent<HapticsService>();
 
-            // Vehicle (PF_StarterTruck)
-            GameObject truckPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Prefabs/Vehicle/PF_StarterTruck.prefab");
-            GameObject truckGo = (GameObject)PrefabUtility.InstantiatePrefab(truckPrefab);
-            truckGo.name = "PF_StarterTruck";
-            truckGo.transform.position = Vector3.zero;
+            // PlayerVehicleRoot — hosts any of the 11 vehicles dynamically without breaking scene references.
+            GameObject carRootGo = new GameObject("PlayerVehicleRoot");
+            carRootGo.transform.position = Vector3.zero;
+            BoxCollider rootCol = carRootGo.AddComponent<BoxCollider>();
+            rootCol.center = new Vector3(0f, 1.05f, 0.05f);
+            rootCol.size = new Vector3(2.15f, 1.85f, 4.25f);
 
-            Rigidbody rb = truckGo.GetComponent<Rigidbody>();
-            if (rb == null) rb = truckGo.AddComponent<Rigidbody>();
+            Rigidbody rb = carRootGo.AddComponent<Rigidbody>();
             rb.isKinematic = true;
             rb.useGravity = false;
             rb.interpolation = RigidbodyInterpolation.Interpolate;
 
-            CarController carController = truckGo.GetComponent<CarController>();
-            if (carController == null) carController = truckGo.AddComponent<CarController>();
-            CarVisualsController carVisuals = truckGo.GetComponent<CarVisualsController>();
-            if (carVisuals == null) carVisuals = truckGo.AddComponent<CarVisualsController>();
-            if (truckGo.GetComponent<CarTriggerSensor>() == null) truckGo.AddComponent<CarTriggerSensor>();
+            CarController carController = carRootGo.AddComponent<CarController>();
+            CarVisualsController carVisuals = carRootGo.AddComponent<CarVisualsController>();
+            carRootGo.AddComponent<CarTriggerSensor>();
+            VehicleVisualHost visualHost = carRootGo.AddComponent<VehicleVisualHost>();
 
-            WireCarVisuals(carVisuals, truckGo, carController, runEvents, economyEvents);
+            SetField(carVisuals, "carController", carController);
+            SetField(carVisuals, "stockWheelMesh", LoadMeshFromFbx("Assets/Art/Models/Vehicle/wheel_stock.fbx"));
+            SetField(carVisuals, "bigWheelMesh", LoadMeshFromFbx("Assets/Art/Models/Vehicle/wheel_big.fbx"));
+            SetField(carVisuals, "runEvents", runEvents);
+            SetField(carVisuals, "economyEvents", economyEvents);
 
-            // Keep existing Ocean_Plane and SKY CLOUDS from ArtShowcase and make them follow car Z.
+            SetField(visualHost, "vehicleCatalog", vehicleCatalog);
+            SetField(visualHost, "upgradeManager", upgradeManager);
+            SetField(visualHost, "visualsController", carVisuals);
+            SetField(visualHost, "rootCollider", rootCol);
+            SetField(visualHost, "modelAnchor", carRootGo.transform);
+            SetField(visualHost, "runEvents", runEvents);
+            SetField(visualHost, "economyEvents", economyEvents);
+
+            // FollowZTarget for Ocean_Plane & SKY CLOUDS
             GameObject oceanGo = GameObject.Find("Ocean_Plane");
             if (oceanGo != null)
             {
                 Collider oceanCol = oceanGo.GetComponent<Collider>();
                 if (oceanCol != null) Object.DestroyImmediate(oceanCol);
-                FollowZTarget oceanFollow = oceanGo.GetComponent<FollowZTarget>();
-                if (oceanFollow == null) oceanFollow = oceanGo.AddComponent<FollowZTarget>();
-                SetField(oceanFollow, "target", truckGo.transform);
+                FollowZTarget oceanFollow = GetOrAdd<FollowZTarget>(oceanGo);
+                SetField(oceanFollow, "target", carRootGo.transform);
                 SetField(oceanFollow, "zOffset", oceanGo.transform.position.z);
             }
 
             GameObject cloudsGo = GameObject.Find("--- SKY CLOUDS ---");
             if (cloudsGo != null)
             {
-                FollowZTarget cloudsFollow = cloudsGo.GetComponent<FollowZTarget>();
-                if (cloudsFollow == null) cloudsFollow = cloudsGo.AddComponent<FollowZTarget>();
-                SetField(cloudsFollow, "target", truckGo.transform);
+                FollowZTarget cloudsFollow = GetOrAdd<FollowZTarget>(cloudsGo);
+                SetField(cloudsFollow, "target", carRootGo.transform);
                 SetField(cloudsFollow, "zOffset", cloudsGo.transform.position.z);
             }
 
@@ -176,14 +191,42 @@ namespace LaunchYourCar.Editor
             SetField(upgradeManager, "carConfig", carConfig);
             SetField(upgradeManager, "chargeConfig", chargeConfig);
             SetField(upgradeManager, "upgradeCatalog", upgradeCatalog);
+            SetField(upgradeManager, "vehicleCatalog", vehicleCatalog);
+            SetField(upgradeManager, "prestigeConfig", prestigeConfig);
             SetField(upgradeManager, "economyEvents", economyEvents);
             SetField(upgradeManager, "uiRequests", uiRequests);
+
+            SetField(skillTreeManager, "catalog", skillTreeCatalog);
+            SetField(skillTreeManager, "upgradeManager", upgradeManager);
+            SetField(skillTreeManager, "economyEvents", economyEvents);
+            SetField(skillTreeManager, "uiRequests", uiRequests);
+
+            SetField(prestigeManager, "prestigeConfig", prestigeConfig);
+            SetField(prestigeManager, "upgradeManager", upgradeManager);
+            SetField(prestigeManager, "economyEvents", economyEvents);
+            SetField(prestigeManager, "uiRequests", uiRequests);
+
+            SetField(stuntTracker, "stuntConfig", stuntConfig);
+            SetField(stuntTracker, "carController", carController);
+            SetField(stuntTracker, "upgradeManager", upgradeManager);
+            SetField(stuntTracker, "runEvents", runEvents);
+
+            SetField(missionManager, "missionCatalog", missionCatalog);
+            SetField(missionManager, "upgradeManager", upgradeManager);
+            SetField(missionManager, "stuntTracker", stuntTracker);
+            SetField(missionManager, "runEvents", runEvents);
+            SetField(missionManager, "economyEvents", economyEvents);
+            SetField(missionManager, "uiRequests", uiRequests);
 
             SetField(economyTracker, "upgradeManager", upgradeManager);
             SetField(economyTracker, "economyConfig", economyConfig);
             SetField(economyTracker, "chargeConfig", chargeConfig);
+            SetField(economyTracker, "zoneCatalog", zoneCatalog);
+            SetField(economyTracker, "stuntTracker", stuntTracker);
+            SetField(economyTracker, "rewardedAdServiceComponent", mockAdService);
             SetField(economyTracker, "runEvents", runEvents);
             SetField(economyTracker, "economyEvents", economyEvents);
+            SetField(economyTracker, "uiRequests", uiRequests);
 
             SetField(stateMachine, "economyTracker", economyTracker);
             SetField(stateMachine, "runEvents", runEvents);
@@ -217,10 +260,10 @@ namespace LaunchYourCar.Editor
             SetObjectArrayField(chunkSpawner, "chunkDefinitions", chunks);
             GameObject signPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Prefabs/World/PF_DistanceSign.prefab");
             SetField(chunkSpawner, "distanceSignPrefab", signPrefab);
-            SetField(chunkSpawner, "carTransform", truckGo.transform);
+            SetField(chunkSpawner, "carTransform", carRootGo.transform);
             SetField(chunkSpawner, "runEvents", runEvents);
 
-            // Wire AudioManager & HapticsService
+            // AudioManager & HapticsService
             AudioMixer mainMixer = AssetDatabase.LoadAssetAtPath<AudioMixer>("Assets/Audio/Mixer/MainAudioMixer.mixer");
             AudioEventCatalogSO audioCatalog = AudioCatalogSyncUtility.SyncAudioCatalog();
             SetField(audioManager, "mainMixer", mainMixer);
@@ -235,56 +278,13 @@ namespace LaunchYourCar.Editor
             SetField(hapticsService, "runEvents", runEvents);
             SetField(hapticsService, "uiRequests", uiRequests);
 
-            BuildAndWireUI(runEvents, economyEvents, uiRequests, upgradeManager, carController);
+            BuildAndWireUI(runEvents, economyEvents, uiRequests, upgradeManager, missionManager, skillTreeManager, prestigeManager, carController, visualHost);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, MainScenePath);
             AddSceneToBuildSettings(MainScenePath);
             AssetDatabase.SaveAssets();
-            Debug.Log("[MainGameSetupUtility] Existing MainGame.unity (based on ArtShowcase) wired successfully.");
-        }
-
-        [MenuItem("Tools/Launch Your Car/Build Assets and MainGame Scene")]
-        public static void BuildAll()
-        {
-            EnsureFolders();
-
-            RunEventsSO runEvents = GetOrCreateAsset<RunEventsSO>($"{EventsDir}/RunEvents.asset");
-            EconomyEventsSO economyEvents = GetOrCreateAsset<EconomyEventsSO>($"{EventsDir}/EconomyEvents.asset");
-            UIRequestEventsSO uiRequests = GetOrCreateAsset<UIRequestEventsSO>($"{EventsDir}/UIRequestEvents.asset");
-
-            CarConfigSO carConfig = GetOrCreateAsset<CarConfigSO>($"{ConfigsDir}/CarConfig.asset");
-            ChargeConfigSO chargeConfig = GetOrCreateAsset<ChargeConfigSO>($"{ConfigsDir}/ChargeConfig.asset");
-            EconomyConfigSO economyConfig = GetOrCreateAsset<EconomyConfigSO>($"{ConfigsDir}/EconomyConfig.asset");
-            UpgradeCatalogSO upgradeCatalog = GetOrCreateAsset<UpgradeCatalogSO>($"{ConfigsDir}/UpgradeCatalog.asset");
-            ZoneCatalogSO zoneCatalog = GetOrCreateAsset<ZoneCatalogSO>($"{ConfigsDir}/ZoneCatalog.asset");
-            WorldObjectCatalogSO worldObjectCatalog = GetOrCreateAsset<WorldObjectCatalogSO>($"{ConfigsDir}/WorldObjectCatalog.asset");
-
-            ConfigureUpgradeCatalogIcons(upgradeCatalog);
-            ConfigureZoneCatalogPrefabs(zoneCatalog);
-            ConfigureWorldPrefabsAndCatalog(worldObjectCatalog);
-            ConfigureDistanceSignPrefab();
-
-            ChunkDefinitionSO[] chunks = CreateDefaultChunks();
-
-            AssetDatabase.SaveAssets();
-            AssetDatabase.Refresh();
-
-            BuildMainGameScene(
-                runEvents,
-                economyEvents,
-                uiRequests,
-                carConfig,
-                chargeConfig,
-                economyConfig,
-                upgradeCatalog,
-                zoneCatalog,
-                worldObjectCatalog,
-                chunks);
-
-            AddSceneToBuildSettings(MainScenePath);
-            AssetDatabase.SaveAssets();
-            Debug.Log("[MainGameSetupUtility] All ScriptableObjects and MainGame.unity built and wired successfully.");
+            Debug.Log("[MainGameSetupUtility] MainGame.unity v1.0 (11 vehicles, 15 chunks, Stunts, Missions, Audio, UI) wired successfully.");
         }
 
         private static void EnsureFolders()
@@ -298,10 +298,7 @@ namespace LaunchYourCar.Editor
         private static void CreateFolderIfMissing(string parent, string name)
         {
             string full = $"{parent}/{name}";
-            if (!AssetDatabase.IsValidFolder(full))
-            {
-                AssetDatabase.CreateFolder(parent, name);
-            }
+            if (!AssetDatabase.IsValidFolder(full)) AssetDatabase.CreateFolder(parent, name);
         }
 
         private static T GetOrCreateAsset<T>(string path) where T : ScriptableObject
@@ -313,6 +310,22 @@ namespace LaunchYourCar.Editor
                 AssetDatabase.CreateAsset(asset, path);
             }
             return asset;
+        }
+
+        // Ensures v1.0 balance defaults are refreshed into existing SO assets while keeping asset GUID intact.
+        private static T RecreateOrLoadFreshV1<T>(string path) where T : ScriptableObject
+        {
+            T existing = AssetDatabase.LoadAssetAtPath<T>(path);
+            T fresh = ScriptableObject.CreateInstance<T>();
+            if (existing == null)
+            {
+                AssetDatabase.CreateAsset(fresh, path);
+                return fresh;
+            }
+            EditorUtility.CopySerialized(fresh, existing);
+            Object.DestroyImmediate(fresh);
+            EditorUtility.SetDirty(existing);
+            return existing;
         }
 
         private static void ConfigureUpgradeCatalogIcons(UpgradeCatalogSO catalog)
@@ -336,8 +349,7 @@ namespace LaunchYourCar.Editor
                 string id = item.FindPropertyRelative("id").stringValue;
                 if (iconMap.TryGetValue(id, out string spritePath))
                 {
-                    Sprite sp = AssetDatabase.LoadAssetAtPath<Sprite>(spritePath);
-                    item.FindPropertyRelative("icon").objectReferenceValue = sp;
+                    item.FindPropertyRelative("icon").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>(spritePath);
                 }
             }
             so.ApplyModifiedPropertiesWithoutUndo();
@@ -361,9 +373,24 @@ namespace LaunchYourCar.Editor
                 string id = item.FindPropertyRelative("id").stringValue;
                 if (chunkMap.TryGetValue(id, out string prefabPath))
                 {
-                    GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
-                    item.FindPropertyRelative("roadChunkPrefab").objectReferenceValue = prefab;
+                    item.FindPropertyRelative("roadChunkPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
                 }
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(catalog);
+        }
+
+        private static void ConfigureVehicleCatalogPrefabs(VehicleCatalogSO catalog)
+        {
+            SerializedObject so = new SerializedObject(catalog);
+            SerializedProperty list = so.FindProperty("vehicles");
+            for (int i = 0; i < list.arraySize; i++)
+            {
+                SerializedProperty item = list.GetArrayElementAtIndex(i);
+                string prefabName = item.FindPropertyRelative("prefabName").stringValue;
+                string path = $"Assets/Art/Prefabs/Vehicle/{prefabName}.prefab";
+                GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                item.FindPropertyRelative("prefab").objectReferenceValue = prefab;
             }
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(catalog);
@@ -381,7 +408,15 @@ namespace LaunchYourCar.Editor
                 { "boost_pad", "Assets/Art/Prefabs/World/PF_BoostPad.prefab" },
                 { "launch_station", "Assets/Art/Prefabs/World/PF_LaunchStation.prefab" },
                 { "fuel_can", "Assets/Art/Prefabs/World/PF_FuelCan.prefab" },
-                { "coin", "Assets/Art/Prefabs/World/PF_Coin.prefab" }
+                { "coin", "Assets/Art/Prefabs/World/PF_Coin.prefab" },
+                { "tire_stack", "Assets/Art/Prefabs/World/PF_Obs_TireStack.prefab" },
+                { "oil_barrel", "Assets/Art/Prefabs/World/PF_Obs_OilBarrel.prefab" },
+                { "road_sign_warning", "Assets/Art/Prefabs/World/PF_Obs_RoadSignWarning.prefab" },
+                { "road_sign_arrow", "Assets/Art/Prefabs/World/PF_Obs_RoadSignArrow.prefab" },
+                { "construction_gate", "Assets/Art/Prefabs/World/PF_Obs_ConstructionGate.prefab" },
+                { "jersey_barrier", "Assets/Art/Prefabs/World/PF_Obs_JerseyBarrier.prefab" },
+                { "hay_bale", "Assets/Art/Prefabs/World/PF_Obs_HayBale.prefab" },
+                { "stunt_ring", "Assets/Art/Prefabs/World/PF_Obs_StuntRing.prefab" }
             };
 
             foreach (var kvp in prefabMap)
@@ -389,27 +424,102 @@ namespace LaunchYourCar.Editor
                 if (!File.Exists(kvp.Value)) continue;
 
                 GameObject root = PrefabUtility.LoadPrefabContents(kvp.Value);
-                WorldInteractable wi = root.GetComponent<WorldInteractable>();
-                if (wi == null) wi = root.AddComponent<WorldInteractable>();
+                WorldInteractable wi = GetOrAdd<WorldInteractable>(root);
 
                 SerializedObject wiSo = new SerializedObject(wi);
                 wiSo.FindProperty("objectId").stringValue = kvp.Key;
-                ParticleSystem impactPs = root.GetComponentInChildren<ParticleSystem>(true);
-                if (impactPs != null)
+                if (kvp.Key == "wall_low" || kvp.Key == "jersey_barrier")
                 {
-                    wiSo.FindProperty("impactVfx").objectReferenceValue = impactPs;
+                    wiSo.FindProperty("obstacleKnockSpeed").floatValue = 0f;
                 }
+                ParticleSystem impactPs = root.GetComponentInChildren<ParticleSystem>(true);
+                if (impactPs != null) wiSo.FindProperty("impactVfx").objectReferenceValue = impactPs;
                 wiSo.ApplyModifiedPropertiesWithoutUndo();
 
-                // Ensure all colliders on interactable prefabs are triggers for kinematic arcade driving.
                 Collider[] cols = root.GetComponentsInChildren<Collider>(true);
-                for (int c = 0; c < cols.Length; c++)
-                {
-                    cols[c].isTrigger = true;
-                }
+                for (int c = 0; c < cols.Length; c++) cols[c].isTrigger = true;
 
                 PrefabUtility.SaveAsPrefabAsset(root, kvp.Value);
                 PrefabUtility.UnloadPrefabContents(root);
+            }
+
+            var biomeOverridesMap = new Dictionary<string, (string zoneId, string prefabPath, bool isStaticWall)[]>
+            {
+                { "cone", new[] {
+                    ("desert", "Assets/Art/Prefabs/World/Desert/PF_Desert_CactusHazard.prefab", false),
+                    ("snow",   "Assets/Art/Prefabs/World/Snow/PF_Snow_SlalomGate.prefab", false)
+                }},
+                { "road_sign_warning", new[] {
+                    ("desert", "Assets/Art/Prefabs/World/Desert/PF_Desert_SignRoute.prefab", false),
+                    ("snow",   "Assets/Art/Prefabs/World/Snow/PF_Snow_SignAvalanche.prefab", false)
+                }},
+                { "road_sign_arrow", new[] {
+                    ("desert", "Assets/Art/Prefabs/World/Desert/PF_Desert_SignRoute.prefab", false),
+                    ("snow",   "Assets/Art/Prefabs/World/Snow/PF_Snow_SignAvalanche.prefab", false)
+                }},
+                { "crate", new[] {
+                    ("desert", "Assets/Art/Prefabs/World/Desert/PF_Desert_SandCrate.prefab", false),
+                    ("snow",   "Assets/Art/Prefabs/World/Snow/PF_Snow_Snowman.prefab", false)
+                }},
+                { "hay_bale", new[] {
+                    ("desert", "Assets/Art/Prefabs/World/Desert/PF_Desert_SandCrate.prefab", false),
+                    ("snow",   "Assets/Art/Prefabs/World/Snow/PF_Snow_Snowman.prefab", false)
+                }},
+                { "tire_stack", new[] {
+                    ("desert", "Assets/Art/Prefabs/World/PF_Obs_OilBarrel.prefab", false),
+                    ("snow",   "Assets/Art/Prefabs/World/Snow/PF_Snow_IceBlocks.prefab", false)
+                }},
+                { "wall_low", new[] {
+                    ("desert", "Assets/Art/Prefabs/World/Desert/PF_Desert_BoulderWall.prefab", true),
+                    ("snow",   "Assets/Art/Prefabs/World/Snow/PF_Snow_GlacierWall.prefab", true)
+                }},
+                { "jersey_barrier", new[] {
+                    ("desert", "Assets/Art/Prefabs/World/Desert/PF_Desert_BoulderWall.prefab", true),
+                    ("snow",   "Assets/Art/Prefabs/World/Snow/PF_Snow_GlacierWall.prefab", true)
+                }},
+                { "boost_pad", new[] {
+                    ("desert", "Assets/Art/Prefabs/World/Desert/PF_Desert_BoostPad.prefab", false),
+                    ("snow",   "Assets/Art/Prefabs/World/Snow/PF_Snow_BoostPad.prefab", false)
+                }},
+                { "ramp_small", new[] {
+                    ("desert", "Assets/Art/Prefabs/World/Desert/PF_Desert_RampSmall.prefab", false),
+                    ("snow",   "Assets/Art/Prefabs/World/Snow/PF_Snow_RampSmall.prefab", false)
+                }},
+                { "ramp_big", new[] {
+                    ("desert", "Assets/Art/Prefabs/World/Desert/PF_Desert_RampBig.prefab", false),
+                    ("snow",   "Assets/Art/Prefabs/World/Snow/PF_Snow_RampBig.prefab", false)
+                }},
+                { "launch_station", new[] {
+                    ("desert", "Assets/Art/Prefabs/World/Desert/PF_Desert_LaunchStation.prefab", false),
+                    ("snow",   "Assets/Art/Prefabs/World/Snow/PF_Snow_LaunchStation.prefab", false)
+                }}
+            };
+
+            // Prepare all Desert/Snow biome override prefabs with trigger colliders, WorldInteractable, and impact VFX.
+            var preparedPaths = new HashSet<string>();
+            foreach (var kvp in biomeOverridesMap)
+            {
+                for (int b = 0; b < kvp.Value.Length; b++)
+                {
+                    var ov = kvp.Value[b];
+                    if (!File.Exists(ov.prefabPath) || !preparedPaths.Add(ov.prefabPath)) continue;
+
+                    GameObject root = PrefabUtility.LoadPrefabContents(ov.prefabPath);
+                    WorldInteractable wi = GetOrAdd<WorldInteractable>(root);
+
+                    SerializedObject wiSo = new SerializedObject(wi);
+                    wiSo.FindProperty("objectId").stringValue = kvp.Key;
+                    if (ov.isStaticWall) wiSo.FindProperty("obstacleKnockSpeed").floatValue = 0f;
+                    ParticleSystem impactPs = root.GetComponentInChildren<ParticleSystem>(true);
+                    if (impactPs != null) wiSo.FindProperty("impactVfx").objectReferenceValue = impactPs;
+                    wiSo.ApplyModifiedPropertiesWithoutUndo();
+
+                    Collider[] cols = root.GetComponentsInChildren<Collider>(true);
+                    for (int c = 0; c < cols.Length; c++) cols[c].isTrigger = true;
+
+                    PrefabUtility.SaveAsPrefabAsset(root, ov.prefabPath);
+                    PrefabUtility.UnloadPrefabContents(root);
+                }
             }
 
             SerializedObject so = new SerializedObject(catalog);
@@ -420,8 +530,19 @@ namespace LaunchYourCar.Editor
                 string id = item.FindPropertyRelative("id").stringValue;
                 if (prefabMap.TryGetValue(id, out string prefabPath))
                 {
-                    GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
-                    item.FindPropertyRelative("prefab").objectReferenceValue = prefab;
+                    item.FindPropertyRelative("prefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+                }
+
+                if (biomeOverridesMap.TryGetValue(id, out var overrides))
+                {
+                    SerializedProperty ovProp = item.FindPropertyRelative("biomeOverrides");
+                    ovProp.arraySize = overrides.Length;
+                    for (int b = 0; b < overrides.Length; b++)
+                    {
+                        SerializedProperty el = ovProp.GetArrayElementAtIndex(b);
+                        el.FindPropertyRelative("zoneId").stringValue = overrides[b].zoneId;
+                        el.FindPropertyRelative("prefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(overrides[b].prefabPath);
+                    }
                 }
             }
             so.ApplyModifiedPropertiesWithoutUndo();
@@ -434,134 +555,160 @@ namespace LaunchYourCar.Editor
             if (!File.Exists(signPath)) return;
 
             GameObject root = PrefabUtility.LoadPrefabContents(signPath);
-            if (root.GetComponent<DistanceSignView>() == null)
-            {
-                root.AddComponent<DistanceSignView>();
-            }
+            DistanceSignView view = GetOrAdd<DistanceSignView>(root);
+            TMP_Text tmp = root.GetComponentInChildren<TMP_Text>(true);
+            if (tmp != null) SetField(view, "distanceLabel", tmp);
             PrefabUtility.SaveAsPrefabAsset(root, signPath);
             PrefabUtility.UnloadPrefabContents(root);
         }
 
-        private static ChunkDefinitionSO[] CreateDefaultChunks()
+        // GDD v1.0 §6.2: 15 chunks (5 Easy, 5 Mid, 5 Hard) — 3 ObstacleOnly, 1 StuntRamp, 1 BoostOrLaunch per tier.
+        // 3 lanes (-3.2, 0.0, +3.2), 4 rows x 25m, max 2 blocked lanes per row, no impossible left<->right jumps.
+        private static ChunkDefinitionSO[] CreateV1Chunks15()
         {
-            var result = new List<ChunkDefinitionSO>();
-
-            result.Add(CreateOrUpdateChunk("Chunk_Easy_01", ChunkDifficulty.Easy, new[]
+            const float L = -3.2f, C = 0f, R = 3.2f;
+            var list = new List<ChunkDefinitionSO>(15)
             {
-                Place("coin", 0f, 18f, 0.8f),
-                Place("coin", 0f, 24f, 0.8f),
-                Place("coin", 0f, 30f, 0.8f),
-                Place("cone", -3.2f, 48f, 0f),
-                Place("boost_pad", 2.2f, 65f, 0f),
-                Place("fuel_can", 2.2f, 82f, 0.8f)
-            }));
+                // --- EASY (5): 3 ObstacleOnly (4-5 obs), 1 StuntRamp (+StuntRing), 1 BoostOrLaunch ---
+                CreateOrUpdateChunk("Chunk_Easy_01", ChunkDifficulty.Easy, ChunkType.ObstacleOnly, new[]
+                {
+                    Place("road_sign_warning", L, 18f, 0f), Place("coin", C, 18f, 0.8f), Place("coin", C, 24f, 0.8f),
+                    Place("hay_bale", R, 42f, 0f), Place("cone", L, 65f, 0f), Place("tire_stack", C, 85f, 0f),
+                    Place("coin", R, 85f, 0.8f)
+                }),
+                CreateOrUpdateChunk("Chunk_Easy_02", ChunkDifficulty.Easy, ChunkType.ObstacleOnly, new[]
+                {
+                    Place("hay_bale", C, 20f, 0f), Place("coin", L, 20f, 0.8f), Place("coin", L, 26f, 0.8f),
+                    Place("road_sign_arrow", L, 45f, 0f), Place("crate", R, 68f, 0f), Place("cone", L, 88f, 0f),
+                    Place("fuel_can", R, 88f, 0.8f)
+                }),
+                CreateOrUpdateChunk("Chunk_Easy_03", ChunkDifficulty.Easy, ChunkType.ObstacleOnly, new[]
+                {
+                    Place("cone", R, 16f, 0f), Place("road_sign_warning", L, 36f, 0f), Place("tire_stack", C, 56f, 0f),
+                    Place("coin", R, 56f, 0.8f), Place("coin", R, 62f, 0.8f),
+                    Place("road_sign_arrow", R, 78f, 0f), Place("hay_bale", L, 90f, 0f)
+                }),
+                CreateOrUpdateChunk("Chunk_Easy_04", ChunkDifficulty.Easy, ChunkType.StuntRamp, new[]
+                {
+                    Place("road_sign_warning", L, 16f, 0f), Place("hay_bale", R, 16f, 0f),
+                    Place("ramp_small", C, 38f, 0f),
+                    Place("stunt_ring", C, 55f, 1.5f),
+                    Place("coin", C, 52f, 2.2f), Place("coin", C, 58f, 2.5f), Place("coin", C, 64f, 2.0f),
+                    Place("cone", L, 84f, 0f), Place("tire_stack", R, 84f, 0f)
+                }),
+                CreateOrUpdateChunk("Chunk_Easy_05", ChunkDifficulty.Easy, ChunkType.BoostOrLaunch, new[]
+                {
+                    Place("tire_stack", L, 18f, 0f), Place("road_sign_arrow", R, 38f, 0f),
+                    Place("boost_pad", C, 56f, 0f),
+                    Place("coin", C, 66f, 0.8f), Place("coin", C, 72f, 0.8f),
+                    Place("cone", L, 86f, 0f), Place("hay_bale", R, 86f, 0f)
+                }),
 
-            result.Add(CreateOrUpdateChunk("Chunk_Easy_02", ChunkDifficulty.Easy, new[]
-            {
-                Place("ramp_small", 0f, 22f, 0f),
-                Place("coin", 0f, 36f, 2.2f),
-                Place("coin", 0f, 42f, 2.6f),
-                Place("coin", 0f, 48f, 2.0f),
-                Place("cone", 3.5f, 68f, 0f),
-                Place("crate", -3.2f, 84f, 0f)
-            }));
+                // --- MID (5): 3 ObstacleOnly (6-8 obs), 1 StuntRamp (+StuntRing), 1 BoostOrLaunch ---
+                CreateOrUpdateChunk("Chunk_Mid_01", ChunkDifficulty.Mid, ChunkType.ObstacleOnly, new[]
+                {
+                    Place("oil_barrel", L, 16f, 0f), Place("construction_gate", R, 16f, 0f),
+                    Place("crate", C, 40f, 0f), Place("road_sign_arrow", R, 40f, 0f),
+                    Place("wall_low", L, 64f, 0f), Place("tire_stack", C, 64f, 0f),
+                    Place("coin", R, 64f, 0.8f), Place("coin", R, 70f, 0.8f),
+                    Place("oil_barrel", L, 88f, 0f)
+                }),
+                CreateOrUpdateChunk("Chunk_Mid_02", ChunkDifficulty.Mid, ChunkType.ObstacleOnly, new[]
+                {
+                    Place("construction_gate", C, 18f, 0f), Place("road_sign_warning", R, 18f, 0f),
+                    Place("oil_barrel", L, 42f, 0f), Place("hay_bale", R, 42f, 0f),
+                    Place("fuel_can", C, 48f, 0.8f),
+                    Place("jersey_barrier", L, 68f, 0f), Place("cone", C, 68f, 0f),
+                    Place("tire_stack", R, 90f, 0f)
+                }),
+                CreateOrUpdateChunk("Chunk_Mid_03", ChunkDifficulty.Mid, ChunkType.ObstacleOnly, new[]
+                {
+                    Place("tire_stack", L, 16f, 0f), Place("road_sign_arrow", C, 16f, 0f),
+                    Place("construction_gate", R, 38f, 0f), Place("oil_barrel", L, 38f, 0f),
+                    Place("crate", C, 62f, 0f), Place("jersey_barrier", R, 62f, 0f),
+                    Place("coin", L, 62f, 0.8f), Place("coin", L, 68f, 0.8f),
+                    Place("oil_barrel", L, 86f, 0f), Place("road_sign_warning", R, 86f, 0f)
+                }),
+                CreateOrUpdateChunk("Chunk_Mid_04", ChunkDifficulty.Mid, ChunkType.StuntRamp, new[]
+                {
+                    Place("construction_gate", L, 16f, 0f), Place("oil_barrel", R, 16f, 0f),
+                    Place("ramp_big", C, 38f, 0f),
+                    Place("stunt_ring", C, 60f, 3.2f),
+                    Place("coin", C, 54f, 4.0f), Place("coin", C, 62f, 4.4f), Place("coin", C, 70f, 3.8f),
+                    Place("tire_stack", L, 86f, 0f), Place("jersey_barrier", R, 86f, 0f), Place("cone", C, 94f, 0f)
+                }),
+                CreateOrUpdateChunk("Chunk_Mid_05", ChunkDifficulty.Mid, ChunkType.BoostOrLaunch, new[]
+                {
+                    Place("jersey_barrier", L, 16f, 0f), Place("oil_barrel", C, 16f, 0f),
+                    Place("boost_pad", R, 36f, 0f),
+                    Place("construction_gate", L, 60f, 0f), Place("wall_low", R, 60f, 0f),
+                    Place("launch_station", C, 78f, 0f),
+                    Place("coin", C, 92f, 3.8f)
+                }),
 
-            result.Add(CreateOrUpdateChunk("Chunk_Easy_03", ChunkDifficulty.Easy, new[]
-            {
-                Place("coin", -2.5f, 16f, 0.8f),
-                Place("coin", -2.5f, 22f, 0.8f),
-                Place("coin", -2.5f, 28f, 0.8f),
-                Place("crate", 2.4f, 42f, 0f),
-                Place("fuel_can", -2.5f, 58f, 0.8f),
-                Place("ramp_small", 2.2f, 76f, 0f)
-            }));
+                // --- HARD (5): 3 ObstacleOnly (8-11 obs), 1 StuntRamp (+StuntRing), 1 BoostOrLaunch ---
+                CreateOrUpdateChunk("Chunk_Hard_01", ChunkDifficulty.Hard, ChunkType.ObstacleOnly, new[]
+                {
+                    Place("jersey_barrier", L, 14f, 0f), Place("wall_low", R, 14f, 0f),
+                    Place("oil_barrel", C, 36f, 0f), Place("construction_gate", R, 36f, 0f),
+                    Place("jersey_barrier", L, 58f, 0f), Place("tire_stack", R, 58f, 0f),
+                    Place("oil_barrel", L, 76f, 0f), Place("wall_low", C, 76f, 0f),
+                    Place("fuel_can", R, 80f, 0.8f),
+                    Place("jersey_barrier", L, 94f, 0f), Place("road_sign_arrow", R, 94f, 0f)
+                }),
+                CreateOrUpdateChunk("Chunk_Hard_02", ChunkDifficulty.Hard, ChunkType.ObstacleOnly, new[]
+                {
+                    Place("jersey_barrier", C, 15f, 0f), Place("oil_barrel", R, 15f, 0f),
+                    Place("construction_gate", L, 35f, 0f), Place("jersey_barrier", R, 35f, 0f),
+                    Place("wall_low", L, 55f, 0f), Place("tire_stack", C, 55f, 0f),
+                    Place("coin", R, 55f, 0.8f), Place("coin", R, 61f, 0.8f),
+                    Place("oil_barrel", L, 75f, 0f), Place("construction_gate", R, 75f, 0f),
+                    Place("jersey_barrier", C, 92f, 0f)
+                }),
+                CreateOrUpdateChunk("Chunk_Hard_03", ChunkDifficulty.Hard, ChunkType.ObstacleOnly, new[]
+                {
+                    Place("oil_barrel", L, 14f, 0f), Place("jersey_barrier", C, 14f, 0f),
+                    Place("construction_gate", L, 34f, 0f), Place("tire_stack", R, 34f, 0f),
+                    Place("oil_barrel", C, 54f, 0f), Place("jersey_barrier", R, 54f, 0f),
+                    Place("wall_low", L, 74f, 0f), Place("construction_gate", R, 74f, 0f),
+                    Place("crate", C, 92f, 0f), Place("road_sign_warning", L, 92f, 0f)
+                }),
+                CreateOrUpdateChunk("Chunk_Hard_04", ChunkDifficulty.Hard, ChunkType.StuntRamp, new[]
+                {
+                    Place("jersey_barrier", L, 14f, 0f), Place("jersey_barrier", R, 14f, 0f),
+                    Place("oil_barrel", L, 32f, 0f), Place("construction_gate", R, 32f, 0f),
+                    Place("ramp_big", C, 44f, 0f),
+                    Place("stunt_ring", C, 64f, 3.5f),
+                    Place("coin", C, 60f, 4.2f), Place("coin", C, 68f, 4.5f),
+                    Place("jersey_barrier", L, 84f, 0f), Place("wall_low", C, 84f, 0f),
+                    Place("oil_barrel", R, 95f, 0f), Place("cone", L, 95f, 0f)
+                }),
+                CreateOrUpdateChunk("Chunk_Hard_05", ChunkDifficulty.Hard, ChunkType.BoostOrLaunch, new[]
+                {
+                    Place("jersey_barrier", C, 14f, 0f), Place("oil_barrel", R, 14f, 0f),
+                    Place("boost_pad", L, 32f, 0f),
+                    Place("construction_gate", L, 52f, 0f), Place("jersey_barrier", R, 52f, 0f),
+                    Place("launch_station", C, 68f, 0f),
+                    Place("tire_stack", L, 88f, 0f), Place("wall_low", R, 88f, 0f), Place("fuel_can", C, 92f, 0.8f)
+                })
+            };
 
-            result.Add(CreateOrUpdateChunk("Chunk_Mid_01", ChunkDifficulty.Mid, new[]
-            {
-                Place("crate", -2.8f, 18f, 0f),
-                Place("crate", 2.8f, 18f, 0f),
-                Place("boost_pad", 0f, 35f, 0f),
-                Place("ramp_big", 0f, 52f, 0f),
-                Place("coin", 0f, 68f, 4.0f),
-                Place("coin", 0f, 75f, 4.4f),
-                Place("fuel_can", -3.0f, 88f, 0.8f)
-            }));
-
-            result.Add(CreateOrUpdateChunk("Chunk_Mid_02", ChunkDifficulty.Mid, new[]
-            {
-                Place("wall_low", -2.5f, 22f, 0f),
-                Place("coin", 3.2f, 20f, 0.8f),
-                Place("coin", 3.2f, 26f, 0.8f),
-                Place("cone", 3.2f, 46f, 0f),
-                Place("wall_low", 2.5f, 62f, 0f),
-                Place("boost_pad", -2.8f, 78f, 0f),
-                Place("fuel_can", -2.8f, 90f, 0.8f)
-            }));
-
-            result.Add(CreateOrUpdateChunk("Chunk_Mid_03", ChunkDifficulty.Mid, new[]
-            {
-                Place("launch_station", 0f, 24f, 0f),
-                Place("coin", 0f, 46f, 4.5f),
-                Place("coin", 0f, 54f, 5.0f),
-                Place("coin", 0f, 62f, 4.2f),
-                Place("crate", -3.2f, 80f, 0f),
-                Place("cone", 2.6f, 88f, 0f)
-            }));
-
-            result.Add(CreateOrUpdateChunk("Chunk_Hard_01", ChunkDifficulty.Hard, new[]
-            {
-                Place("wall_low", 0f, 18f, 0f),
-                Place("crate", -3.8f, 34f, 0f),
-                Place("crate", 3.8f, 34f, 0f),
-                Place("boost_pad", 0f, 48f, 0f),
-                Place("wall_low", -2.4f, 68f, 0f),
-                Place("wall_low", 2.8f, 84f, 0f),
-                Place("fuel_can", -3.2f, 92f, 0.8f)
-            }));
-
-            result.Add(CreateOrUpdateChunk("Chunk_Hard_02", ChunkDifficulty.Hard, new[]
-            {
-                Place("ramp_big", -2.6f, 20f, 0f),
-                Place("wall_low", 2.6f, 26f, 0f),
-                Place("coin", -2.6f, 38f, 4.0f),
-                Place("coin", -2.6f, 45f, 4.3f),
-                Place("crate", 0f, 60f, 0f),
-                Place("launch_station", 2.4f, 74f, 0f),
-                Place("cone", -3.0f, 90f, 0f)
-            }));
-
-            result.Add(CreateOrUpdateChunk("Chunk_Hard_03", ChunkDifficulty.Hard, new[]
-            {
-                Place("cone", -3.2f, 16f, 0f),
-                Place("crate", 0f, 26f, 0f),
-                Place("wall_low", 2.6f, 42f, 0f),
-                Place("boost_pad", -2.8f, 54f, 0f),
-                Place("ramp_big", -2.8f, 66f, 0f),
-                Place("fuel_can", 2.8f, 82f, 0.8f),
-                Place("wall_low", -1.8f, 92f, 0f)
-            }));
-
-            return result.ToArray();
+            return list.ToArray();
         }
 
         private static ChunkObjectPlacement Place(string id, float x, float z, float y)
         {
-            return new ChunkObjectPlacement
-            {
-                objectId = id,
-                localX = x,
-                localY = y,
-                localZ = z,
-                yawDegrees = 0f
-            };
+            return new ChunkObjectPlacement { objectId = id, localX = x, localY = y, localZ = z, yawDegrees = 0f };
         }
 
-        private static ChunkDefinitionSO CreateOrUpdateChunk(string id, ChunkDifficulty difficulty, ChunkObjectPlacement[] placements)
+        private static ChunkDefinitionSO CreateOrUpdateChunk(
+            string id, ChunkDifficulty difficulty, ChunkType chunkType, ChunkObjectPlacement[] placements)
         {
             ChunkDefinitionSO asset = GetOrCreateAsset<ChunkDefinitionSO>($"{ChunksDir}/{id}.asset");
             SerializedObject so = new SerializedObject(asset);
             so.FindProperty("chunkId").stringValue = id;
             so.FindProperty("difficulty").enumValueIndex = (int)difficulty;
+            so.FindProperty("chunkType").enumValueIndex = (int)chunkType;
             so.FindProperty("lengthMeters").floatValue = 100f;
 
             SerializedProperty list = so.FindProperty("placements");
@@ -581,208 +728,16 @@ namespace LaunchYourCar.Editor
             return asset;
         }
 
-        private static void BuildMainGameScene(
-            RunEventsSO runEvents,
-            EconomyEventsSO economyEvents,
-            UIRequestEventsSO uiRequests,
-            CarConfigSO carConfig,
-            ChargeConfigSO chargeConfig,
-            EconomyConfigSO economyConfig,
-            UpgradeCatalogSO upgradeCatalog,
-            ZoneCatalogSO zoneCatalog,
-            WorldObjectCatalogSO worldObjectCatalog,
-            ChunkDefinitionSO[] chunks)
-        {
-            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-
-            // Art Bible §2 & §3: Lighting, sky horizon, fog.
-            RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = HexColor("#B8D8F0");
-            RenderSettings.fog = true;
-            RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = HexColor("#D8F0FF");
-            RenderSettings.fogStartDistance = 120f;
-            RenderSettings.fogEndDistance = 380f;
-
-            GameObject lightGo = new GameObject("Directional Light");
-            Light sun = lightGo.AddComponent<Light>();
-            sun.type = LightType.Directional;
-            sun.intensity = 1.15f;
-            sun.color = HexColor("#FFF8EB");
-            sun.shadows = LightShadows.None;
-            lightGo.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
-
-            GameObject volumeGo = new GameObject("Global Volume");
-            Volume volume = volumeGo.AddComponent<Volume>();
-            volume.isGlobal = true;
-            VolumeProfile profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/Settings/DefaultVolumeProfile.asset");
-            if (profile != null) volume.sharedProfile = profile;
-
-            // Main Camera
-            GameObject camGo = new GameObject("Main Camera");
-            camGo.tag = "MainCamera";
-            UnityEngine.Camera cam = camGo.AddComponent<UnityEngine.Camera>();
-            cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = HexColor("#6CC4F2");
-            cam.fieldOfView = 58f;
-            cam.farClipPlane = 500f;
-            camGo.AddComponent<AudioListener>();
-            FollowCameraController followCam = camGo.AddComponent<FollowCameraController>();
-
-            // EventSystem (Input System)
-            GameObject esGo = new GameObject("EventSystem");
-            esGo.AddComponent<EventSystem>();
-            esGo.AddComponent<InputSystemUIInputModule>();
-
-            // GameSystems
-            GameObject systemsGo = new GameObject("GameSystems");
-            GameStateMachine stateMachine = systemsGo.AddComponent<GameStateMachine>();
-            UpgradeManager upgradeManager = systemsGo.AddComponent<UpgradeManager>();
-            RunEconomyTracker economyTracker = systemsGo.AddComponent<RunEconomyTracker>();
-            GameplayInputReader inputReader = systemsGo.AddComponent<GameplayInputReader>();
-            ChargeController chargeController = systemsGo.AddComponent<ChargeController>();
-            MockRewardedAdService mockAdService = systemsGo.AddComponent<MockRewardedAdService>();
-            ZoneTracker zoneTracker = systemsGo.AddComponent<ZoneTracker>();
-            WorldChunkSpawner chunkSpawner = systemsGo.AddComponent<WorldChunkSpawner>();
-            AudioManager audioManager = systemsGo.AddComponent<AudioManager>();
-            HapticsService hapticsService = systemsGo.AddComponent<HapticsService>();
-
-            // Vehicle (PF_StarterTruck)
-            GameObject truckPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Prefabs/Vehicle/PF_StarterTruck.prefab");
-            GameObject truckGo = (GameObject)PrefabUtility.InstantiatePrefab(truckPrefab);
-            truckGo.name = "PF_StarterTruck";
-            truckGo.transform.position = Vector3.zero;
-
-            Rigidbody rb = truckGo.GetComponent<Rigidbody>();
-            if (rb == null) rb = truckGo.AddComponent<Rigidbody>();
-            rb.isKinematic = true;
-            rb.useGravity = false;
-            rb.interpolation = RigidbodyInterpolation.Interpolate;
-
-            CarController carController = truckGo.GetComponent<CarController>();
-            if (carController == null) carController = truckGo.AddComponent<CarController>();
-            CarVisualsController carVisuals = truckGo.GetComponent<CarVisualsController>();
-            if (carVisuals == null) carVisuals = truckGo.AddComponent<CarVisualsController>();
-            if (truckGo.GetComponent<CarTriggerSensor>() == null) truckGo.AddComponent<CarTriggerSensor>();
-
-            WireCarVisuals(carVisuals, truckGo, carController, runEvents, economyEvents);
-
-            // Ocean Plane
-            GameObject oceanGo = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            oceanGo.name = "Ocean_Plane";
-            Object.DestroyImmediate(oceanGo.GetComponent<Collider>());
-            oceanGo.transform.position = new Vector3(0f, -2.5f, 150f);
-            oceanGo.transform.localScale = new Vector3(60f, 1f, 80f);
-            Material waterMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/Materials/MAT_Water_Stylized.mat");
-            if (waterMat != null) oceanGo.GetComponent<MeshRenderer>().sharedMaterial = waterMat;
-            FollowZTarget oceanFollow = oceanGo.AddComponent<FollowZTarget>();
-            SetField(oceanFollow, "target", truckGo.transform);
-            SetField(oceanFollow, "zOffset", 150f);
-
-            // Wire GameSystems
-            SetField(upgradeManager, "carConfig", carConfig);
-            SetField(upgradeManager, "chargeConfig", chargeConfig);
-            SetField(upgradeManager, "upgradeCatalog", upgradeCatalog);
-            SetField(upgradeManager, "economyEvents", economyEvents);
-            SetField(upgradeManager, "uiRequests", uiRequests);
-
-            SetField(economyTracker, "upgradeManager", upgradeManager);
-            SetField(economyTracker, "economyConfig", economyConfig);
-            SetField(economyTracker, "chargeConfig", chargeConfig);
-            SetField(economyTracker, "runEvents", runEvents);
-            SetField(economyTracker, "economyEvents", economyEvents);
-
-            SetField(stateMachine, "economyTracker", economyTracker);
-            SetField(stateMachine, "runEvents", runEvents);
-            SetField(stateMachine, "uiRequests", uiRequests);
-
-            SetField(chargeController, "chargeConfig", chargeConfig);
-            SetField(chargeController, "upgradeManager", upgradeManager);
-            SetField(chargeController, "inputReader", inputReader);
-            SetField(chargeController, "runEvents", runEvents);
-
-            SetField(carController, "carConfig", carConfig);
-            SetField(carController, "economyConfig", economyConfig);
-            SetField(carController, "stateMachine", stateMachine);
-            SetField(carController, "upgradeManager", upgradeManager);
-            SetField(carController, "inputReader", inputReader);
-            SetField(carController, "rewardedAdServiceComponent", mockAdService);
-            SetField(carController, "runEvents", runEvents);
-            SetField(carController, "economyEvents", economyEvents);
-            SetField(carController, "uiRequests", uiRequests);
-
-            SetField(followCam, "carController", carController);
-            SetField(followCam, "targetCamera", cam);
-            SetField(followCam, "runEvents", runEvents);
-
-            SetField(zoneTracker, "zoneCatalog", zoneCatalog);
-            SetField(zoneTracker, "carController", carController);
-            SetField(zoneTracker, "runEvents", runEvents);
-
-            SetField(chunkSpawner, "zoneCatalog", zoneCatalog);
-            SetField(chunkSpawner, "worldObjectCatalog", worldObjectCatalog);
-            SetObjectArrayField(chunkSpawner, "chunkDefinitions", chunks);
-            GameObject signPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Prefabs/World/PF_DistanceSign.prefab");
-            SetField(chunkSpawner, "distanceSignPrefab", signPrefab);
-            SetField(chunkSpawner, "carTransform", truckGo.transform);
-            SetField(chunkSpawner, "runEvents", runEvents);
-
-            // UI Setup
-            BuildAndWireUI(runEvents, economyEvents, uiRequests, upgradeManager, carController);
-
-            EditorSceneManager.SaveScene(scene, MainScenePath);
-        }
-
-        private static void WireCarVisuals(
-            CarVisualsController visuals,
-            GameObject truckGo,
-            CarController carController,
-            RunEventsSO runEvents,
-            EconomyEventsSO economyEvents)
-        {
-            SetField(visuals, "carController", carController);
-            SetField(visuals, "bodyTransform", truckGo.transform.Find("Body"));
-            SetField(visuals, "blobShadowTransform", truckGo.transform.Find("BlobShadow"));
-
-            var wheels = new Object[]
-            {
-                truckGo.transform.Find("Wheel_FL"),
-                truckGo.transform.Find("Wheel_FR"),
-                truckGo.transform.Find("Wheel_RL"),
-                truckGo.transform.Find("Wheel_RR")
-            };
-            SetObjectArrayField(visuals, "wheelTransforms", wheels);
-
-            Transform wingL = truckGo.transform.Find("Slot_Wing_L");
-            Transform wingR = truckGo.transform.Find("Slot_Wing_R");
-            Transform nitroL = truckGo.transform.Find("Slot_Nitro_L");
-            Transform nitroR = truckGo.transform.Find("Slot_Nitro_R");
-
-            if (wingL != null) SetField(visuals, "wingLeft", wingL.gameObject);
-            if (wingR != null) SetField(visuals, "wingRight", wingR.gameObject);
-            if (nitroL != null) SetField(visuals, "nitroLeft", nitroL.gameObject);
-            if (nitroR != null) SetField(visuals, "nitroRight", nitroR.gameObject);
-
-            Mesh stockWheel = LoadMeshFromFbx("Assets/Art/Models/Vehicle/wheel_stock.fbx");
-            Mesh bigWheel = LoadMeshFromFbx("Assets/Art/Models/Vehicle/wheel_big.fbx");
-            SetField(visuals, "stockWheelMesh", stockWheel);
-            SetField(visuals, "bigWheelMesh", bigWheel);
-            // Wire VFX children placed by Technical/3D Artist on PF_StarterTruck.
-            SetField(visuals, "exhaustSmokeVfx", FindDeepComp<ParticleSystem>(truckGo.transform, "VFX_ExhaustSmoke"));
-            SetField(visuals, "nitroFlameLeftVfx", FindDeepComp<ParticleSystem>(truckGo.transform, "VFX_NitroFlame_L"));
-            SetField(visuals, "nitroFlameRightVfx", FindDeepComp<ParticleSystem>(truckGo.transform, "VFX_NitroFlame_R"));
-            SetField(visuals, "landingDustVfx", FindDeepComp<ParticleSystem>(truckGo.transform, "VFX_LandingDust"));
-
-            SetField(visuals, "runEvents", runEvents);
-            SetField(visuals, "economyEvents", economyEvents);
-        }
-
         private static void BuildAndWireUI(
             RunEventsSO runEvents,
             EconomyEventsSO economyEvents,
             UIRequestEventsSO uiRequests,
             UpgradeManager upgradeManager,
-            CarController carController)
+            MissionManager missionManager,
+            SkillTreeManager skillTreeManager,
+            PrestigeManager prestigeManager,
+            CarController carController,
+            VehicleVisualHost visualHost)
         {
             GameObject rootPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Prefabs/UI/PF_UI_CanvasRoot.prefab");
             GameObject uiRootGo = (GameObject)PrefabUtility.InstantiatePrefab(rootPrefab);
@@ -790,15 +745,15 @@ namespace LaunchYourCar.Editor
 
             Transform hudSafeArea = uiRootGo.transform.Find("Canvas_HUD/SafeArea");
             Transform canvasMenu = uiRootGo.transform.Find("Canvas_Menu");
+            Transform overlaySafe = uiRootGo.transform.Find("Canvas_Overlay/SafeArea");
             Transform canvasOverlay = uiRootGo.transform.Find("Canvas_Overlay");
 
-            if (hudSafeArea != null && hudSafeArea.GetComponent<SafeAreaFitter>() == null)
-            {
-                hudSafeArea.gameObject.AddComponent<SafeAreaFitter>();
-            }
+            if (hudSafeArea != null) GetOrAdd<SafeAreaFitter>(hudSafeArea.gameObject);
+            if (overlaySafe != null) GetOrAdd<SafeAreaFitter>(overlaySafe.gameObject);
 
-            // Reuse existing nested screens inside PF_UI_CanvasRoot instead of instantiating duplicates (QA K-1).
             GameObject garageGo = FindOrInstantiateUI(canvasMenu, "Screen_Garage", "Assets/Art/Prefabs/UI/PF_Screen_Garage.prefab");
+            GameObject skillTreeGo = FindOrInstantiateUI(canvasMenu, "Screen_SkillTree", "Assets/Art/Prefabs/UI/PF_Screen_SkillTree.prefab");
+            GameObject prestigeModalGo = FindOrInstantiateUI(canvasMenu, "Modal_Prestige", "Assets/Art/Prefabs/UI/PF_Modal_Prestige.prefab");
             GameObject chargeGo = FindOrInstantiateUI(hudSafeArea, "HUD_Charge", "Assets/Art/Prefabs/UI/PF_HUD_Charge.prefab");
             GameObject drivingGo = FindOrInstantiateUI(hudSafeArea, "HUD_Driving", "Assets/Art/Prefabs/UI/PF_HUD_Driving.prefab");
             GameObject pauseGo = FindOrInstantiateUI(canvasMenu, "Modal_Pause", "Assets/Art/Prefabs/UI/PF_Modal_Pause.prefab");
@@ -806,9 +761,13 @@ namespace LaunchYourCar.Editor
 
             AttachSafeAreaAndButtonFeedback(uiRootGo);
 
-            // Wire GarageView
+            // --- GarageView + CarShop + Missions ---
             GarageView garageView = GetOrAdd<GarageView>(garageGo);
             SetField(garageView, "upgradeManager", upgradeManager);
+            SetField(garageView, "missionManager", missionManager);
+            SetField(garageView, "skillTreeManager", skillTreeManager);
+            SetField(garageView, "prestigeManager", prestigeManager);
+            SetField(garageView, "vehicleVisualHost", visualHost);
             SetField(garageView, "economyEvents", economyEvents);
             SetField(garageView, "uiRequests", uiRequests);
             SetField(garageView, "totalCoinsText", FindComp<TMP_Text>(garageGo, "SafeArea/TopBar/CoinBadge/TXT_TotalCoins"));
@@ -816,15 +775,39 @@ namespace LaunchYourCar.Editor
             SetField(garageView, "launchButton", FindComp<Button>(garageGo, "SafeArea/BTN_Launch"));
             SetField(garageView, "settingsButton", FindComp<Button>(garageGo, "SafeArea/TopBar/BTN_Settings"));
 
+            Transform panelUpgrades = garageGo.transform.Find("SafeArea/Panel_Upgrades");
+            if (panelUpgrades != null)
+            {
+                SetField(garageView, "tabUpgradesButton", FindComp<Button>(panelUpgrades.gameObject, "TabBar/BTN_Tab_Upgrades"));
+                SetField(garageView, "tabCarsButton", FindComp<Button>(panelUpgrades.gameObject, "TabBar/BTN_Tab_Cars"));
+                SetField(garageView, "tabMissionsButton", FindComp<Button>(panelUpgrades.gameObject, "TabBar/BTN_Tab_Missions"));
+
+                Transform upgradesScroll = panelUpgrades.Find("ScrollView_Upgrades");
+                Transform tabCars = panelUpgrades.Find("TabContent_Cars");
+                Transform tabMissions = panelUpgrades.Find("TabContent_Missions");
+                if (upgradesScroll != null) SetField(garageView, "tabUpgradesContent", upgradesScroll.gameObject);
+                if (tabCars != null) SetField(garageView, "tabCarsContent", tabCars.gameObject);
+                if (tabMissions != null) SetField(garageView, "tabMissionsContent", tabMissions.gameObject);
+
+                Transform upgDot = panelUpgrades.Find("TabBar/BTN_Tab_Upgrades/IMG_NotifyDot");
+                Transform carsDot = panelUpgrades.Find("TabBar/BTN_Tab_Cars/IMG_NotifyDot");
+                Transform missionsDot = panelUpgrades.Find("TabBar/BTN_Tab_Missions/IMG_NotifyDot");
+                if (upgDot != null) SetField(garageView, "upgradesNotifyDot", upgDot.gameObject);
+                if (carsDot != null) SetField(garageView, "carsNotifyDot", carsDot.gameObject);
+                if (missionsDot != null) SetField(garageView, "missionsNotifyDot", missionsDot.gameObject);
+
+                if (tabCars != null) WireCarShopView(tabCars.gameObject, upgradeManager, visualHost, economyEvents, uiRequests);
+                if (tabMissions != null) WireMissionsView(tabMissions.gameObject, missionManager, economyEvents, uiRequests);
+            }
+
+            // --- SkillTreeView & PrestigeModalView ---
+            WireSkillTreeView(skillTreeGo, upgradeManager, skillTreeManager, prestigeManager, economyEvents, uiRequests);
+            WirePrestigeModalView(prestigeModalGo, prestigeManager, upgradeManager, uiRequests);
+
             var cardMap = new (string cardName, string upgradeId)[]
             {
-                ("Card_Fuel", "fuel"),
-                ("Card_Speed", "speed"),
-                ("Card_Income", "income"),
-                ("Card_Launch", "launch"),
-                ("Card_Wings", "wings"),
-                ("Card_BigTires", "big_tires"),
-                ("Card_Nitro", "nitro")
+                ("Card_Fuel", "fuel"), ("Card_Speed", "speed"), ("Card_Income", "income"),
+                ("Card_Launch", "launch"), ("Card_Wings", "wings"), ("Card_BigTires", "big_tires"), ("Card_Nitro", "nitro")
             };
 
             var cardViews = new List<Object>();
@@ -850,7 +833,7 @@ namespace LaunchYourCar.Editor
             }
             SetObjectArrayField(garageView, "upgradeCards", cardViews.ToArray());
 
-            // Wire ChargeHUDView (QA K-3: bind IMG_Needle with bottom pivot 0.5,0.125 directly).
+            // --- ChargeHUDView ---
             ChargeHUDView chargeView = GetOrAdd<ChargeHUDView>(chargeGo);
             SetField(chargeView, "upgradeManager", upgradeManager);
             SetField(chargeView, "runEvents", runEvents);
@@ -863,22 +846,11 @@ namespace LaunchYourCar.Editor
             SetField(chargeView, "countdownText", FindComp<TMP_Text>(chargeGo, "Dynamic_SubCanvas/TXT_Countdown"));
             Transform hintTr = chargeGo.transform.Find("Static_Layer/TXT_ChargeHint");
             if (hintTr != null) SetField(chargeView, "chargeHintObject", hintTr.gameObject);
-
-            // Disable in-HUD TierPopup and clone it into Canvas_Overlay so it stays visible after ChargeHUD closes (QA K-5).
+            SetField(chargeView, "pauseButton", FindDeepComp<Button>(chargeGo.transform, "BTN_Pause"));
             Transform chargeTierTr = chargeGo.transform.Find("Dynamic_SubCanvas/TierPopup");
-            GameObject overlayTierGo = null;
-            if (chargeTierTr != null)
-            {
-                chargeTierTr.gameObject.SetActive(false);
-                if (canvasOverlay != null)
-                {
-                    overlayTierGo = Object.Instantiate(chargeTierTr.gameObject, canvasOverlay);
-                    overlayTierGo.name = "TierPopup_Overlay";
-                    overlayTierGo.SetActive(false);
-                }
-            }
+            if (chargeTierTr != null) chargeTierTr.gameObject.SetActive(false);
 
-            // Wire DrivingHUDView
+            // --- DrivingHUDView ---
             DrivingHUDView drivingView = GetOrAdd<DrivingHUDView>(drivingGo);
             SetField(drivingView, "upgradeManager", upgradeManager);
             SetField(drivingView, "carController", carController);
@@ -891,6 +863,7 @@ namespace LaunchYourCar.Editor
             SetField(drivingView, "fuelIconImage", FindComp<Image>(drivingGo, "Static_Layer/FuelBar/IMG_FuelCan"));
             SetField(drivingView, "nitroButton", FindComp<Button>(drivingGo, "Static_Layer/BTN_Nitro"));
             SetField(drivingView, "nitroIconTransform", drivingGo.transform.Find("Static_Layer/BTN_Nitro/IMG_NitroIcon"));
+            SetField(drivingView, "nitroCooldownFill", FindDeepComp<Image>(drivingGo.transform, "IMG_CooldownFill"));
             SetField(drivingView, "nitroChargesText", FindComp<TMP_Text>(drivingGo, "Static_Layer/BTN_Nitro/ChargeBadge/TXT_NitroCharges"));
             Transform nitroGlow = drivingGo.transform.Find("Static_Layer/BTN_Nitro/VFX_NitroGlow");
             if (nitroGlow != null) SetField(drivingView, "nitroGlowObject", nitroGlow.gameObject);
@@ -905,6 +878,8 @@ namespace LaunchYourCar.Editor
             if (endRunBtn != null)
             {
                 HoldToConfirmButton hold = GetOrAdd<HoldToConfirmButton>(endRunBtn.gameObject);
+                Image holdFill = FindDeepComp<Image>(endRunBtn.transform, "IMG_HoldProgress");
+                if (holdFill != null) SetField(hold, "progressFillImage", holdFill);
                 SetField(drivingView, "endRunHoldConfirm", hold);
             }
 
@@ -912,7 +887,15 @@ namespace LaunchYourCar.Editor
             if (zoneBanner != null) SetField(drivingView, "zoneBannerRoot", zoneBanner.gameObject);
             SetField(drivingView, "zoneNameText", FindComp<TMP_Text>(drivingGo, "Dynamic_SubCanvas/ZoneBanner/TXT_ZoneName"));
 
-            // Wire PauseModalView
+            Transform stuntGroup = drivingGo.transform.Find("Dynamic_SubCanvas/StuntCombo_Group");
+            if (stuntGroup != null)
+            {
+                SetField(drivingView, "stuntComboRoot", stuntGroup.gameObject);
+                SetField(drivingView, "stuntComboMultText", FindDeepComp<TMP_Text>(stuntGroup, "TXT_ComboMult"));
+                SetField(drivingView, "stuntComboDecayFill", FindDeepComp<Image>(stuntGroup, "IMG_ComboDecayFill"));
+            }
+
+            // --- PauseModalView ---
             PauseModalView pauseView = GetOrAdd<PauseModalView>(pauseGo);
             SetField(pauseView, "upgradeManager", upgradeManager);
             SetField(pauseView, "uiRequests", uiRequests);
@@ -931,14 +914,17 @@ namespace LaunchYourCar.Editor
             SetField(pauseView, "soundToggle", FindComp<Toggle>(pauseGo, "SafeArea/Panel_Pause/Toggles_Row/Toggle_Sound/Toggle"));
             SetField(pauseView, "hapticsToggle", FindComp<Toggle>(pauseGo, "SafeArea/Panel_Pause/Toggles_Row/Toggle_Haptics/Toggle"));
 
-            // Wire ResultsModalView
+            // --- ResultsModalView ---
             ResultsModalView resultsView = GetOrAdd<ResultsModalView>(resultsGo);
             SetField(resultsView, "upgradeManager", upgradeManager);
+            SetField(resultsView, "missionManager", missionManager);
             SetField(resultsView, "economyEvents", economyEvents);
             SetField(resultsView, "uiRequests", uiRequests);
             SetField(resultsView, "tierBannerImage", FindComp<Image>(resultsGo, "SafeArea/Panel_Results/IMG_TierBanner"));
             SetField(resultsView, "tierTitleText", FindComp<TMP_Text>(resultsGo, "SafeArea/Panel_Results/IMG_TierBanner/TXT_TierTitle"));
             SetField(resultsView, "distanceResultText", FindComp<TMP_Text>(resultsGo, "SafeArea/Panel_Results/TXT_DistanceResult"));
+            Transform bestRowTr = resultsGo.transform.Find("SafeArea/Panel_Results/BestRow");
+            if (bestRowTr != null) SetField(resultsView, "bestDistanceText", bestRowTr.GetComponentInChildren<TMP_Text>(true));
             Transform newBest = resultsGo.transform.Find("SafeArea/Panel_Results/NewBestBadge");
             if (newBest != null) SetField(resultsView, "newBestBadge", newBest.gameObject);
             SetField(resultsView, "starburstTransform", resultsGo.transform.Find("SafeArea/Panel_Results/VFX_Starburst"));
@@ -960,103 +946,349 @@ namespace LaunchYourCar.Editor
             SetField(resultsView, "quickUpgradeCostText", FindComp<TMP_Text>(resultsGo, "SafeArea/Panel_Results/SuggestedUpgrade_Card/BTN_QuickUpgrade/TXT_Cost"));
             SetField(resultsView, "launchAgainButton", FindComp<Button>(resultsGo, "SafeArea/Panel_Results/BTN_LaunchAgain"));
             SetField(resultsView, "garageButton", FindComp<Button>(resultsGo, "SafeArea/Panel_Results/BTN_Garage"));
+            Transform garageDot = resultsGo.transform.Find("SafeArea/Panel_Results/BTN_Garage/IMG_NotifyDot");
+            if (garageDot != null) SetField(resultsView, "garageNotifyDot", garageDot.gameObject);
 
-            // Attach PF_VFX_NewBestConfetti in front of Main Camera and wire to ResultsModalView.
+            SetField(resultsView, "doubleCoinsButton", FindComp<Button>(resultsGo, "SafeArea/Panel_Results/BTN_DoubleCoins"));
+            SetField(resultsView, "doubleCoinsLabelText", FindDeepComp<TMP_Text>(resultsGo.transform, "TXT_DoubleCoins"));
+            Transform unlockBanner = resultsGo.transform.Find("SafeArea/NewCarUnlocked_Banner");
+            if (unlockBanner != null)
+            {
+                SetField(resultsView, "newCarUnlockedBanner", unlockBanner.gameObject);
+                SetField(resultsView, "newCarUnlockedText", FindDeepComp<TMP_Text>(unlockBanner, "TXT_CarUnlocked"));
+            }
+
             ParticleSystem confettiPs = SetupNewBestConfetti();
             if (confettiPs != null) SetField(resultsView, "newBestConfettiVfx", confettiPs);
 
-            // Create lightweight Toast pill under Canvas_Overlay using existing UI_Pill_Badge sprite
-            GameObject toastGo = CreateOverlayToast(canvasOverlay);
-            TMP_Text toastTmp = toastGo != null ? toastGo.GetComponentInChildren<TMP_Text>(true) : null;
-
-            // Wire UIRootController
+            // --- UIRootController & Overlay (Toast, TierPopup, StuntPop_Pool) ---
             UIRootController rootCtrl = GetOrAdd<UIRootController>(uiRootGo);
             SetField(rootCtrl, "runEvents", runEvents);
             SetField(rootCtrl, "economyEvents", economyEvents);
+            SetField(rootCtrl, "uiRequests", uiRequests);
             SetField(rootCtrl, "garageScreen", garageGo);
+            SetField(rootCtrl, "skillTreeScreen", skillTreeGo);
+            SetField(rootCtrl, "prestigeModal", prestigeModalGo);
             SetField(rootCtrl, "chargeHud", chargeGo);
             SetField(rootCtrl, "drivingHud", drivingGo);
             SetField(rootCtrl, "pauseModal", pauseView);
             SetField(rootCtrl, "resultsModal", resultsView);
             SetField(rootCtrl, "screenFadeImage", FindComp<Image>(uiRootGo, "Canvas_Overlay/IMG_ScreenFade"));
-            if (toastGo != null) SetField(rootCtrl, "toastRoot", toastGo);
-            if (toastTmp != null) SetField(rootCtrl, "toastText", toastTmp);
 
-            if (overlayTierGo != null)
+            Transform overlaySearchRoot = overlaySafe != null ? overlaySafe : canvasOverlay;
+            Transform toastTr = overlaySearchRoot != null ? overlaySearchRoot.Find("Toast_Banner") : null;
+            if (toastTr != null)
             {
-                SetField(rootCtrl, "tierPopupRoot", overlayTierGo);
-                SetField(rootCtrl, "tierBannerImage", FindComp<Image>(overlayTierGo, "IMG_TierBanner"));
-                SetField(rootCtrl, "tierLabelText", FindComp<TMP_Text>(overlayTierGo, "IMG_TierBanner/TXT_TierLabel"));
-                SetField(rootCtrl, "tierStarburstTransform", overlayTierGo.transform.Find("VFX_Starburst"));
+                SetField(rootCtrl, "toastRoot", toastTr.gameObject);
+                SetField(rootCtrl, "toastText", toastTr.GetComponentInChildren<TMP_Text>(true));
+            }
+
+            Transform tierTr = overlaySearchRoot != null ? overlaySearchRoot.Find("TierPopup") : null;
+            if (tierTr != null)
+            {
+                SetField(rootCtrl, "tierPopupRoot", tierTr.gameObject);
+                SetField(rootCtrl, "tierBannerImage", FindDeepComp<Image>(tierTr, "IMG_TierBanner"));
+                SetField(rootCtrl, "tierLabelText", FindDeepComp<TMP_Text>(tierTr, "TXT_TierLabel"));
+                Transform sb = FindDeepTransform(tierTr, "VFX_Starburst");
+                if (sb != null) SetField(rootCtrl, "tierStarburstTransform", sb);
                 WireTierSprites(rootCtrl);
             }
 
-            // Initial visibility matches Garage startup phase
+            Transform stuntPoolTr = overlaySearchRoot != null ? overlaySearchRoot.Find("StuntPop_Pool") : null;
+            if (stuntPoolTr != null)
+            {
+                var popSlots = new List<Object>();
+                var popTexts = new List<Object>();
+                for (int i = 0; i < stuntPoolTr.childCount; i++)
+                {
+                    Transform ch = stuntPoolTr.GetChild(i);
+                    popSlots.Add(ch.gameObject);
+                    popTexts.Add(ch.GetComponentInChildren<TMP_Text>(true));
+                }
+                SetObjectArrayField(rootCtrl, "stuntPopSlots", popSlots.ToArray());
+                SetObjectArrayField(rootCtrl, "stuntPopTexts", popTexts.ToArray());
+            }
+
             SetPrefabInstanceActive(garageGo, true);
+            SetPrefabInstanceActive(skillTreeGo, false);
+            SetPrefabInstanceActive(prestigeModalGo, false);
             SetPrefabInstanceActive(chargeGo, false);
             SetPrefabInstanceActive(drivingGo, false);
             SetPrefabInstanceActive(pauseGo, false);
             SetPrefabInstanceActive(resultsGo, false);
         }
 
-        private static GameObject FindOrInstantiateUI(Transform parent, string existingChildName, string prefabPath)
+        private static void WireSkillTreeView(
+            GameObject skillTreeGo,
+            UpgradeManager upgradeManager,
+            SkillTreeManager skillTreeManager,
+            PrestigeManager prestigeManager,
+            EconomyEventsSO economyEvents,
+            UIRequestEventsSO uiRequests)
         {
-            if (parent != null)
+            if (skillTreeGo == null) return;
+
+            SkillTreeView view = GetOrAdd<SkillTreeView>(skillTreeGo);
+            SetField(view, "upgradeManager", upgradeManager);
+            SetField(view, "skillTreeManager", skillTreeManager);
+            SetField(view, "prestigeManager", prestigeManager);
+            SetField(view, "economyEvents", economyEvents);
+            SetField(view, "uiRequests", uiRequests);
+
+            Transform mapViewport = FindDeepTransform(skillTreeGo.transform, "MapViewport");
+            Transform mapContent = FindDeepTransform(skillTreeGo.transform, "MapContent");
+            if (mapViewport != null && mapContent != null)
             {
-                Transform existing = parent.Find(existingChildName);
-                if (existing != null) return existing.gameObject;
+                SkillTreeMapPanZoom panZoom = GetOrAdd<SkillTreeMapPanZoom>(mapViewport.gameObject);
+                SetField(panZoom, "mapContent", mapContent.GetComponent<RectTransform>());
+                SetField(view, "mapPanZoom", panZoom);
             }
-            return InstantiateUI(prefabPath, parent, existingChildName);
+
+            SetField(view, "coinsText", FindDeepComp<TMP_Text>(skillTreeGo.transform, "TXT_Coins"));
+            SetField(view, "ppText", FindDeepComp<TMP_Text>(skillTreeGo.transform, "TXT_PP"));
+            SetField(view, "prestigeLevelText", FindDeepComp<TMP_Text>(skillTreeGo.transform, "TXT_PrestigeLevel"));
+            SetField(view, "openPrestigeButton", FindDeepComp<Button>(skillTreeGo.transform, "BTN_OpenPrestige"));
+            SetField(view, "openPrestigeLabelText", FindDeepComp<TMP_Text>(skillTreeGo.transform, "TXT_Prestige"));
+            SetField(view, "closeButton", FindDeepComp<Button>(skillTreeGo.transform, "BTN_Close"));
+            SetField(view, "centerMapButton", FindDeepComp<Button>(skillTreeGo.transform, "BTN_CenterMap"));
+
+            SetField(view, "tabTreeButton", FindDeepComp<Button>(skillTreeGo.transform, "BTN_Tab_Tree"));
+            SetField(view, "tabCoreButton", FindDeepComp<Button>(skillTreeGo.transform, "BTN_Tab_Core"));
+            Transform tabTree = FindDeepTransform(skillTreeGo.transform, "TabContent_SkillTree");
+            Transform tabCore = FindDeepTransform(skillTreeGo.transform, "TabContent_PrestigeCore");
+            if (tabTree != null) SetField(view, "tabTreeContent", tabTree.gameObject);
+            if (tabCore != null) SetField(view, "tabCoreContent", tabCore.gameObject);
+
+            Transform detailPanel = FindDeepTransform(skillTreeGo.transform, "NodeDetailPanel");
+            if (detailPanel != null) SetField(view, "detailPanelRoot", detailPanel.gameObject);
+            SetField(view, "detailNameText", FindDeepComp<TMP_Text>(skillTreeGo.transform, "TXT_NodeName"));
+            SetField(view, "detailMetaText", FindDeepComp<TMP_Text>(skillTreeGo.transform, "TXT_NodeMeta"));
+            SetField(view, "detailEffectText", FindDeepComp<TMP_Text>(skillTreeGo.transform, "TXT_NodeEffect"));
+            SetField(view, "buyNodeButton", FindDeepComp<Button>(skillTreeGo.transform, "BTN_BuyNode"));
+            SetField(view, "buyNodeLabelText", FindDeepComp<TMP_Text>(skillTreeGo.transform, "TXT_BuyLabel"));
+
+            // Bind all 26 HexNodeViews (Node_<nodeId>)
+            var nodeViews = new List<Object>();
+            Transform nodesLayer = FindDeepTransform(skillTreeGo.transform, "Nodes_Layer");
+            if (nodesLayer != null)
+            {
+                for (int i = 0; i < nodesLayer.childCount; i++)
+                {
+                    Transform ch = nodesLayer.GetChild(i);
+                    if (!ch.name.StartsWith("Node_")) continue;
+                    string nodeId = ch.name.Substring("Node_".Length);
+
+                    HexNodeView hnv = GetOrAdd<HexNodeView>(ch.gameObject);
+                    SetStringField(hnv, "nodeId", nodeId);
+                    SetField(hnv, "button", ch.GetComponent<Button>());
+                    SetField(hnv, "backgroundImage", ch.GetComponent<Image>());
+                    SetField(hnv, "levelText", FindDeepComp<TMP_Text>(ch, "TXT_Level"));
+                    Transform fMax = FindDeepTransform(ch, "IMG_FrameMax");
+                    Transform fSel = FindDeepTransform(ch, "IMG_FrameSelected");
+                    Transform alert = FindDeepTransform(ch, "IMG_AlertBadge");
+                    Transform lck = FindDeepTransform(ch, "IMG_LockIcon");
+                    Transform gate = FindDeepTransform(ch, "PrestigeGatePill");
+                    if (fMax != null) SetField(hnv, "frameMax", fMax.gameObject);
+                    if (fSel != null) SetField(hnv, "frameSelected", fSel.gameObject);
+                    if (alert != null) SetField(hnv, "alertBadge", alert.gameObject);
+                    if (lck != null) SetField(hnv, "lockIcon", lck.gameObject);
+                    if (gate != null) SetField(hnv, "prestigeGatePill", gate.gameObject);
+                    SetField(hnv, "gateText", FindDeepComp<TMP_Text>(ch, "TXT_Gate"));
+                    nodeViews.Add(hnv);
+                }
+            }
+            SetObjectArrayField(view, "hexNodes", nodeViews.ToArray());
+
+            // Bind all 6 PrestigePerkCardViews (Perk_<perkId>)
+            var perkViews = new List<Object>();
+            Transform[] allTr = skillTreeGo.GetComponentsInChildren<Transform>(true);
+            for (int i = 0; i < allTr.Length; i++)
+            {
+                if (!allTr[i].name.StartsWith("Perk_")) continue;
+                string perkId = allTr[i].name.Substring("Perk_".Length);
+
+                PrestigePerkCardView card = GetOrAdd<PrestigePerkCardView>(allTr[i].gameObject);
+                SetStringField(card, "perkId", perkId);
+                SetField(card, "nameText", FindDeepComp<TMP_Text>(allTr[i], "TXT_PerkName"));
+                SetField(card, "descText", FindDeepComp<TMP_Text>(allTr[i], "TXT_PerkDesc"));
+                SetField(card, "buyButton", FindDeepComp<Button>(allTr[i], "BTN_BuyPP"));
+                SetField(card, "costPPText", FindDeepComp<TMP_Text>(allTr[i], "TXT_CostPP"));
+                perkViews.Add(card);
+            }
+            SetObjectArrayField(view, "perkCards", perkViews.ToArray());
         }
 
-        private static T GetOrAdd<T>(GameObject go) where T : Component
+        private static void WirePrestigeModalView(
+            GameObject modalGo,
+            PrestigeManager prestigeManager,
+            UpgradeManager upgradeManager,
+            UIRequestEventsSO uiRequests)
         {
-            T comp = go.GetComponent<T>();
-            return comp != null ? comp : go.AddComponent<T>();
+            if (modalGo == null) return;
+
+            PrestigeModalView view = GetOrAdd<PrestigeModalView>(modalGo);
+            SetField(view, "prestigeManager", prestigeManager);
+            SetField(view, "upgradeManager", upgradeManager);
+            SetField(view, "uiRequests", uiRequests);
+
+            SetField(view, "modalTitleText", FindDeepComp<TMP_Text>(modalGo.transform, "TXT_ModalTitle"));
+            Transform rowPP = FindDeepTransform(modalGo.transform, "Row_PP");
+            Transform rowCoin = FindDeepTransform(modalGo.transform, "Row_CoinMult");
+            Transform rowCar = FindDeepTransform(modalGo.transform, "Row_NewCar");
+            Transform rowBiome = FindDeepTransform(modalGo.transform, "Row_NewBiome");
+            if (rowPP != null) SetField(view, "ppGainText", FindDeepComp<TMP_Text>(rowPP, "TXT_Line"));
+            if (rowCoin != null) SetField(view, "coinMultGainText", FindDeepComp<TMP_Text>(rowCoin, "TXT_Line"));
+            if (rowCar != null) SetField(view, "newCarGainText", FindDeepComp<TMP_Text>(rowCar, "TXT_Line"));
+            if (rowBiome != null) SetField(view, "newBiomeGainText", FindDeepComp<TMP_Text>(rowBiome, "TXT_Line"));
+            SetField(view, "resetDescText", FindDeepComp<TMP_Text>(modalGo.transform, "TXT_ResetDesc"));
+            SetField(view, "holdLabelText", FindDeepComp<TMP_Text>(modalGo.transform, "TXT_HoldLabel"));
+            SetField(view, "starburstTransform", FindDeepTransform(modalGo.transform, "VFX_Starburst"));
+
+            Button confirmBtn = FindDeepComp<Button>(modalGo.transform, "BTN_ConfirmHold");
+            SetField(view, "confirmHoldButton", confirmBtn);
+            if (confirmBtn != null)
+            {
+                HoldToConfirmButton hold = GetOrAdd<HoldToConfirmButton>(confirmBtn.gameObject);
+                SetField(hold, "holdDurationSeconds", 1.0f);
+                Image holdFill = FindDeepComp<Image>(confirmBtn.transform, "IMG_HoldProgress");
+                if (holdFill != null) SetField(hold, "progressFillImage", holdFill);
+                SetField(view, "confirmHoldTrigger", hold);
+            }
+
+            SetField(view, "cancelButton", FindDeepComp<Button>(modalGo.transform, "BTN_Cancel"));
+            Transform dimmer = FindDeepTransform(modalGo.transform, "IMG_Dimmer");
+            if (dimmer != null)
+            {
+                Button dBtn = GetOrAdd<Button>(dimmer.gameObject);
+                dBtn.transition = Selectable.Transition.None;
+                SetField(view, "dimmerButton", dBtn);
+            }
         }
 
-        private static void SetPrefabInstanceActive(GameObject go, bool active)
+        private static void WireCarShopView(
+            GameObject tabCarsGo,
+            UpgradeManager upgradeManager,
+            VehicleVisualHost visualHost,
+            EconomyEventsSO economyEvents,
+            UIRequestEventsSO uiRequests)
         {
-            if (go == null) return;
-            go.SetActive(active);
-            PrefabUtility.RecordPrefabInstancePropertyModifications(go);
-            EditorUtility.SetDirty(go);
+            GarageCarShopView shop = GetOrAdd<GarageCarShopView>(tabCarsGo);
+            SetField(shop, "upgradeManager", upgradeManager);
+            SetField(shop, "vehicleVisualHost", visualHost);
+            SetField(shop, "economyEvents", economyEvents);
+            SetField(shop, "uiRequests", uiRequests);
+
+            SetField(shop, "carNameText", FindDeepComp<TMP_Text>(tabCarsGo.transform, "TXT_CarName"));
+            SetField(shop, "carTierText", FindDeepComp<TMP_Text>(tabCarsGo.transform, "TXT_CarTier"));
+            Transform starsRow = FindDeepTransform(tabCarsGo.transform, "TuneStars_Row");
+            if (starsRow != null)
+            {
+                SetField(shop, "tuneStarsRow", starsRow.gameObject);
+                var stars = new List<Object>();
+                for (int i = 1; i <= 5; i++)
+                {
+                    Image img = FindDeepComp<Image>(starsRow, $"IMG_Star_{i}");
+                    if (img != null) stars.Add(img);
+                }
+                SetObjectArrayField(shop, "tuneStarImages", stars.ToArray());
+            }
+
+            Transform statSpeed = FindDeepTransform(tabCarsGo.transform, "Stat_Speed");
+            Transform statFuel = FindDeepTransform(tabCarsGo.transform, "Stat_Fuel");
+            Transform statArmor = FindDeepTransform(tabCarsGo.transform, "Stat_Armor");
+            if (statSpeed != null) SetField(shop, "statSpeedFill", FindFilledImage(statSpeed));
+            if (statFuel != null) SetField(shop, "statFuelFill", FindFilledImage(statFuel));
+            if (statArmor != null) SetField(shop, "statArmorFill", FindFilledImage(statArmor));
+            SetField(shop, "perkDescText", FindDeepComp<TMP_Text>(tabCarsGo.transform, "TXT_PerkDesc"));
+
+            var thumbs = new List<Object>();
+            Transform[] carTabChildren = tabCarsGo.GetComponentsInChildren<Transform>(true);
+            for (int i = 0; i < 11; i++)
+            {
+                string prefix = $"CarThumb_{i:00}";
+                for (int c = 0; c < carTabChildren.Length; c++)
+                {
+                    if (carTabChildren[c].name.StartsWith(prefix))
+                    {
+                        Button btn = carTabChildren[c].GetComponent<Button>();
+                        if (btn != null)
+                        {
+                            thumbs.Add(btn);
+                            break;
+                        }
+                    }
+                }
+            }
+            SetObjectArrayField(shop, "carThumbButtons", thumbs.ToArray());
+
+            Transform lockedBtn = FindDeepTransform(tabCarsGo.transform, "BTN_CarLocked");
+            if (lockedBtn != null) SetField(shop, "lockedButtonRoot", lockedBtn.gameObject);
+            SetField(shop, "unlockDistText", FindDeepComp<TMP_Text>(tabCarsGo.transform, "TXT_UnlockDist"));
+            SetField(shop, "buyButton", FindDeepComp<Button>(tabCarsGo.transform, "BTN_CarBuy"));
+            SetField(shop, "carCostText", FindDeepComp<TMP_Text>(tabCarsGo.transform, "TXT_CarCost"));
+            Transform ownedRow = FindDeepTransform(tabCarsGo.transform, "OwnedActions_Row");
+            if (ownedRow != null) SetField(shop, "ownedActionsRow", ownedRow.gameObject);
+            SetField(shop, "equipButton", FindDeepComp<Button>(tabCarsGo.transform, "BTN_CarEquip"));
+            SetField(shop, "equipButtonText", FindDeepComp<TMP_Text>(tabCarsGo.transform, "TXT_Equip"));
+            SetField(shop, "tuneButton", FindDeepComp<Button>(tabCarsGo.transform, "BTN_CarTune"));
+            SetField(shop, "tuneButtonText", FindDeepComp<TMP_Text>(tabCarsGo.transform, "TXT_Tune"));
         }
 
-        private static GameObject CreateOverlayToast(Transform overlayParent)
+        private static void WireMissionsView(
+            GameObject tabMissionsGo,
+            MissionManager missionManager,
+            EconomyEventsSO economyEvents,
+            UIRequestEventsSO uiRequests)
         {
-            if (overlayParent == null) return null;
+            GarageMissionsView view = GetOrAdd<GarageMissionsView>(tabMissionsGo);
+            SetField(view, "missionManager", missionManager);
+            SetField(view, "economyEvents", economyEvents);
+            SetField(view, "uiRequests", uiRequests);
 
-            GameObject toastGo = new GameObject("Toast_Banner", typeof(RectTransform), typeof(Image));
-            toastGo.transform.SetParent(overlayParent, false);
-            RectTransform rt = toastGo.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0.5f, 0.78f);
-            rt.anchorMax = new Vector2(0.5f, 0.78f);
-            rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.sizeDelta = new Vector2(560f, 96f);
+            SerializedObject so = new SerializedObject(view);
+            SerializedProperty slotsProp = so.FindProperty("slots");
+            slotsProp.arraySize = 3;
+            for (int i = 0; i < 3; i++)
+            {
+                Transform slotTr = FindDeepTransform(tabMissionsGo.transform, $"MissionSlot_{i}");
+                if (slotTr == null) continue;
+                SerializedProperty el = slotsProp.GetArrayElementAtIndex(i);
+                el.FindPropertyRelative("root").objectReferenceValue = slotTr.gameObject;
+                el.FindPropertyRelative("descText").objectReferenceValue = FindDeepComp<TMP_Text>(slotTr, "TXT_MissionDesc");
+                el.FindPropertyRelative("progressFill").objectReferenceValue = FindDeepComp<Image>(slotTr, "IMG_ProgressFill");
+                el.FindPropertyRelative("progressText").objectReferenceValue = FindDeepComp<TMP_Text>(slotTr, "TXT_Progress");
+                el.FindPropertyRelative("rewardText").objectReferenceValue = FindDeepComp<TMP_Text>(slotTr, "TXT_Reward");
+                el.FindPropertyRelative("claimButton").objectReferenceValue = FindDeepComp<Button>(slotTr, "BTN_Claim");
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
 
-            Image img = toastGo.GetComponent<Image>();
-            img.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/Panels/UI_Pill_Badge.png");
-            img.type = Image.Type.Sliced;
-            img.raycastTarget = false;
+        private static Image FindFilledImage(Transform root)
+        {
+            Image[] imgs = root.GetComponentsInChildren<Image>(true);
+            for (int i = 0; i < imgs.Length; i++)
+            {
+                if (imgs[i].type == Image.Type.Filled || imgs[i].name.Contains("Fill")) return imgs[i];
+            }
+            return null;
+        }
 
-            GameObject txtGo = new GameObject("TXT_Toast", typeof(RectTransform), typeof(TextMeshProUGUI));
-            txtGo.transform.SetParent(toastGo.transform, false);
-            RectTransform trt = txtGo.GetComponent<RectTransform>();
-            trt.anchorMin = Vector2.zero;
-            trt.anchorMax = Vector2.one;
-            trt.offsetMin = new Vector2(24f, 8f);
-            trt.offsetMax = new Vector2(-24f, -8f);
+        private static ParticleSystem SetupNewBestConfetti()
+        {
+            GameObject camGo = GameObject.Find("Main Camera");
+            if (camGo == null) return null;
 
-            TextMeshProUGUI tmp = txtGo.GetComponent<TextMeshProUGUI>();
-            tmp.alignment = TextAlignmentOptions.Center;
-            tmp.fontSize = 40f;
-            tmp.color = Color.white;
-            tmp.raycastTarget = false;
-            tmp.text = "+50";
+            Transform existing = camGo.transform.Find("VFX_NewBestConfetti");
+            if (existing != null) Object.DestroyImmediate(existing.gameObject);
 
-            toastGo.SetActive(false);
-            return toastGo;
+            GameObject confettiPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Prefabs/VFX/PF_VFX_NewBestConfetti.prefab");
+            if (confettiPrefab == null) return null;
+
+            GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(confettiPrefab, camGo.transform);
+            instance.name = "VFX_NewBestConfetti";
+            instance.transform.localPosition = new Vector3(0f, 2.2f, 6.5f);
+            instance.transform.localRotation = Quaternion.identity;
+            return instance.GetComponentInChildren<ParticleSystem>(true);
         }
 
         private static void WireTierSprites(Object target)
@@ -1088,44 +1320,48 @@ namespace LaunchYourCar.Editor
             }
         }
 
-        private static GameObject InstantiateUI(string prefabPath, Transform parent, string name)
+        private static GameObject FindOrInstantiateUI(Transform parent, string existingChildName, string prefabPath)
         {
+            if (parent != null)
+            {
+                Transform existing = parent.Find(existingChildName);
+                if (existing != null) return existing.gameObject;
+            }
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
             GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
-            instance.name = name;
+            instance.name = existingChildName;
             return instance;
         }
 
-        private static ParticleSystem SetupNewBestConfetti()
+        private static T GetOrAdd<T>(GameObject go) where T : Component
         {
-            GameObject camGo = GameObject.Find("Main Camera");
-            if (camGo == null) return null;
-
-            Transform existing = camGo.transform.Find("VFX_NewBestConfetti");
-            if (existing != null) Object.DestroyImmediate(existing.gameObject);
-
-            GameObject confettiPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Prefabs/VFX/PF_VFX_NewBestConfetti.prefab");
-            if (confettiPrefab == null) return null;
-
-            GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(confettiPrefab, camGo.transform);
-            instance.name = "VFX_NewBestConfetti";
-            instance.transform.localPosition = new Vector3(0f, 2.2f, 6.5f);
-            instance.transform.localRotation = Quaternion.identity;
-            return instance.GetComponentInChildren<ParticleSystem>(true);
+            T comp = go.GetComponent<T>();
+            return comp != null ? comp : go.AddComponent<T>();
         }
 
-        private static T FindDeepComp<T>(Transform root, string targetName) where T : Component
+        private static void SetPrefabInstanceActive(GameObject go, bool active)
+        {
+            if (go == null) return;
+            go.SetActive(active);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(go);
+            EditorUtility.SetDirty(go);
+        }
+
+        private static Transform FindDeepTransform(Transform root, string targetName)
         {
             if (root == null) return null;
             Transform[] children = root.GetComponentsInChildren<Transform>(true);
             for (int i = 0; i < children.Length; i++)
             {
-                if (children[i].name == targetName)
-                {
-                    return children[i].GetComponent<T>();
-                }
+                if (children[i].name == targetName) return children[i];
             }
             return null;
+        }
+
+        private static T FindDeepComp<T>(Transform root, string targetName) where T : Component
+        {
+            Transform tr = FindDeepTransform(root, targetName);
+            return tr != null ? tr.GetComponent<T>() : null;
         }
 
         private static T FindComp<T>(GameObject root, string relativePath) where T : Component
@@ -1196,15 +1432,8 @@ namespace LaunchYourCar.Editor
             }
         }
 
-        private static Color HexColor(string hex)
-        {
-            ColorUtility.TryParseHtmlString(hex, out Color c);
-            return c;
-        }
-
         private static void AddSceneToBuildSettings(string scenePath)
         {
-            // Keep only existing scenes and remove missing entries like legacy SampleScene.unity (QA D-1).
             var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
             scenes.RemoveAll(s => s.path == scenePath || !File.Exists(s.path) || s.path.EndsWith("SampleScene.unity"));
             scenes.Insert(0, new EditorBuildSettingsScene(scenePath, true));

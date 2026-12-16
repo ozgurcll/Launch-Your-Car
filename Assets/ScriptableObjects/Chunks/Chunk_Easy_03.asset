@@ -14,36 +14,42 @@ MonoBehaviour:
   m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Data.ChunkDefinitionSO
   chunkId: Chunk_Easy_03
   difficulty: 0
+  chunkType: 0
   lengthMeters: 100
   allowedZoneIds: []
   placements:
-  - objectId: coin
-    localX: -2.5
+  - objectId: cone
+    localX: 3.2
     localZ: 16
-    localY: 0.8
-    yawDegrees: 0
-  - objectId: coin
-    localX: -2.5
-    localZ: 22
-    localY: 0.8
-    yawDegrees: 0
-  - objectId: coin
-    localX: -2.5
-    localZ: 28
-    localY: 0.8
-    yawDegrees: 0
-  - objectId: crate
-    localX: 2.4
-    localZ: 42
     localY: 0
     yawDegrees: 0
-  - objectId: fuel_can
-    localX: -2.5
-    localZ: 58
+  - objectId: road_sign_warning
+    localX: -3.2
+    localZ: 36
+    localY: 0
+    yawDegrees: 0
+  - objectId: tire_stack
+    localX: 0
+    localZ: 56
+    localY: 0
+    yawDegrees: 0
+  - objectId: coin
+    localX: 3.2
+    localZ: 56
     localY: 0.8
     yawDegrees: 0
-  - objectId: ramp_small
-    localX: 2.2
-    localZ: 76
+  - objectId: coin
+    localX: 3.2
+    localZ: 62
+    localY: 0.8
+    yawDegrees: 0
+  - objectId: road_sign_arrow
+    localX: 3.2
+    localZ: 78
+    localY: 0
+    yawDegrees: 0
+  - objectId: hay_bale
+    localX: -3.2
+    localZ: 90
     localY: 0
     yawDegrees: 0

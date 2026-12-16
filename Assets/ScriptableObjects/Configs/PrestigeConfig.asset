@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 269c79287b2b64487be2d5035e22a621, type: 3}
+  m_Name: PrestigeConfig
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Data.PrestigeConfigSO
+  coinMultLinear: 0.5
+  coinMultPower: 0.15
+  coinMultExponent: 1.5
+  basePPStart: 3
+  basePPPerLevel: 2
+  overDistancePPBonusFactor: 0.5
+  confirmHoldSeconds: 1
+  infiniteReqBase: 900
+  infiniteReqGrowth: 1.42
+  tiers:
+  - level: 0
+    reqDistance: 850
+    unlockedBiomeLabel: Red Canyon (1,200m)
+    unlockCarIds:
+    - car_03_school_bus
+    - car_04_ice_cream_van
+  - level: 1
+    reqDistance: 1700
+    unlockedBiomeLabel: Alpine Peaks (2,400m)
+    unlockCarIds:
+    - car_05_rally_hatch
+  - level: 2
+    reqDistance: 2800
+    unlockedBiomeLabel: Deep Alpine / Overdrive
+    unlockCarIds:
+    - car_06_fire_truck
+    - car_08_military_jeep
+  - level: 3
+    reqDistance: 4500
+    unlockedBiomeLabel: Overdrive Loop +1
+    unlockCarIds:
+    - car_09_monster_van
+  - level: 4
+    reqDistance: 6800
+    unlockedBiomeLabel: Overdrive Loop +2
+    unlockCarIds:
+    - car_07_cyber_wedge
+  - level: 5
+    reqDistance: 9500
+    unlockedBiomeLabel: Overdrive Loop +3
+    unlockCarIds:
+    - car_10_jet_racer
+  - level: 6
+    reqDistance: 13000
+    unlockedBiomeLabel: Endless Overdrive
+    unlockCarIds: []

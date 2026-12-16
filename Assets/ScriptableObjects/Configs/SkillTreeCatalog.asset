@@ -1,0 +1,364 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 75fab8edcba7944f99c4de2fd639655c, type: 3}
+  m_Name: SkillTreeCatalog
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Data.SkillTreeCatalogSO
+  nodes:
+  - id: root_launch
+    displayName: Quick Launch
+    description: Unlocks all 4 branches
+    branch: 0
+    parentId: 
+    minPrestige: 0
+    maxLevel: 1
+    baseCost: 0
+    growth: 1
+    statKey: unlock_root
+    perLevel: 1
+    hexCoord: {x: 0, y: 0}
+  - id: eco_coins
+    displayName: More Coins
+    description: +12% distance & general coin income per level
+    branch: 1
+    parentId: root_launch
+    minPrestige: 0
+    maxLevel: 5
+    baseCost: 40
+    growth: 1.45
+    statKey: coinMultAdd
+    perLevel: 0.12
+    hexCoord: {x: -1, y: 0}
+  - id: eco_super_coins
+    displayName: Super Coins
+    description: +20% road pickup coin value per level
+    branch: 1
+    parentId: eco_coins
+    minPrestige: 0
+    maxLevel: 5
+    baseCost: 140
+    growth: 1.5
+    statKey: pickupCoinAdd
+    perLevel: 0.2
+    hexCoord: {x: -2, y: 1}
+  - id: eco_air_coins
+    displayName: Air Coins
+    description: +25% Air & Stunt Combo coin bonus per level
+    branch: 1
+    parentId: eco_super_coins
+    minPrestige: 1
+    maxLevel: 5
+    baseCost: 450
+    growth: 1.55
+    statKey: stuntCoinAdd
+    perLevel: 0.25
+    hexCoord: {x: -3, y: 1}
+  - id: eco_magnet
+    displayName: Gold Magnet
+    description: +1.0m coin magnet radius for all cars per level
+    branch: 1
+    parentId: eco_coins
+    minPrestige: 1
+    maxLevel: 3
+    baseCost: 600
+    growth: 1.8
+    statKey: magnetRadiusAdd
+    perLevel: 1
+    hexCoord: {x: -1, y: 1}
+  - id: eco_mega_coins
+    displayName: Mega Coins
+    description: x1.15 multiplicative total run income per level
+    branch: 1
+    parentId: eco_super_coins
+    minPrestige: 3
+    maxLevel: 3
+    baseCost: 4500
+    growth: 2
+    statKey: coinMultFactor
+    perLevel: 0.15
+    hexCoord: {x: -2, y: 2}
+  - id: eco_jackpot
+    displayName: Gold Rain
+    description: Surprise coin burst every 500m (+40% per level)
+    branch: 1
+    parentId: eco_mega_coins
+    minPrestige: 5
+    maxLevel: 3
+    baseCost: 28000
+    growth: 2.2
+    statKey: distanceJackpot
+    perLevel: 0.4
+    hexCoord: {x: -2, y: 3}
+  - id: spd_top
+    displayName: Super Launch
+    description: +9% top speed per level
+    branch: 2
+    parentId: root_launch
+    minPrestige: 0
+    maxLevel: 5
+    baseCost: 45
+    growth: 1.45
+    statKey: maxSpeedAdd
+    perLevel: 0.09
+    hexCoord: {x: 1, y: 0}
+  - id: spd_fuel
+    displayName: Wide Tank
+    description: +1.0s fuel capacity per level
+    branch: 2
+    parentId: spd_top
+    minPrestige: 0
+    maxLevel: 5
+    baseCost: 40
+    growth: 1.45
+    statKey: fuelSecondsAdd
+    perLevel: 1
+    hexCoord: {x: 1, y: 1}
+  - id: spd_nitro
+    displayName: Nitro System
+    description: Unlocks Nitro (1 charge) & +0.35s duration per level
+    branch: 2
+    parentId: spd_top
+    minPrestige: 0
+    maxLevel: 3
+    baseCost: 180
+    growth: 1.7
+    statKey: nitroUnlockDur
+    perLevel: 0.35
+    hexCoord: {x: 2, y: 0}
+  - id: spd_mega_launch
+    displayName: Mega Launch
+    description: +8% Great/Perfect launch speed & +0.02 green zone
+    branch: 2
+    parentId: spd_top
+    minPrestige: 1
+    maxLevel: 5
+    baseCost: 380
+    growth: 1.55
+    statKey: launchPowerAdd
+    perLevel: 0.08
+    hexCoord: {x: 2, y: 1}
+  - id: spd_roll
+    displayName: Super Roll
+    description: -7% roll-out friction per level
+    branch: 2
+    parentId: spd_mega_launch
+    minPrestige: 1
+    maxLevel: 5
+    baseCost: 420
+    growth: 1.55
+    statKey: rollFrictionRed
+    perLevel: 0.07
+    hexCoord: {x: 3, y: 1}
+  - id: spd_mega_roll
+    displayName: Mega Roll
+    description: -8% extra roll friction (+1 Nitro charge at Lv.3)
+    branch: 2
+    parentId: spd_roll
+    minPrestige: 2
+    maxLevel: 3
+    baseCost: 1800
+    growth: 1.85
+    statKey: megaRollRed
+    perLevel: 0.08
+    hexCoord: {x: 4, y: 2}
+  - id: spd_ultra_launch
+    displayName: Ultra Launch
+    description: +0.6s free super launch thrust per level
+    branch: 2
+    parentId: spd_mega_launch
+    minPrestige: 3
+    maxLevel: 3
+    baseCost: 5200
+    growth: 2
+    statKey: launchBoostSec
+    perLevel: 0.6
+    hexCoord: {x: 2, y: 2}
+  - id: spd_mega_ramps
+    displayName: Mega Ramps
+    description: +20% Ramp & Launch Station boost power per level
+    branch: 2
+    parentId: spd_mega_roll
+    minPrestige: 5
+    maxLevel: 3
+    baseCost: 32000
+    growth: 2.2
+    statKey: rampBoostMult
+    perLevel: 0.2
+    hexCoord: {x: 5, y: 2}
+  - id: air_wings
+    displayName: Longer Jumps
+    description: Unlocks Wings & -5% air gravity per level
+    branch: 3
+    parentId: spd_top
+    minPrestige: 0
+    maxLevel: 5
+    baseCost: 120
+    growth: 1.5
+    statKey: wingsGravityRed
+    perLevel: 0.05
+    hexCoord: {x: 1, y: -1}
+  - id: air_tires
+    displayName: Bouncy Tires
+    description: 'Unlocks Big Tires: +8% bounce, -6% landing loss'
+    branch: 3
+    parentId: air_wings
+    minPrestige: 0
+    maxLevel: 3
+    baseCost: 110
+    growth: 1.6
+    statKey: bounceAdd
+    perLevel: 0.08
+    hexCoord: {x: 2, y: -1}
+  - id: air_super_glide
+    displayName: Super Jumps
+    description: +8% air speed retention & -4% air gravity per level
+    branch: 3
+    parentId: air_wings
+    minPrestige: 1
+    maxLevel: 5
+    baseCost: 400
+    growth: 1.55
+    statKey: glideGravityRed
+    perLevel: 0.04
+    hexCoord: {x: 1, y: -2}
+  - id: air_trampoline
+    displayName: Trampolines
+    description: -10% bounce speed loss & higher bounce per level
+    branch: 3
+    parentId: air_tires
+    minPrestige: 2
+    maxLevel: 4
+    baseCost: 1500
+    growth: 1.75
+    statKey: bounceKeepSpeed
+    perLevel: 0.1
+    hexCoord: {x: 3, y: -1}
+  - id: air_mega_glide
+    displayName: Mega Jumps
+    description: +15% ramp air launch & glide lift per level
+    branch: 3
+    parentId: air_super_glide
+    minPrestige: 3
+    maxLevel: 3
+    baseCost: 4800
+    growth: 2
+    statKey: rampAirBonus
+    perLevel: 0.15
+    hexCoord: {x: 1, y: -3}
+  - id: air_space_grav
+    displayName: Space Gravity
+    description: -10% air gravity per level (min 0.30x cap)
+    branch: 3
+    parentId: air_mega_glide
+    minPrestige: 4
+    maxLevel: 3
+    baseCost: 14000
+    growth: 2.1
+    statKey: spaceGravityRed
+    perLevel: 0.1
+    hexCoord: {x: 2, y: -4}
+  - id: air_super_space
+    displayName: Super Space Grav
+    description: -10% gravity & -35% airborne fuel drain per level
+    branch: 3
+    parentId: air_space_grav
+    minPrestige: 5
+    maxLevel: 2
+    baseCost: 38000
+    growth: 2.4
+    statKey: airFuelSave
+    perLevel: 0.35
+    hexCoord: {x: 3, y: -5}
+  - id: sm_power
+    displayName: Smash Power
+    description: -8% obstacle slowdown per level
+    branch: 4
+    parentId: eco_coins
+    minPrestige: 0
+    maxLevel: 5
+    baseCost: 90
+    growth: 1.5
+    statKey: obstacleLossRed
+    perLevel: 0.08
+    hexCoord: {x: -1, y: -1}
+  - id: sm_coin_break
+    displayName: Smash for Coins
+    description: +6 coins per smashed cone/crate per level
+    branch: 4
+    parentId: sm_power
+    minPrestige: 1
+    maxLevel: 5
+    baseCost: 480
+    growth: 1.55
+    statKey: breakCoinReward
+    perLevel: 6
+    hexCoord: {x: -1, y: -2}
+  - id: sm_super_smash
+    displayName: Super Smash
+    description: Crates keep combo; -12% heavy wall slowdown per lvl
+    branch: 4
+    parentId: sm_power
+    minPrestige: 2
+    maxLevel: 4
+    baseCost: 1700
+    growth: 1.8
+    statKey: heavyLossRed
+    perLevel: 0.12
+    hexCoord: {x: -2, y: -1}
+  - id: sm_juggernaut
+    displayName: Unstoppable
+    description: Nitro crushes all obstacles (0 loss) & +25 coins/lvl
+    branch: 4
+    parentId: sm_super_smash
+    minPrestige: 4
+    maxLevel: 3
+    baseCost: 15000
+    growth: 2.1
+    statKey: nitroCrushCoins
+    perLevel: 25
+    hexCoord: {x: -3, y: -1}
+  permanentPerks:
+  - id: pp_start_coins
+    displayName: Quick Start
+    description: +(300 x Prestige x Lv) starting coins after Rebirth
+    maxLevel: 5
+    costsPP: 020000000300000005000000080000000c000000
+    perLevel: 300
+  - id: pp_perm_speed
+    displayName: Eternal Engine
+    description: +5% permanent base speed for all cars per level
+    maxLevel: 5
+    costsPP: 0300000005000000080000000c00000012000000
+    perLevel: 0.05
+  - id: pp_perm_fuel
+    displayName: Eternal Reserve
+    description: +0.6s permanent base fuel for all cars per level
+    maxLevel: 5
+    costsPP: 0300000005000000080000000c00000012000000
+    perLevel: 0.6
+  - id: pp_keep_equip
+    displayName: Workshop Memory
+    description: Keep Wings, Big Tires & Nitro at Lv.1 after Rebirth
+    maxLevel: 1
+    costsPP: 06000000
+    perLevel: 1
+  - id: pp_extra_pp
+    displayName: Prestige Master
+    description: +20% Prestige Points earned on Rebirth per level
+    maxLevel: 5
+    costsPP: 04000000070000000b0000001000000018000000
+    perLevel: 0.2
+  - id: pp_discount
+    displayName: Master Discount
+    description: -6% cost on all Skill Tree nodes (max -30%)
+    maxLevel: 5
+    costsPP: 04000000070000000b0000001000000018000000
+    perLevel: 0.06

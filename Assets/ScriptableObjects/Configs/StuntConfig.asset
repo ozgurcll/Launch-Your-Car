@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 821c6828defcc46e986606b30c7b29f7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Data.StuntConfigSO
+  decaySeconds: 3.5
+  maxMultiplier: 2.5
+  nearMissLateralThreshold: 1.1
+  bigJumpAirSeconds: 2
+  airTimeTickInterval: 0.5
+  perfectLandingMaxVerticalSpeed: 7.5
+  actions:
+  - actionType: 0
+    popLabel: AIR TIME!
+    baseCoins: 2
+    multiplierGain: 0.1
+  - actionType: 1
+    popLabel: BIG AIR!
+    baseCoins: 10
+    multiplierGain: 0.25
+  - actionType: 2
+    popLabel: CLOSE!
+    baseCoins: 6
+    multiplierGain: 0.2
+  - actionType: 3
+    popLabel: BOOST CHAIN!
+    baseCoins: 8
+    multiplierGain: 0.2
+  - actionType: 4
+    popLabel: CLEAN LANDING!
+    baseCoins: 5
+    multiplierGain: 0.15
+  - actionType: 5
+    popLabel: RING BONUS!
+    baseCoins: 12
+    multiplierGain: 0.25

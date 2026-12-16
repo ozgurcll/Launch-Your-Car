@@ -42,7 +42,8 @@ namespace LaunchYourCar.Core
         Ramp = 1,
         Booster = 2,
         Launcher = 3,
-        Pickup = 4
+        Pickup = 4,
+        StuntRing = 5
     }
 
     public enum ChunkDifficulty
@@ -50,6 +51,57 @@ namespace LaunchYourCar.Core
         Easy = 0,
         Mid = 1,
         Hard = 2
+    }
+
+    public enum ChunkType
+    {
+        ObstacleOnly = 0,
+        StuntRamp = 1,
+        BoostOrLaunch = 2
+    }
+
+    public enum VehiclePerkType
+    {
+        None = 0,
+        Featherframe = 1,
+        Supercharger = 2,
+        HeavyBumper = 3,
+        SweetMagnet = 4,
+        TurboGrip = 5,
+        MegaTank = 6,
+        ArmoredChassis = 7,
+        MegaBounce = 8,
+        FluxCapacitor = 9,
+        AfterburnerWings = 10
+    }
+
+    public enum VehicleUnlockState
+    {
+        Locked = 0,
+        Unlocked = 1,
+        Owned = 2,
+        Equipped = 3
+    }
+
+    public enum StuntActionType
+    {
+        AirTime = 0,
+        BigJump = 1,
+        NearMiss = 2,
+        BoostChain = 3,
+        PerfectLanding = 4,
+        StuntRing = 5
+    }
+
+    public enum MissionType
+    {
+        UseRampsSingleRun = 0,
+        CollectCoinsTotal = 1,
+        PerfectLaunchCount = 2,
+        NearMissSingleRun = 3,
+        AirTimeTotal = 4,
+        CollectFuelTotal = 5,
+        DriveUniqueCars = 6
     }
 
     [Serializable]
@@ -63,6 +115,8 @@ namespace LaunchYourCar.Core
     [Serializable]
     public struct PlayerStats
     {
+        public string CarId;
+        public int CarTuneLevel;
         public float MaxSpeed;
         public float FuelSeconds;
         public float Acceleration;
@@ -75,11 +129,39 @@ namespace LaunchYourCar.Core
         public float AirGravityReduction;
         public float BounceCoefficient;
         public float LandingSpeedLossReduction;
+        public float LandingLossMultiplier;
+        public float ObstacleLossMultiplier;
         public int NitroMaxCharges;
         public float NitroDuration;
         public int WingsLevel;
         public int BigTiresLevel;
         public int NitroLevel;
+        public int WingsVisualTier;
+        public int BigTiresVisualTier;
+        public int NitroVisualTier;
+        public float RollAngleDeg;
+        public float LandingSquash;
+        public VehiclePerkType PerkType;
+        public float PerkParamA;
+        public float PerkParamB;
+
+        // Skill Tree & Prestige (v1.0 Spec)
+        public int PrestigeLevel;
+        public float PrestigeCoinMultiplier;
+        public float PickupCoinMultiplier;
+        public float StuntCoinMultiplier;
+        public float MagnetRadius;
+        public float LaunchPowerBonus;
+        public float RollFrictionReduction;
+        public float ExtraLaunchBoostSeconds;
+        public float RampBoostMultiplier;
+        public float AirFuelSaveFactor;
+        public float SmashReduction;
+        public float HeavyObstacleReduction;
+        public int BreakCoinReward;
+        public bool SuperSmashKeepsCombo;
+        public int NitroCrushCoins;
+        public float DistanceJackpotBonus;
     }
 
     [Serializable]
@@ -92,8 +174,13 @@ namespace LaunchYourCar.Core
         public LaunchTier LaunchTier;
         public int DistanceCoins;
         public int PickupCoins;
+        public int StuntCoins;
+        public int MilestoneCoins;
         public int BonusCoins;
         public int TotalCoins;
+        public int DoubleAdEligibleCoins;
         public string SuggestedUpgradeId;
+        public string NewlyUnlockedCarId;
+        public string NewlyUnlockedCarName;
     }
 }

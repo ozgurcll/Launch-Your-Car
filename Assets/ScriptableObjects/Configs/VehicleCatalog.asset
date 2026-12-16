@@ -1,0 +1,297 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc1d04ba6c7ea4685bc6a7a4f9de04b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Data.VehicleCatalogSO
+  carTuneEnabled: 0
+  maxTuneLevel: 5
+  statBonusPerTuneLevel: 0.08
+  perkBonusPerTuneLevel: 0.1
+  tuneCostMultOfPrice: 0.35
+  tuneCostGrowth: 1.65
+  starterTuneBaseCost: 150
+  vehicles:
+  - id: starter_truck
+    sortOrder: 0
+    displayName: Starter Truck
+    tierLabel: "T0 \xB7 BALANCED"
+    prefabName: PF_StarterTruck
+    prefab: {fileID: 3767462972973620056, guid: 3e6c344b5cbac443786c214d09f22470, type: 3}
+    icon: {fileID: 0}
+    unlockDistanceMeters: 0
+    unlockCost: 0
+    speedMult: 1
+    fuelBonusSeconds: 0
+    steerMult: 1
+    airGravityBonus: 0
+    bounceBonus: 0
+    landingLossMult: 1
+    obstacleLossMult: 1
+    coinBonus: 0
+    extraNitroCharges: 0
+    rollAngleDeg: 9
+    landingSquash: 0.9
+    perkType: 0
+    perkTitle: All-Rounder
+    perkDescription: Balanced starter handling
+    perkParamA: 0
+    perkParamB: 0
+  - id: car_01_dune_buggy
+    sortOrder: 1
+    displayName: Dune Buggy
+    tierLabel: "T1 \xB7 GLIDER"
+    prefabName: PF_Car_01_DuneBuggy
+    prefab: {fileID: 3173786458207631461, guid: f255d4dd4005842e7b43d95a12ae3b5f, type: 3}
+    icon: {fileID: 0}
+    unlockDistanceMeters: 250
+    unlockCost: 450
+    speedMult: 1.07
+    fuelBonusSeconds: 0.5
+    steerMult: 1.2
+    airGravityBonus: 0.15
+    bounceBonus: 0.05
+    landingLossMult: 0.95
+    obstacleLossMult: 1
+    coinBonus: 0
+    extraNitroCharges: 0
+    rollAngleDeg: 12
+    landingSquash: 0.92
+    perkType: 1
+    perkTitle: Featherframe
+    perkDescription: -15% air gravity, +5% bounce
+    perkParamA: 0.15
+    perkParamB: 0.05
+  - id: car_02_muscle_car
+    sortOrder: 2
+    displayName: Muscle Car
+    tierLabel: "T1 \xB7 DRAG"
+    prefabName: PF_Car_02_MuscleCar
+    prefab: {fileID: 43187671749784344, guid: da037dc944518403bb06b65f818bc909, type: 3}
+    icon: {fileID: 0}
+    unlockDistanceMeters: 650
+    unlockCost: 1200
+    speedMult: 1.16
+    fuelBonusSeconds: 0.5
+    steerMult: 1
+    airGravityBonus: 0
+    bounceBonus: 0
+    landingLossMult: 1
+    obstacleLossMult: 1
+    coinBonus: 0.05
+    extraNitroCharges: 0
+    rollAngleDeg: 7.5
+    landingSquash: 0.93
+    perkType: 2
+    perkTitle: Supercharger
+    perkDescription: +15% Great/Perfect launch speed, +5% coins
+    perkParamA: 0.15
+    perkParamB: 0
+  - id: car_03_school_bus
+    sortOrder: 3
+    displayName: School Bus
+    tierLabel: "T2 \xB7 JUGGERNAUT"
+    prefabName: PF_Car_03_SchoolBus
+    prefab: {fileID: 1789947964435077710, guid: 9fee175abb9334ae2aaa1b271ffe56df, type: 3}
+    icon: {fileID: 0}
+    unlockDistanceMeters: 1200
+    unlockCost: 2600
+    speedMult: 1.16
+    fuelBonusSeconds: 1.5
+    steerMult: 0.85
+    airGravityBonus: 0
+    bounceBonus: 0.05
+    landingLossMult: 0.9
+    obstacleLossMult: 0.5
+    coinBonus: 0.05
+    extraNitroCharges: 0
+    rollAngleDeg: 7
+    landingSquash: 0.85
+    perkType: 3
+    perkTitle: Heavy Bumper
+    perkDescription: -50% obstacle loss; cones don't slow you
+    perkParamA: 0.5
+    perkParamB: 1
+  - id: car_04_ice_cream_van
+    sortOrder: 4
+    displayName: Ice Cream Van
+    tierLabel: "T2 \xB7 FARMER"
+    prefabName: PF_Car_04_IceCreamVan
+    prefab: {fileID: 2975379264282303440, guid: 2fcded5689f644d97b797153642714f6, type: 3}
+    icon: {fileID: 0}
+    unlockDistanceMeters: 1700
+    unlockCost: 4800
+    speedMult: 1.22
+    fuelBonusSeconds: 1.5
+    steerMult: 0.95
+    airGravityBonus: 0
+    bounceBonus: 0.05
+    landingLossMult: 0.95
+    obstacleLossMult: 0.9
+    coinBonus: 0.35
+    extraNitroCharges: 0
+    rollAngleDeg: 10.5
+    landingSquash: 0.87
+    perkType: 4
+    perkTitle: Sweet Magnet
+    perkDescription: 3.5m coin magnet +35% coin bonus
+    perkParamA: 3.5
+    perkParamB: 0.35
+  - id: car_05_rally_hatch
+    sortOrder: 5
+    displayName: Rally Hatch
+    tierLabel: "T2 \xB7 BOOST"
+    prefabName: PF_Car_05_RallyHatch
+    prefab: {fileID: 2521014189447666374, guid: f74b7b87d01c949f8a67573050b5b203, type: 3}
+    icon: {fileID: 0}
+    unlockDistanceMeters: 2400
+    unlockCost: 8500
+    speedMult: 1.32
+    fuelBonusSeconds: 2
+    steerMult: 1.18
+    airGravityBonus: 0.05
+    bounceBonus: 0.1
+    landingLossMult: 0.9
+    obstacleLossMult: 0.85
+    coinBonus: 0.1
+    extraNitroCharges: 0
+    rollAngleDeg: 11
+    landingSquash: 0.91
+    perkType: 5
+    perkTitle: Turbo Grip
+    perkDescription: +25% Boost/Nitro duration; ignores sand drag
+    perkParamA: 0.25
+    perkParamB: 1
+  - id: car_06_fire_truck
+    sortOrder: 6
+    displayName: Fire Truck
+    tierLabel: "T3 \xB7 TANKER"
+    prefabName: PF_Car_06_FireTruck
+    prefab: {fileID: 2934366000362975905, guid: d2fcfdf57d15044a189dfb4a945e11f5, type: 3}
+    icon: {fileID: 0}
+    unlockDistanceMeters: 3200
+    unlockCost: 14500
+    speedMult: 1.38
+    fuelBonusSeconds: 3
+    steerMult: 0.88
+    airGravityBonus: 0
+    bounceBonus: 0.1
+    landingLossMult: 0.85
+    obstacleLossMult: 0.65
+    coinBonus: 0.1
+    extraNitroCharges: 0
+    rollAngleDeg: 6.5
+    landingSquash: 0.84
+    perkType: 6
+    perkTitle: Mega Tank
+    perkDescription: +40% fuel cans; Clutch Save grants 2s boost
+    perkParamA: 0.4
+    perkParamB: 2
+  - id: car_08_military_jeep
+    sortOrder: 7
+    displayName: Military Jeep
+    tierLabel: "T3 \xB7 ARMORED"
+    prefabName: PF_Car_08_MilitaryJeep
+    prefab: {fileID: 7714029512337285313, guid: 6e7cc42c16fef4f5394c422bcbec6e2a, type: 3}
+    icon: {fileID: 0}
+    unlockDistanceMeters: 4200
+    unlockCost: 23000
+    speedMult: 1.45
+    fuelBonusSeconds: 2.5
+    steerMult: 1.02
+    airGravityBonus: 0.05
+    bounceBonus: 0.15
+    landingLossMult: 0.7
+    obstacleLossMult: 0.4
+    coinBonus: 0.15
+    extraNitroCharges: 0
+    rollAngleDeg: 7
+    landingSquash: 0.88
+    perkType: 7
+    perkTitle: Armored Chassis
+    perkDescription: -60% obstacle loss, -30% landing loss
+    perkParamA: 0.6
+    perkParamB: 0.3
+  - id: car_09_monster_van
+    sortOrder: 8
+    displayName: Monster Van
+    tierLabel: "T3 \xB7 BOUNCER"
+    prefabName: PF_Car_09_MonsterVan
+    prefab: {fileID: 8118309449814392646, guid: 10726c53590b54b3db07b423f3caa46c, type: 3}
+    icon: {fileID: 0}
+    unlockDistanceMeters: 5200
+    unlockCost: 36000
+    speedMult: 1.55
+    fuelBonusSeconds: 3
+    steerMult: 0.94
+    airGravityBonus: 0.1
+    bounceBonus: 0.25
+    landingLossMult: 0.75
+    obstacleLossMult: 0.6
+    coinBonus: 0.2
+    extraNitroCharges: 0
+    rollAngleDeg: 9.5
+    landingSquash: 0.8
+    perkType: 8
+    perkTitle: Mega Bounce
+    perkDescription: +25% bounce, +15% ramp exit speed, +20% coins
+    perkParamA: 0.25
+    perkParamB: 0.15
+  - id: car_07_cyber_wedge
+    sortOrder: 9
+    displayName: Cyber Wedge
+    tierLabel: "T4 \xB7 AERO NITRO"
+    prefabName: PF_Car_07_CyberWedge
+    prefab: {fileID: 3125925900191955847, guid: 99190a50f83bd47c2b224f6c52217c0d, type: 3}
+    icon: {fileID: 0}
+    unlockDistanceMeters: 6500
+    unlockCost: 58000
+    speedMult: 1.7
+    fuelBonusSeconds: 3.5
+    steerMult: 1.15
+    airGravityBonus: 0.12
+    bounceBonus: 0.15
+    landingLossMult: 0.85
+    obstacleLossMult: 0.75
+    coinBonus: 0.25
+    extraNitroCharges: 1
+    rollAngleDeg: 5.5
+    landingSquash: 0.94
+    perkType: 9
+    perkTitle: Flux Capacitor
+    perkDescription: +1 Nitro, 0 fuel drain on Nitro, +20% green zone
+    perkParamA: 0.2
+    perkParamB: 0
+  - id: car_10_jet_racer
+    sortOrder: 10
+    displayName: Jet Racer
+    tierLabel: "T4 \xB7 APEX JET"
+    prefabName: PF_Car_10_JetRacer
+    prefab: {fileID: 6691397974782319397, guid: 1a56849b70c984ff18d63e0b92471d70, type: 3}
+    icon: {fileID: 0}
+    unlockDistanceMeters: 8000
+    unlockCost: 95000
+    speedMult: 1.9
+    fuelBonusSeconds: 4
+    steerMult: 1.12
+    airGravityBonus: 0.25
+    bounceBonus: 0.2
+    landingLossMult: 0.8
+    obstacleLossMult: 0.7
+    coinBonus: 0.35
+    extraNitroCharges: 1
+    rollAngleDeg: 5
+    landingSquash: 0.94
+    perkType: 10
+    perkTitle: Afterburner Wings
+    perkDescription: -25% air gravity, +1 Nitro, ramp boost, +35% coins
+    perkParamA: 1.25
+    perkParamB: 1

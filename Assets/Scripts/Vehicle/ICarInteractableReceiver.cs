@@ -8,5 +8,6 @@ namespace LaunchYourCar.Vehicle
         void ApplyLaunchStation(float speedMultiplier, float durationSeconds, float launchAngleDegrees);
         void AddFuel(float seconds);
         void CollectCoin(int baseAmount);
+        void TriggerStuntRing();
     }
 }

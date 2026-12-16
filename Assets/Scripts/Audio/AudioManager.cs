@@ -98,6 +98,7 @@ namespace LaunchYourCar.Audio
                 runEvents.CarLanded += HandleCarLanded;
                 runEvents.ObstacleHit += HandleObstacleHit;
                 runEvents.BoostActivated += HandleBoostActivated;
+                runEvents.StuntRingPassed += HandleStuntRingPassed;
                 runEvents.RunEnded += HandleRunEnded;
             }
 
@@ -134,6 +135,7 @@ namespace LaunchYourCar.Audio
                 runEvents.CarLanded -= HandleCarLanded;
                 runEvents.ObstacleHit -= HandleObstacleHit;
                 runEvents.BoostActivated -= HandleBoostActivated;
+                runEvents.StuntRingPassed -= HandleStuntRingPassed;
                 runEvents.RunEnded -= HandleRunEnded;
             }
 
@@ -463,10 +465,29 @@ namespace LaunchYourCar.Audio
         {
             switch (objectId)
             {
-                case "cone": Play("sfx.cone.hit"); break;
-                case "crate": Play("sfx.crate.break"); break;
-                case "wall_low": Play("sfx.wall.hit"); break;
+                case "cone":
+                case "road_sign_warning":
+                case "road_sign_arrow":
+                    Play("sfx.cone.hit");
+                    break;
+                case "crate":
+                case "tire_stack":
+                case "oil_barrel":
+                case "hay_bale":
+                case "construction_gate":
+                    Play("sfx.crate.break");
+                    break;
+                case "wall_low":
+                case "jersey_barrier":
+                    Play("sfx.wall.hit");
+                    break;
             }
+        }
+
+        private void HandleStuntRingPassed()
+        {
+            Play("sfx.coin.sparkle");
+            Play("sfx.boostpad");
         }
 
         private void HandleBoostActivated(bool isLaunchStation)

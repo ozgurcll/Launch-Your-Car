@@ -19,12 +19,14 @@ namespace LaunchYourCar.Data
     {
         [SerializeField] private string chunkId = "chunk_easy_01";
         [SerializeField] private ChunkDifficulty difficulty = ChunkDifficulty.Easy;
+        [SerializeField] private ChunkType chunkType = ChunkType.ObstacleOnly;
         [SerializeField, Min(10f)] private float lengthMeters = 100f;
         [SerializeField] private string[] allowedZoneIds;
         [SerializeField] private ChunkObjectPlacement[] placements;
 
         public string ChunkId => chunkId;
         public ChunkDifficulty Difficulty => difficulty;
+        public ChunkType ChunkType => chunkType;
         public float LengthMeters => lengthMeters;
         public ChunkObjectPlacement[] Placements => placements;
 

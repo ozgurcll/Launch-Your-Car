@@ -3,7 +3,9 @@ using UnityEngine;
 using LaunchYourCar.Core;
 using LaunchYourCar.Data;
 using LaunchYourCar.Events;
+using LaunchYourCar.Gameplay;
 using LaunchYourCar.Save;
+using LaunchYourCar.Services;
 
 namespace LaunchYourCar.Economy
 {
@@ -13,41 +15,69 @@ namespace LaunchYourCar.Economy
         [SerializeField] private UpgradeManager upgradeManager;
         [SerializeField] private EconomyConfigSO economyConfig;
         [SerializeField] private ChargeConfigSO chargeConfig;
+        [SerializeField] private ZoneCatalogSO zoneCatalog;
+        [SerializeField] private StuntComboTracker stuntTracker;
+        [SerializeField] private MonoBehaviour rewardedAdServiceComponent;
 
         [Header("Events")]
         [SerializeField] private RunEventsSO runEvents;
         [SerializeField] private EconomyEventsSO economyEvents;
+        [SerializeField] private UIRequestEventsSO uiRequests;
 
-        private readonly List<int> _pendingMilestones = new List<int>(8);
+        private readonly List<int> _pendingMilestones = new List<int>(10);
         private readonly List<string> _pendingZones = new List<string>(4);
 
+        private IRewardedAdService _adService;
         private int _pickedCoins;
-        private int _bonusCoins;
+        private int _milestoneCoins;
         private int _currentDistanceMeters;
+        private int _nextJackpotMeters = 500;
         private LaunchTier _lastLaunchTier = LaunchTier.Good;
         private bool _runActive;
+        private int _lastDoubleEligibleCoins;
+        private bool _doubleAdClaimedThisResult;
 
         public int PickedCoins => _pickedCoins;
-        public int BonusCoins => _bonusCoins;
+        public int BonusCoins => _milestoneCoins;
+
+        private void Awake()
+        {
+            _adService = rewardedAdServiceComponent as IRewardedAdService;
+            if (_adService == null) _adService = GetComponent<IRewardedAdService>();
+        }
 
         private void OnEnable()
         {
-            if (runEvents == null) return;
-            runEvents.PhaseChanged += HandlePhaseChanged;
-            runEvents.LaunchExecuted += HandleLaunchExecuted;
-            runEvents.DistanceChanged += HandleDistanceChanged;
-            runEvents.CoinPickedUp += HandleCoinPickedUp;
-            runEvents.ZoneEntered += HandleZoneEntered;
+            if (runEvents != null)
+            {
+                runEvents.PhaseChanged += HandlePhaseChanged;
+                runEvents.LaunchExecuted += HandleLaunchExecuted;
+                runEvents.DistanceChanged += HandleDistanceChanged;
+                runEvents.CoinPickedUp += HandleCoinPickedUp;
+                runEvents.ZoneEntered += HandleZoneEntered;
+            }
+
+            if (uiRequests != null)
+            {
+                uiRequests.ResultsDoubleCoinsAdRequested += HandleDoubleCoinsAdRequested;
+            }
         }
 
         private void OnDisable()
         {
-            if (runEvents == null) return;
-            runEvents.PhaseChanged -= HandlePhaseChanged;
-            runEvents.LaunchExecuted -= HandleLaunchExecuted;
-            runEvents.DistanceChanged -= HandleDistanceChanged;
-            runEvents.CoinPickedUp -= HandleCoinPickedUp;
-            runEvents.ZoneEntered -= HandleZoneEntered;
+            if (runEvents != null)
+            {
+                runEvents.PhaseChanged -= HandlePhaseChanged;
+                runEvents.LaunchExecuted -= HandleLaunchExecuted;
+                runEvents.DistanceChanged -= HandleDistanceChanged;
+                runEvents.CoinPickedUp -= HandleCoinPickedUp;
+                runEvents.ZoneEntered -= HandleZoneEntered;
+            }
+
+            if (uiRequests != null)
+            {
+                uiRequests.ResultsDoubleCoinsAdRequested -= HandleDoubleCoinsAdRequested;
+            }
         }
 
         private void HandlePhaseChanged(GamePhase phase)
@@ -55,11 +85,14 @@ namespace LaunchYourCar.Economy
             if (phase == GamePhase.Charging)
             {
                 _pickedCoins = 0;
-                _bonusCoins = 0;
+                _milestoneCoins = 0;
                 _currentDistanceMeters = 0;
+                _nextJackpotMeters = 500;
                 _lastLaunchTier = LaunchTier.Good;
                 _pendingMilestones.Clear();
                 _pendingZones.Clear();
+                _lastDoubleEligibleCoins = 0;
+                _doubleAdClaimedThisResult = false;
                 _runActive = true;
             }
             else if (phase == GamePhase.Garage)
@@ -80,7 +113,9 @@ namespace LaunchYourCar.Economy
             if (!_runActive || baseAmount <= 0) return;
 
             float mult = upgradeManager != null ? upgradeManager.CurrentStats.CoinMultiplier : 1f;
-            int gained = Mathf.Max(1, Mathf.RoundToInt(baseAmount * mult));
+            float pickupMult = upgradeManager != null && upgradeManager.CurrentStats.PickupCoinMultiplier > 0.01f
+                ? upgradeManager.CurrentStats.PickupCoinMultiplier : 1f;
+            int gained = Mathf.Max(1, Mathf.RoundToInt(baseAmount * mult * pickupMult));
             _pickedCoins += gained;
         }
 
@@ -90,6 +125,23 @@ namespace LaunchYourCar.Economy
 
             _currentDistanceMeters = meters;
             CheckMilestones(meters);
+            CheckDistanceJackpot(meters);
+        }
+
+        // eco_jackpot (Gold Rain): surprise coin burst every 500m (Skill Tree Spec §4.2).
+        private void CheckDistanceJackpot(int meters)
+        {
+            if (upgradeManager == null) return;
+            float jackpotBonus = upgradeManager.CurrentStats.DistanceJackpotBonus;
+            if (jackpotBonus <= 0.01f) return;
+
+            while (meters >= _nextJackpotMeters)
+            {
+                int burst = Mathf.RoundToInt(100f * jackpotBonus * upgradeManager.CurrentStats.CoinMultiplier);
+                _pickedCoins += burst;
+                economyEvents?.RaiseToastRequested($"GOLD RAIN! +{burst}");
+                _nextJackpotMeters += 500;
+            }
         }
 
         private void HandleZoneEntered(string zoneId, string displayName, int firstEnterReward)
@@ -99,13 +151,12 @@ namespace LaunchYourCar.Economy
             SaveData save = upgradeManager.SaveData;
             if (save == null) return;
 
-            // Defer permanent unlock to FinalizeRun so abandoned runs never burn one-time rewards (QA Y-1).
             if (!save.IsZoneUnlocked(zoneId) && !_pendingZones.Contains(zoneId))
             {
                 _pendingZones.Add(zoneId);
                 if (firstEnterReward > 0)
                 {
-                    _bonusCoins += firstEnterReward;
+                    _milestoneCoins += firstEnterReward;
                     economyEvents?.RaiseToastRequested($"{displayName}! +{firstEnterReward}");
                 }
             }
@@ -126,7 +177,7 @@ namespace LaunchYourCar.Economy
                 {
                     _pendingMilestones.Add(dist);
                     int reward = milestones[i].coinReward;
-                    _bonusCoins += reward;
+                    _milestoneCoins += reward;
                     runEvents?.RaiseMilestoneReached(dist, reward);
                     economyEvents?.RaiseToastRequested($"{dist}m! +{reward}");
                 }
@@ -139,29 +190,60 @@ namespace LaunchYourCar.Economy
 
             float coinsPerMeter = economyConfig != null ? economyConfig.CoinsPerMeter : 0.2f;
             float coinMult = upgradeManager != null ? upgradeManager.CurrentStats.CoinMultiplier : 1f;
-            int distanceCoins = Mathf.FloorToInt(_currentDistanceMeters * coinsPerMeter * coinMult);
-            int totalCoins = distanceCoins + _pickedCoins + _bonusCoins;
+            float overdriveMult = zoneCatalog != null ? zoneCatalog.GetOverdriveCoinMultiplier(_currentDistanceMeters) : 1f;
+
+            int distanceCoins = Mathf.FloorToInt(_currentDistanceMeters * coinsPerMeter * coinMult * overdriveMult);
+            int stuntCoins = stuntTracker != null ? stuntTracker.CollectFinalStuntCoins() : 0;
+            int bonusCoins = stuntCoins + _milestoneCoins;
+            int totalCoins = distanceCoins + _pickedCoins + bonusCoins;
+
+            // GDD v1.0 §7.4: Results 2x Coin Ad doubles distance + pickup + stunt coins (excludes milestones).
+            int eligibleForDouble = distanceCoins + _pickedCoins + stuntCoins;
+            if (economyConfig != null)
+            {
+                ResultsDoubleCoinAdSettings cfg = economyConfig.ResultsDoubleCoinAd;
+                if (!cfg.enabled || eligibleForDouble < cfg.minEligibleCoins)
+                {
+                    eligibleForDouble = 0;
+                }
+            }
+            _lastDoubleEligibleCoins = eligibleForDouble;
+            _doubleAdClaimedThisResult = false;
 
             int previousBest = 0;
             int newBest = _currentDistanceMeters;
             bool isNewBest = false;
+            string unlockedCarId = null;
+            string unlockedCarName = null;
 
             if (upgradeManager != null && upgradeManager.SaveData != null)
             {
                 SaveData save = upgradeManager.SaveData;
 
-                // Commit pending one-time unlocks only when the run actually pays out (QA Y-1).
                 for (int i = 0; i < _pendingZones.Count; i++) save.TryUnlockZone(_pendingZones[i]);
                 for (int i = 0; i < _pendingMilestones.Count; i++) save.TryClaimMilestone(_pendingMilestones[i]);
 
-                previousBest = save.bestDistanceMeters;
-                if (_currentDistanceMeters > save.bestDistanceMeters)
+                if (_currentDistanceMeters > save.cycleBestDistanceMeters)
+                {
+                    save.cycleBestDistanceMeters = _currentDistanceMeters;
+                }
+
+                previousBest = Mathf.Max(save.allTimeBestDistanceMeters, save.bestDistanceMeters);
+                if (_currentDistanceMeters > previousBest)
                 {
                     save.bestDistanceMeters = _currentDistanceMeters;
+                    save.allTimeBestDistanceMeters = _currentDistanceMeters;
                     isNewBest = true;
-                    economyEvents?.RaiseBestDistanceChanged(save.bestDistanceMeters);
+                    economyEvents?.RaiseBestDistanceChanged(save.allTimeBestDistanceMeters);
                 }
-                newBest = save.bestDistanceMeters;
+                newBest = Mathf.Max(save.allTimeBestDistanceMeters, save.bestDistanceMeters);
+
+                VehicleDefinition unlockedCar = upgradeManager.CheckNewlyUnlockedVehicle(newBest);
+                if (unlockedCar != null)
+                {
+                    unlockedCarId = unlockedCar.id;
+                    unlockedCarName = unlockedCar.displayName;
+                }
 
                 save.totalRunsCompleted++;
                 int hintCount = chargeConfig != null ? chargeConfig.HintRunCount : 3;
@@ -188,10 +270,42 @@ namespace LaunchYourCar.Economy
                 LaunchTier = _lastLaunchTier,
                 DistanceCoins = distanceCoins,
                 PickupCoins = _pickedCoins,
-                BonusCoins = _bonusCoins,
+                StuntCoins = stuntCoins,
+                MilestoneCoins = _milestoneCoins,
+                BonusCoins = bonusCoins,
                 TotalCoins = totalCoins,
-                SuggestedUpgradeId = suggestedId
+                DoubleAdEligibleCoins = eligibleForDouble,
+                SuggestedUpgradeId = suggestedId,
+                NewlyUnlockedCarId = unlockedCarId,
+                NewlyUnlockedCarName = unlockedCarName
             };
+        }
+
+        private void HandleDoubleCoinsAdRequested()
+        {
+            if (_doubleAdClaimedThisResult || _lastDoubleEligibleCoins <= 0) return;
+
+            if (_adService == null || !_adService.IsAdReady)
+            {
+                economyEvents?.RaiseToastRequested("No ad available");
+                return;
+            }
+
+            int bonus = _lastDoubleEligibleCoins;
+            _adService.ShowRewardedAd(
+                onCompleted: () =>
+                {
+                    if (this == null || !isActiveAndEnabled || _doubleAdClaimedThisResult) return;
+                    _doubleAdClaimedThisResult = true;
+                    upgradeManager?.AddCoins(bonus, saveImmediately: true);
+                    economyEvents?.RaiseDoubleCoinsGranted(bonus);
+                    economyEvents?.RaiseToastRequested($"2x COINS! +{bonus}");
+                },
+                onFailed: () =>
+                {
+                    if (this == null || !isActiveAndEnabled) return;
+                    economyEvents?.RaiseToastRequested("No ad available");
+                });
         }
     }
 }

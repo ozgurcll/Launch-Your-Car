@@ -23,14 +23,14 @@ namespace LaunchYourCar.Tests.EditMode
         }
 
         [Test]
-        public void UpgradeDefinition_CostFormula_MatchesGdd()
+        public void UpgradeDefinition_CostFormula_MatchesGddV1()
         {
-            var def = new UpgradeDefinition { baseCost = 40, costGrowth = 1.22f, maxLevel = 20 };
+            var def = new UpgradeDefinition { baseCost = 40, costGrowth = 1.22f, maxLevel = 25 };
 
             Assert.That(def.GetCostForLevel(0), Is.EqualTo(40));
             Assert.That(def.GetCostForLevel(1), Is.EqualTo(Mathf.RoundToInt(40 * Mathf.Pow(1.22f, 1))));
             Assert.That(def.GetCostForLevel(5), Is.EqualTo(Mathf.RoundToInt(40 * Mathf.Pow(1.22f, 5))));
-            Assert.That(def.GetCostForLevel(20), Is.EqualTo(-1));
+            Assert.That(def.GetCostForLevel(25), Is.EqualTo(-1));
         }
 
         [Test]
@@ -58,12 +58,13 @@ namespace LaunchYourCar.Tests.EditMode
         }
 
         [Test]
-        public void UpgradeManager_PurchaseAndStats_RespectCapsAndFormula()
+        public void UpgradeManager_V1CapsAndVehicles_MatchGddV1()
         {
             GameObject go = new GameObject("TestUpgradeMgr");
             CarConfigSO carCfg = ScriptableObject.CreateInstance<CarConfigSO>();
             ChargeConfigSO chargeCfg = ScriptableObject.CreateInstance<ChargeConfigSO>();
             UpgradeCatalogSO catalog = ScriptableObject.CreateInstance<UpgradeCatalogSO>();
+            VehicleCatalogSO vehicles = ScriptableObject.CreateInstance<VehicleCatalogSO>();
 
             try
             {
@@ -71,29 +72,33 @@ namespace LaunchYourCar.Tests.EditMode
                 SetSOField(mgr, "carConfig", carCfg);
                 SetSOField(mgr, "chargeConfig", chargeCfg);
                 SetSOField(mgr, "upgradeCatalog", catalog);
+                SetSOField(mgr, "vehicleCatalog", vehicles);
 
                 var memSave = new InMemorySaveService();
-                memSave.Data.coins = 100000;
+                memSave.Data.coins = 500000;
+                memSave.Data.bestDistanceMeters = 9000;
                 mgr.Initialize(memSave);
 
-                // Buy fuel lv1 (cost 40)
+                // Fuel lv1 = 6.0 + 0.65 = 6.65s
                 Assert.That(mgr.TryPurchaseUpgrade("fuel"), Is.True);
-                Assert.That(mgr.GetLevel("fuel"), Is.EqualTo(1));
-                Assert.That(mgr.CurrentStats.FuelSeconds, Is.EqualTo(6.8f).Within(0.001f));
+                Assert.That(mgr.CurrentStats.FuelSeconds, Is.EqualTo(6.65f).Within(0.001f));
 
-                // Max wings (10 levels -> -40% air gravity cap)
-                for (int i = 0; i < 12; i++) mgr.TryPurchaseUpgrade("wings");
-                Assert.That(mgr.GetLevel("wings"), Is.EqualTo(10));
-                Assert.That(mgr.CurrentStats.AirGravityReduction, Is.EqualTo(0.40f).Within(0.001f));
-
-                // Max launch (15 levels -> 0.20 + 0.15 = 0.35 cap)
-                for (int i = 0; i < 15; i++) mgr.TryPurchaseUpgrade("launch");
-                Assert.That(mgr.CurrentStats.LaunchGreenWidth, Is.EqualTo(0.35f).Within(0.001f));
-
-                // Nitro lv3 -> charges = 1 + floor(3/3) = 2, duration = 1.5 + 0.45 = 1.95
+                // Nitro lv0 = 0 charges; lv1 = 1 charge; lv4 = 1 + floor(3/3) = 2 charges
+                Assert.That(mgr.CurrentStats.NitroMaxCharges, Is.EqualTo(0));
+                mgr.TryPurchaseUpgrade("nitro");
+                Assert.That(mgr.CurrentStats.NitroMaxCharges, Is.EqualTo(1));
                 for (int i = 0; i < 3; i++) mgr.TryPurchaseUpgrade("nitro");
                 Assert.That(mgr.CurrentStats.NitroMaxCharges, Is.EqualTo(2));
-                Assert.That(mgr.CurrentStats.NitroDuration, Is.EqualTo(1.95f).Within(0.001f));
+
+                // 11 vehicles loaded; CarTune disabled by default per Game Designer
+                Assert.That(vehicles.Count, Is.EqualTo(11));
+                Assert.That(vehicles.CarTuneEnabled, Is.False);
+
+                // Purchase Dune Buggy (unlock 250m, cost 450)
+                Assert.That(mgr.GetVehicleState("car_01_dune_buggy"), Is.EqualTo(VehicleUnlockState.Unlocked));
+                Assert.That(mgr.TryPurchaseVehicle("car_01_dune_buggy"), Is.True);
+                Assert.That(mgr.GetVehicleState("car_01_dune_buggy"), Is.EqualTo(VehicleUnlockState.Equipped));
+                Assert.That(mgr.CurrentStats.PerkType, Is.EqualTo(VehiclePerkType.Featherframe));
             }
             finally
             {
@@ -101,18 +106,39 @@ namespace LaunchYourCar.Tests.EditMode
                 Object.DestroyImmediate(carCfg);
                 Object.DestroyImmediate(chargeCfg);
                 Object.DestroyImmediate(catalog);
+                Object.DestroyImmediate(vehicles);
             }
         }
 
         [Test]
-        public void EconomyConfig_AdReviveAndNitroRefill_MatchFormulas()
+        public void ZoneCatalog_OverdriveLoop_ScalesCoinsAndDensity()
+        {
+            ZoneCatalogSO zones = ScriptableObject.CreateInstance<ZoneCatalogSO>();
+            try
+            {
+                Assert.That(zones.LastBiomeEndMeters, Is.EqualTo(4200));
+                Assert.That(zones.GetOverdriveLoopIndex(3000), Is.EqualTo(0));
+                Assert.That(zones.GetOverdriveLoopIndex(4200), Is.EqualTo(1));
+                Assert.That(zones.GetOverdriveCoinMultiplier(4200), Is.EqualTo(1.20f).Within(0.001f));
+                Assert.That(zones.GetOverdriveDensityBonus(12000), Is.EqualTo(0.45f).Within(0.001f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(zones);
+            }
+        }
+
+        [Test]
+        public void EconomyConfig_AdReviveAndMilestones_MatchGddV1()
         {
             EconomyConfigSO eco = ScriptableObject.CreateInstance<EconomyConfigSO>();
             try
             {
+                Assert.That(eco.Milestones.Length, Is.EqualTo(9));
+                Assert.That(eco.Milestones[8].distanceMeters, Is.EqualTo(10000));
+                Assert.That(eco.Milestones[8].coinReward, Is.EqualTo(8000));
                 Assert.That(eco.GetNitroRefillCost(0), Is.EqualTo(14));
                 Assert.That(eco.GetNitroRefillCost(1), Is.EqualTo(21));
-
                 Assert.That(eco.GetAdReviveFuelSeconds(0), Is.EqualTo(5.0f).Within(0.001f));
                 Assert.That(eco.GetAdReviveFuelSeconds(1), Is.EqualTo(3.5f).Within(0.001f));
             }
@@ -123,8 +149,12 @@ namespace LaunchYourCar.Tests.EditMode
         }
 
         [Test]
-        public void ChunkSelectionUtility_NeverExceedsThreeConsecutiveSameType()
+        public void ChunkSelectionUtility_RespectsConsecutiveGuardAnd60_25_15Weights()
         {
+            Assert.That(ChunkSelectionUtility.RollChunkType(0.30f), Is.EqualTo(ChunkType.ObstacleOnly));
+            Assert.That(ChunkSelectionUtility.RollChunkType(0.70f), Is.EqualTo(ChunkType.StuntRamp));
+            Assert.That(ChunkSelectionUtility.RollChunkType(0.95f), Is.EqualTo(ChunkType.BoostOrLaunch));
+
             ChunkDefinitionSO c1 = ScriptableObject.CreateInstance<ChunkDefinitionSO>();
             ChunkDefinitionSO c2 = ScriptableObject.CreateInstance<ChunkDefinitionSO>();
             try
@@ -135,14 +165,9 @@ namespace LaunchYourCar.Tests.EditMode
                 var buffer = new List<ChunkDefinitionSO>();
 
                 ChunkDefinitionSO chosen = ChunkSelectionUtility.SelectChunk(
-                    defs,
-                    "meadow",
-                    ChunkDifficulty.Easy,
-                    lastChunkId: "chunk_a",
-                    consecutiveCount: 3,
-                    maxConsecutiveSameType: 3,
-                    reusableBuffer: buffer,
-                    randomIndexSeed: 0);
+                    defs, "meadow", ChunkDifficulty.Easy,
+                    lastChunkId: "chunk_a", consecutiveCount: 1, maxConsecutiveSameType: 1,
+                    reusableBuffer: buffer, randomIndexSeed: 0);
 
                 Assert.That(chosen, Is.Not.Null);
                 Assert.That(chosen.ChunkId, Is.EqualTo("chunk_b"));
@@ -151,6 +176,78 @@ namespace LaunchYourCar.Tests.EditMode
             {
                 Object.DestroyImmediate(c1);
                 Object.DestroyImmediate(c2);
+            }
+        }
+
+        [Test]
+        public void PrestigeAndSkillTree_FormulasAndCycleReset_PreserveOwnedCarsAndApplyMemory()
+        {
+            GameObject go = new GameObject("TestPrestige");
+            CarConfigSO carCfg = ScriptableObject.CreateInstance<CarConfigSO>();
+            ChargeConfigSO chargeCfg = ScriptableObject.CreateInstance<ChargeConfigSO>();
+            UpgradeCatalogSO upgCat = ScriptableObject.CreateInstance<UpgradeCatalogSO>();
+            VehicleCatalogSO vehCat = ScriptableObject.CreateInstance<VehicleCatalogSO>();
+            SkillTreeCatalogSO skillCat = ScriptableObject.CreateInstance<SkillTreeCatalogSO>();
+            PrestigeConfigSO prestigeCfg = ScriptableObject.CreateInstance<PrestigeConfigSO>();
+
+            try
+            {
+                UpgradeManager upg = go.AddComponent<UpgradeManager>();
+                SetSOField(upg, "carConfig", carCfg);
+                SetSOField(upg, "chargeConfig", chargeCfg);
+                SetSOField(upg, "upgradeCatalog", upgCat);
+                SetSOField(upg, "vehicleCatalog", vehCat);
+                SetSOField(upg, "prestigeConfig", prestigeCfg);
+
+                SkillTreeManager tree = go.AddComponent<SkillTreeManager>();
+                SetSOField(tree, "catalog", skillCat);
+                SetSOField(tree, "upgradeManager", upg);
+
+                PrestigeManager prestige = go.AddComponent<PrestigeManager>();
+                SetSOField(prestige, "prestigeConfig", prestigeCfg);
+                SetSOField(prestige, "upgradeManager", upg);
+
+                var memSave = new InMemorySaveService();
+                memSave.Data.coins = 50000;
+                memSave.Data.cycleBestDistanceMeters = 1020; // >= 850m P0 target (+20% overDist)
+                memSave.Data.allTimeBestDistanceMeters = 1020;
+                memSave.Data.bestDistanceMeters = 1020;
+                memSave.Data.TryOwnCar("car_01_dune_buggy");
+                memSave.Data.SetPermanentPerkLevel("pp_keep_equip", 1);
+                memSave.Data.SetPermanentPerkLevel("pp_start_coins", 2);
+                upg.Initialize(memSave);
+
+                // Skill tree parent/prestige gates
+                Assert.That(tree.GetNodeState("eco_coins"), Is.EqualTo(SkillNodeState.Available));
+                Assert.That(tree.GetNodeState("eco_magnet"), Is.EqualTo(SkillNodeState.PrestigeLocked));
+                Assert.That(tree.TryPurchaseNode("eco_coins"), Is.True);
+                Assert.That(tree.GetNodeLevel("eco_coins"), Is.EqualTo(1));
+
+                // Execute Prestige P0 -> P1
+                Assert.That(prestige.CanPrestige, Is.True);
+                int expectedPP = prestige.CalculatePendingPP();
+                Assert.That(expectedPP, Is.GreaterThanOrEqualTo(3));
+                Assert.That(prestige.TryExecutePrestige(), Is.True);
+
+                Assert.That(prestige.CurrentPrestigeLevel, Is.EqualTo(1));
+                Assert.That(prestige.PrestigePoints, Is.EqualTo(expectedPP));
+                Assert.That(prestige.CycleBestDistance, Is.EqualTo(0));
+                Assert.That(memSave.Data.coins, Is.EqualTo(600)); // 300 * P1 * lv2
+                Assert.That(memSave.Data.IsCarOwned("car_01_dune_buggy"), Is.True); // Owned cars NEVER wiped
+                Assert.That(tree.GetNodeLevel("eco_coins"), Is.EqualTo(0)); // Normal node reset
+                Assert.That(tree.GetNodeLevel("air_wings"), Is.EqualTo(1)); // pp_keep_equip kept Lv.1
+                Assert.That(tree.GetNodeLevel("spd_nitro"), Is.EqualTo(1));
+                Assert.That(tree.GetNodeState("eco_magnet"), Is.EqualTo(SkillNodeState.ParentLocked)); // P1 gate unlocked, needs eco_coins
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+                Object.DestroyImmediate(carCfg);
+                Object.DestroyImmediate(chargeCfg);
+                Object.DestroyImmediate(upgCat);
+                Object.DestroyImmediate(vehCat);
+                Object.DestroyImmediate(skillCat);
+                Object.DestroyImmediate(prestigeCfg);
             }
         }
 

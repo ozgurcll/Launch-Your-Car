@@ -14,41 +14,62 @@ MonoBehaviour:
   m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Data.ChunkDefinitionSO
   chunkId: Chunk_Hard_02
   difficulty: 2
+  chunkType: 0
   lengthMeters: 100
   allowedZoneIds: []
   placements:
-  - objectId: ramp_big
-    localX: -2.6
-    localZ: 20
+  - objectId: jersey_barrier
+    localX: 0
+    localZ: 15
+    localY: 0
+    yawDegrees: 0
+  - objectId: oil_barrel
+    localX: 3.2
+    localZ: 15
+    localY: 0
+    yawDegrees: 0
+  - objectId: construction_gate
+    localX: -3.2
+    localZ: 35
+    localY: 0
+    yawDegrees: 0
+  - objectId: jersey_barrier
+    localX: 3.2
+    localZ: 35
     localY: 0
     yawDegrees: 0
   - objectId: wall_low
-    localX: 2.6
-    localZ: 26
+    localX: -3.2
+    localZ: 55
     localY: 0
     yawDegrees: 0
-  - objectId: coin
-    localX: -2.6
-    localZ: 38
-    localY: 4
-    yawDegrees: 0
-  - objectId: coin
-    localX: -2.6
-    localZ: 45
-    localY: 4.3
-    yawDegrees: 0
-  - objectId: crate
+  - objectId: tire_stack
     localX: 0
-    localZ: 60
+    localZ: 55
     localY: 0
     yawDegrees: 0
-  - objectId: launch_station
-    localX: 2.4
-    localZ: 74
+  - objectId: coin
+    localX: 3.2
+    localZ: 55
+    localY: 0.8
+    yawDegrees: 0
+  - objectId: coin
+    localX: 3.2
+    localZ: 61
+    localY: 0.8
+    yawDegrees: 0
+  - objectId: oil_barrel
+    localX: -3.2
+    localZ: 75
     localY: 0
     yawDegrees: 0
-  - objectId: cone
-    localX: -3
-    localZ: 90
+  - objectId: construction_gate
+    localX: 3.2
+    localZ: 75
+    localY: 0
+    yawDegrees: 0
+  - objectId: jersey_barrier
+    localX: 0
+    localZ: 92
     localY: 0
     yawDegrees: 0

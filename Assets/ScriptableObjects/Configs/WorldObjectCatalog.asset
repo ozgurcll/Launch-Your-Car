@@ -10,12 +10,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1300dc1d64a974d5b9efd767f1d0a040, type: 3}
-  m_Name: WorldObjectCatalog
+  m_Name: 
   m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Data.WorldObjectCatalogSO
   objects:
   - id: cone
     category: 0
     prefab: {fileID: 5641777999874422095, guid: 8e01c032775e84e5caa76dc99742a393, type: 3}
+    biomeOverrides:
+    - zoneId: desert
+      prefab: {fileID: 6378383759703806592, guid: c1e52f0b00d87490cbf08b3fc1e5d159, type: 3}
+    - zoneId: snow
+      prefab: {fileID: 1677927845817858103, guid: eac100f9e72354d17b37cbaddc927066, type: 3}
     speedLossPercent: 10
     launchAngleDegrees: 0
     speedMultiplier: 1
@@ -26,6 +31,11 @@ MonoBehaviour:
   - id: crate
     category: 0
     prefab: {fileID: 5588853651950702467, guid: 1d3c343b752c44c29954a33eb410ad3d, type: 3}
+    biomeOverrides:
+    - zoneId: desert
+      prefab: {fileID: 1476106403031166174, guid: 2ec9e385d364a4c7a8a5642311b0a62d, type: 3}
+    - zoneId: snow
+      prefab: {fileID: 4263158711798878543, guid: 70baf1bf60239464e863c7cd920f6300, type: 3}
     speedLossPercent: 25
     launchAngleDegrees: 0
     speedMultiplier: 1
@@ -36,6 +46,11 @@ MonoBehaviour:
   - id: wall_low
     category: 0
     prefab: {fileID: 4676437862656777356, guid: 63f50efc3bcf64ff48ac5b52018991b8, type: 3}
+    biomeOverrides:
+    - zoneId: desert
+      prefab: {fileID: 1348943236912838408, guid: 6e4f19ac0f11f4ea6a199ad1cbe0478a, type: 3}
+    - zoneId: snow
+      prefab: {fileID: 1148662418135201320, guid: 55be8c2668c7e4259831718541941e6f, type: 3}
     speedLossPercent: 40
     launchAngleDegrees: 0
     speedMultiplier: 1
@@ -46,6 +61,11 @@ MonoBehaviour:
   - id: ramp_small
     category: 1
     prefab: {fileID: 4528269428176081826, guid: 54f0db07b74fe4ce1afd04d2ba2626fd, type: 3}
+    biomeOverrides:
+    - zoneId: desert
+      prefab: {fileID: 6812737989454112970, guid: 305b1370e93154b85851b3521c6a7779, type: 3}
+    - zoneId: snow
+      prefab: {fileID: 3896205379386655292, guid: 71c613fb3ca6844edbbf1b0087f8c1b6, type: 3}
     speedLossPercent: 0
     launchAngleDegrees: 15
     speedMultiplier: 1
@@ -56,6 +76,11 @@ MonoBehaviour:
   - id: ramp_big
     category: 1
     prefab: {fileID: 4926333249125777966, guid: 5a886bee3393445088479f5a818aeefd, type: 3}
+    biomeOverrides:
+    - zoneId: desert
+      prefab: {fileID: 1463695748347704121, guid: d3963a25109a94a6b99ab9ace14b2667, type: 3}
+    - zoneId: snow
+      prefab: {fileID: 6173807693684134723, guid: 192607aa79de7488dafaa3254770f077, type: 3}
     speedLossPercent: 0
     launchAngleDegrees: 30
     speedMultiplier: 1.1
@@ -66,6 +91,11 @@ MonoBehaviour:
   - id: boost_pad
     category: 2
     prefab: {fileID: 7368486176732650568, guid: d6655edfc5eb14de8af6e84439df90ac, type: 3}
+    biomeOverrides:
+    - zoneId: desert
+      prefab: {fileID: 2982370303734537087, guid: 5ac96a66346bb4696b0c2e65c819120b, type: 3}
+    - zoneId: snow
+      prefab: {fileID: 1245376105777264818, guid: bb4e356bda6634519b67a9b52f68f0fd, type: 3}
     speedLossPercent: 0
     launchAngleDegrees: 0
     speedMultiplier: 1.35
@@ -76,6 +106,11 @@ MonoBehaviour:
   - id: launch_station
     category: 3
     prefab: {fileID: 7446562568479096303, guid: 9289098fc793a4db98524d4e04ff8e7d, type: 3}
+    biomeOverrides:
+    - zoneId: desert
+      prefab: {fileID: 5916170635481791711, guid: 3a85d3bfe40624f7e9afa942b39db8d3, type: 3}
+    - zoneId: snow
+      prefab: {fileID: 4392183440500332220, guid: 7f0fc713d294f4432be5519d61c8b564, type: 3}
     speedLossPercent: 0
     launchAngleDegrees: 25
     speedMultiplier: 1.8
@@ -86,6 +121,7 @@ MonoBehaviour:
   - id: fuel_can
     category: 4
     prefab: {fileID: 3626583881211369999, guid: 3c91d7e72b96741b0b297dc0c75659fe, type: 3}
+    biomeOverrides: []
     speedLossPercent: 0
     launchAngleDegrees: 0
     speedMultiplier: 1
@@ -96,6 +132,7 @@ MonoBehaviour:
   - id: coin
     category: 4
     prefab: {fileID: 2677666605985514339, guid: 600ef6faeb0564f2aa1e7cb7bbaef6b7, type: 3}
+    biomeOverrides: []
     speedLossPercent: 0
     launchAngleDegrees: 0
     speedMultiplier: 1
@@ -103,3 +140,111 @@ MonoBehaviour:
     consumesFuel: 1
     fuelSeconds: 0
     coinValue: 1
+  - id: tire_stack
+    category: 0
+    prefab: {fileID: 4094805297336223315, guid: 94d86124542824adf9e4898ac11a3f75, type: 3}
+    biomeOverrides:
+    - zoneId: desert
+      prefab: {fileID: 3713863611396822230, guid: f61d1704e7f2b4b5198258af61d59cce, type: 3}
+    - zoneId: snow
+      prefab: {fileID: 4745854865344569696, guid: 81a0a55dfd61a40a8b40c995f091b63a, type: 3}
+    speedLossPercent: 20
+    launchAngleDegrees: 0
+    speedMultiplier: 1
+    durationSeconds: 0
+    consumesFuel: 1
+    fuelSeconds: 0
+    coinValue: 0
+  - id: oil_barrel
+    category: 0
+    prefab: {fileID: 3713863611396822230, guid: f61d1704e7f2b4b5198258af61d59cce, type: 3}
+    biomeOverrides: []
+    speedLossPercent: 25
+    launchAngleDegrees: 0
+    speedMultiplier: 1
+    durationSeconds: 0
+    consumesFuel: 1
+    fuelSeconds: 0
+    coinValue: 0
+  - id: road_sign_warning
+    category: 0
+    prefab: {fileID: 474314081467179325, guid: 20dee857117ad4dba9d4eead1f827e76, type: 3}
+    biomeOverrides:
+    - zoneId: desert
+      prefab: {fileID: 7272695015176994186, guid: 437611108d0874e24bfec0f6675760b1, type: 3}
+    - zoneId: snow
+      prefab: {fileID: 466814878875707177, guid: cd5718735f0ef4b4abd3543a0898efe7, type: 3}
+    speedLossPercent: 10
+    launchAngleDegrees: 0
+    speedMultiplier: 1
+    durationSeconds: 0
+    consumesFuel: 1
+    fuelSeconds: 0
+    coinValue: 0
+  - id: road_sign_arrow
+    category: 0
+    prefab: {fileID: 5941233323540256333, guid: c554ec8a65b974a92b074d46a92da702, type: 3}
+    biomeOverrides:
+    - zoneId: desert
+      prefab: {fileID: 7272695015176994186, guid: 437611108d0874e24bfec0f6675760b1, type: 3}
+    - zoneId: snow
+      prefab: {fileID: 466814878875707177, guid: cd5718735f0ef4b4abd3543a0898efe7, type: 3}
+    speedLossPercent: 10
+    launchAngleDegrees: 0
+    speedMultiplier: 1
+    durationSeconds: 0
+    consumesFuel: 1
+    fuelSeconds: 0
+    coinValue: 0
+  - id: construction_gate
+    category: 0
+    prefab: {fileID: 6954473271534314774, guid: 77f76d3f543324c84b9b930f65081e0d, type: 3}
+    biomeOverrides: []
+    speedLossPercent: 25
+    launchAngleDegrees: 0
+    speedMultiplier: 1
+    durationSeconds: 0
+    consumesFuel: 1
+    fuelSeconds: 0
+    coinValue: 0
+  - id: jersey_barrier
+    category: 0
+    prefab: {fileID: 5024549126436174482, guid: 0db0443357f4f4230bd2126d95d59f50, type: 3}
+    biomeOverrides:
+    - zoneId: desert
+      prefab: {fileID: 1348943236912838408, guid: 6e4f19ac0f11f4ea6a199ad1cbe0478a, type: 3}
+    - zoneId: snow
+      prefab: {fileID: 1148662418135201320, guid: 55be8c2668c7e4259831718541941e6f, type: 3}
+    speedLossPercent: 40
+    launchAngleDegrees: 0
+    speedMultiplier: 1
+    durationSeconds: 0
+    consumesFuel: 1
+    fuelSeconds: 0
+    coinValue: 0
+  - id: hay_bale
+    category: 0
+    prefab: {fileID: 4599435332861544088, guid: e8380b5d9569e49c88158e617a64c14f, type: 3}
+    biomeOverrides:
+    - zoneId: desert
+      prefab: {fileID: 1476106403031166174, guid: 2ec9e385d364a4c7a8a5642311b0a62d, type: 3}
+    - zoneId: snow
+      prefab: {fileID: 4263158711798878543, guid: 70baf1bf60239464e863c7cd920f6300, type: 3}
+    speedLossPercent: 20
+    launchAngleDegrees: 0
+    speedMultiplier: 1
+    durationSeconds: 0
+    consumesFuel: 1
+    fuelSeconds: 0
+    coinValue: 0
+  - id: stunt_ring
+    category: 5
+    prefab: {fileID: 3650270861827293486, guid: 5a4098a987bb140df9265a02b5d4359a, type: 3}
+    biomeOverrides: []
+    speedLossPercent: 0
+    launchAngleDegrees: 0
+    speedMultiplier: 1
+    durationSeconds: 0
+    consumesFuel: 1
+    fuelSeconds: 0
+    coinValue: 12

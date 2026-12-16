@@ -50,6 +50,11 @@ namespace LaunchYourCar.UI
         [SerializeField] private TMP_Text zoneNameText;
         [SerializeField] private float zoneBannerDuration = 2.2f;
 
+        [Header("Stunt Combo HUD (GDD v1.0 §3.3)")]
+        [SerializeField] private GameObject stuntComboRoot;
+        [SerializeField] private TMP_Text stuntComboMultText;
+        [SerializeField] private Image stuntComboDecayFill;
+
         private int _lastDistance = -1;
         private int _lastCoins = -1;
         private float _fuel01 = 1f;
@@ -91,6 +96,7 @@ namespace LaunchYourCar.UI
                 runEvents.ExtraFuelOfferChanged += HandleExtraFuelOfferChanged;
                 runEvents.ZoneEntered += HandleZoneEntered;
                 runEvents.MilestoneReached += HandleMilestoneReached;
+                runEvents.StuntComboUpdated += HandleStuntComboUpdated;
             }
 
             if (economyEvents != null)
@@ -99,6 +105,7 @@ namespace LaunchYourCar.UI
             }
 
             if (zoneBannerRoot != null) zoneBannerRoot.SetActive(false);
+            if (stuntComboRoot != null) stuntComboRoot.SetActive(false);
             _zoneBannerTimer = 0f;
             _distancePunchTimer = 0f;
             _lastDistance = -1;
@@ -134,6 +141,7 @@ namespace LaunchYourCar.UI
                 runEvents.ExtraFuelOfferChanged -= HandleExtraFuelOfferChanged;
                 runEvents.ZoneEntered -= HandleZoneEntered;
                 runEvents.MilestoneReached -= HandleMilestoneReached;
+                runEvents.StuntComboUpdated -= HandleStuntComboUpdated;
             }
 
             if (economyEvents != null)
@@ -322,6 +330,26 @@ namespace LaunchYourCar.UI
         private void HandleMilestoneReached(int _, int __)
         {
             _distancePunchTimer = 0.25f;
+        }
+
+        private void HandleStuntComboUpdated(bool active, float multiplier, float decay01, int _)
+        {
+            if (stuntComboRoot != null && stuntComboRoot.activeSelf != active)
+            {
+                stuntComboRoot.SetActive(active);
+            }
+
+            if (!active) return;
+
+            if (stuntComboMultText != null)
+            {
+                stuntComboMultText.SetText("x{0:1} STUNT", multiplier);
+            }
+
+            if (stuntComboDecayFill != null)
+            {
+                stuntComboDecayFill.fillAmount = Mathf.Clamp01(decay01);
+            }
         }
 
         private void HandleNitroClicked() => uiRequests?.RaiseNitroActivate();

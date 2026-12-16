@@ -12,6 +12,7 @@ namespace LaunchYourCar.UI
     {
         [Header("Dependencies")]
         [SerializeField] private UpgradeManager upgradeManager;
+        [SerializeField] private MissionManager missionManager;
 
         [Header("Events")]
         [SerializeField] private EconomyEventsSO economyEvents;
@@ -44,9 +45,14 @@ namespace LaunchYourCar.UI
         [SerializeField] private Button quickUpgradeButton;
         [SerializeField] private TMP_Text quickUpgradeCostText;
 
-        [Header("Actions")]
+        [Header("Actions & v1.0 Banners")]
         [SerializeField] private Button launchAgainButton;
         [SerializeField] private Button garageButton;
+        [SerializeField] private GameObject garageNotifyDot;
+        [SerializeField] private Button doubleCoinsButton;
+        [SerializeField] private TMP_Text doubleCoinsLabelText;
+        [SerializeField] private GameObject newCarUnlockedBanner;
+        [SerializeField] private TMP_Text newCarUnlockedText;
 
         [Header("VFX")]
         [SerializeField] private ParticleSystem newBestConfettiVfx;
@@ -65,11 +71,13 @@ namespace LaunchYourCar.UI
             if (launchAgainButton != null) launchAgainButton.onClick.AddListener(HandleLaunchAgain);
             if (garageButton != null) garageButton.onClick.AddListener(HandleGarage);
             if (quickUpgradeButton != null) quickUpgradeButton.onClick.AddListener(HandleQuickUpgrade);
+            if (doubleCoinsButton != null) doubleCoinsButton.onClick.AddListener(HandleDoubleCoinsClicked);
 
             if (economyEvents != null)
             {
                 economyEvents.CoinsChanged += HandleEconomyChanged;
                 economyEvents.UpgradePurchased += HandleUpgradePurchased;
+                economyEvents.DoubleCoinsGranted += HandleDoubleCoinsGranted;
             }
         }
 
@@ -78,11 +86,13 @@ namespace LaunchYourCar.UI
             if (launchAgainButton != null) launchAgainButton.onClick.RemoveListener(HandleLaunchAgain);
             if (garageButton != null) garageButton.onClick.RemoveListener(HandleGarage);
             if (quickUpgradeButton != null) quickUpgradeButton.onClick.RemoveListener(HandleQuickUpgrade);
+            if (doubleCoinsButton != null) doubleCoinsButton.onClick.RemoveListener(HandleDoubleCoinsClicked);
 
             if (economyEvents != null)
             {
                 economyEvents.CoinsChanged -= HandleEconomyChanged;
                 economyEvents.UpgradePurchased -= HandleUpgradePurchased;
+                economyEvents.DoubleCoinsGranted -= HandleDoubleCoinsGranted;
             }
 
             if (newBestConfettiVfx != null)
@@ -119,6 +129,32 @@ namespace LaunchYourCar.UI
             if (hasBonus && bonusCoinsText != null) bonusCoinsText.SetText("+{0}", result.BonusCoins);
 
             if (totalCoinsText != null) totalCoinsText.SetText("+{0}", result.TotalCoins);
+
+            bool canDouble = result.DoubleAdEligibleCoins > 0;
+            if (doubleCoinsButton != null)
+            {
+                doubleCoinsButton.gameObject.SetActive(canDouble);
+                doubleCoinsButton.interactable = canDouble;
+            }
+            if (canDouble && doubleCoinsLabelText != null)
+            {
+                doubleCoinsLabelText.SetText("2x COINS (+{0})", result.DoubleAdEligibleCoins);
+            }
+
+            bool hasNewCar = !string.IsNullOrEmpty(result.NewlyUnlockedCarName);
+            if (newCarUnlockedBanner != null) newCarUnlockedBanner.SetActive(hasNewCar);
+            if (hasNewCar && newCarUnlockedText != null)
+            {
+                newCarUnlockedText.text = $"NEW CAR UNLOCKED: {result.NewlyUnlockedCarName}!";
+            }
+
+            if (garageNotifyDot != null)
+            {
+                bool notify = hasNewCar ||
+                              (upgradeManager != null && upgradeManager.HasAnyAffordableUnlockedVehicle()) ||
+                              (missionManager != null && missionManager.HasAnyClaimableMission());
+                garageNotifyDot.SetActive(notify);
+            }
 
             RefreshSuggestedUpgrade();
             UpdateDistanceCounter(0);
@@ -232,6 +268,13 @@ namespace LaunchYourCar.UI
             }
         }
 
+        private void HandleDoubleCoinsGranted(int bonusCoins)
+        {
+            if (doubleCoinsButton != null) doubleCoinsButton.gameObject.SetActive(false);
+            if (totalCoinsText != null) totalCoinsText.SetText("+{0}", _currentResult.TotalCoins + bonusCoins);
+        }
+
+        private void HandleDoubleCoinsClicked() => uiRequests?.RaiseResultsDoubleCoinsAd();
         private void HandleLaunchAgain() => uiRequests?.RaiseLaunchAgain();
         private void HandleGarage() => uiRequests?.RaiseReturnToGarage();
     }

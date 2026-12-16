@@ -14,41 +14,52 @@ MonoBehaviour:
   m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Data.ChunkDefinitionSO
   chunkId: Chunk_Mid_01
   difficulty: 1
+  chunkType: 0
   lengthMeters: 100
   allowedZoneIds: []
   placements:
-  - objectId: crate
-    localX: -2.8
-    localZ: 18
+  - objectId: oil_barrel
+    localX: -3.2
+    localZ: 16
+    localY: 0
+    yawDegrees: 0
+  - objectId: construction_gate
+    localX: 3.2
+    localZ: 16
     localY: 0
     yawDegrees: 0
   - objectId: crate
-    localX: 2.8
-    localZ: 18
+    localX: 0
+    localZ: 40
     localY: 0
     yawDegrees: 0
-  - objectId: boost_pad
-    localX: 0
-    localZ: 35
+  - objectId: road_sign_arrow
+    localX: 3.2
+    localZ: 40
     localY: 0
     yawDegrees: 0
-  - objectId: ramp_big
+  - objectId: wall_low
+    localX: -3.2
+    localZ: 64
+    localY: 0
+    yawDegrees: 0
+  - objectId: tire_stack
     localX: 0
-    localZ: 52
+    localZ: 64
     localY: 0
     yawDegrees: 0
   - objectId: coin
-    localX: 0
-    localZ: 68
-    localY: 4
-    yawDegrees: 0
-  - objectId: coin
-    localX: 0
-    localZ: 75
-    localY: 4.4
-    yawDegrees: 0
-  - objectId: fuel_can
-    localX: -3
-    localZ: 88
+    localX: 3.2
+    localZ: 64
     localY: 0.8
+    yawDegrees: 0
+  - objectId: coin
+    localX: 3.2
+    localZ: 70
+    localY: 0.8
+    yawDegrees: 0
+  - objectId: oil_barrel
+    localX: -3.2
+    localZ: 88
+    localY: 0
     yawDegrees: 0

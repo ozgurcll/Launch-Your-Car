@@ -1,10 +1,10 @@
-# Launch Your Car — Art Bible v0.1
+# Launch Your Car — Art Bible v2.0 (Seçenek A: Toybox Stunt Arcade)
 
-Kaynak: `Assets/Concepts/concept1-3`, `concept_mechanic`, `Assets/Art/Textures/*`, `Assets/Screenshots/ArtShowcase_*`, `Docs/GDD_MVP.md`.
-Not: Oyun **3D low-poly**; "2D" işi = UI, ikon, logo, VFX sprite'ları, doku/atlas, yükleme ekranı. Karakter/çevre = düz renk (palet atlas) 3D, 2D sadece dekal/maske.
+Kaynak: `Assets/Concepts/ConceptV2_HeroGameplay.png`, `ConceptV2_3Biomes.png`, `ConceptV2_UI_OptionA.png`, `ConceptV2_Cars_Set1-2.png`, `Docs/GDD_MVP.md`.
+Not: Oyun **3D stylized low-poly**; "2D" işi = UI (parlak emaye Toybox stil, damalı Roblox deseni yok), ikon, logo, VFX sprite'ları, yol/palet dokuları, yükleme ekranı.
 
 ## 1. Görsel Kimlik (tek cümle)
-"Roblox benzeri, yumuşak köşeli blok dünya; doygun gökyüzü-çimen-sarı üçlüsü, kalın okunaklı UI, tek ışık yönü."
+"Pixar-meets-Hot-Wheels *Toybox Stunt Arcade*: yumuşak köşeli temiz low-poly dünya, koyu nötr asfalt stunt pisti (`#3A4354`), parlak güneşli gökyüzü, 3 katmanlı yan çevre, parlak emaye kalın konturlu UI."
 
 ## 2. Renk Paleti (HEX)
 Mevcut `TEX_PaletteAtlas` (16×16 px hücre) ile uyumlu; yeni renk eklemeden önce buraya yazılır.
@@ -99,12 +99,18 @@ Tüm UI sprite'ları: **Texture Type:** `Sprite (2D and UI)`, **Sprite Mode:** `
 
 | Sprite | Boyut | 9-Slice Border (L, B, R, T) | Image Type | Kullanım |
 |---|---|---|---|---|
-| `UI_Btn_Primary.png` | 256×128 | 40, 48, 40, 40 | Sliced | Ana CTA ("Yükselt", "Tekrar Fırlat") |
-| `UI_Btn_Success.png` | 256×128 | 40, 48, 40, 40 | Sliced | Alınabilir yükseltme / "Başla" |
+| `UI_Btn_Primary.png` | 256×128 | 40, 48, 40, 40 | Sliced | Ana CTA ("LAUNCH!", "Tekrar Fırlat") — parlak Toybox altın |
+| `UI_Btn_Success.png` | 256×128 | 40, 48, 40, 40 | Sliced | Alınabilir yükseltme ("UPGRADE") |
 | `UI_Btn_Danger.png` | 256×128 | 40, 48, 40, 40 | Sliced | "END RUN HERE" (sol alt) |
-| `UI_Btn_Action_Yellow.png` | 256×256 | 36, 44, 36, 36 | Sliced | Ödüllü Reklam / "EXTRA FUEL" (sağ alt) |
-| `UI_Btn_Action_Red.png` | 256×256 | 36, 44, 36, 36 | Sliced | "NITRO" aksiyon butonu (sağ alt) |
-| `UI_Btn_Action_Dark.png` | 256×256 | 36, 44, 36, 36 | Sliced | "NITRO REFILL" / pasif aksiyon |
+| `UI_Btn_Blue.png` | 256×128 | 40, 48, 40, 40 | Sliced | İkincil mavi aksiyon ("GARAJ" / "AYARLAR") |
+| `UI_Btn_Square_Blue.png` | 128×128 | 32, 38, 32, 32 | Sliced | Üst-sağ kare Pause / Settings ikonu tabanı |
+| `UI_Btn_Action_Yellow.png` | 256×256 | 42, 50, 42, 42 | Sliced | Ödüllü Reklam / "EXTRA FUEL" (temiz emaye, damalı desen yok) |
+| `UI_Btn_Action_Red.png` | 256×256 | 42, 50, 42, 42 | Sliced | "NITRO" aksiyon butonu (temiz emaye) |
+| `UI_Btn_Action_Dark.png` | 256×256 | 42, 50, 42, 42 | Sliced | "NITRO REFILL" / pasif buton |
+| `UI_Tab_Active.png` | 256×96 | 36, 12, 36, 36 | Sliced | Garaj aktif sekme (alt kenar düz, panele oturur) |
+| `UI_Tab_Inactive.png` | 256×96 | 36, 12, 36, 36 | Sliced | Garaj pasif sekme |
+| `UI_Hold_Progress.png` | 256×128 | 32, 24, 32, 24 | Filled (Horizontal) | `END RUN HERE` 0.4 sn basılı-tut beyaz dolgu katmanı |
+| `UI_Radial_Cooldown.png` | 256×256 | – | Filled (Radial 360) | `BTN_Nitro` bekleme karartma maskesi (Color: `#12161D` %60 alfa) |
 | `UI_Panel_Dark.png` | 256×256 | 48, 48, 48, 48 | Sliced | Sonuç ekranı & Garaj ana paneli |
 | `UI_Panel_Card.png` | 256×128 | 32, 32, 32, 32 | Sliced | Upgrade satır kartları / skor satırları |
 | `UI_Pill_Badge.png` | 256×96 | 44, 24, 44, 24 | Sliced | Coin sayacı, Best rozeti, Bölge bandı |
@@ -119,13 +125,15 @@ Tüm UI sprite'ları: **Texture Type:** `Sprite (2D and UI)`, **Sprite Mode:** `
 | `UI_Gauge_ArcFill.png` | 512×256 | Center (0.5, 0.5) | Filled → Radial 180 (Bottom) | Beyaz yay; yeşil bölge (`#39D353`) ve kırmızı bölge (`#E53935`) için iki katman olarak renklendirilir |
 | `UI_Gauge_Needle.png` | 64×256 | **Custom (0.5, 0.125)** | Simple | Tabandaki göbek merkezinden döner (−90° .. +90°) |
 
-#### `Assets/Art/UI/Icons/` (256×256 Şeffaf PNG, Pivot Center, `#12161D` Kontur)
-- **HUD & Sistem:** `ICON_Coin`, `ICON_FuelCan`, `ICON_NitroFlame`, `ICON_Rocket`, `ICON_Trophy`, `ICON_VideoAd`, `ICON_Gear` (Ayarlar), `ICON_Pause` (Duraklat)
+#### `Assets/Art/UI/Icons/` (256×256 Şeffaf PNG, Pivot Center, `#12161D` Kontur — Toplam 24 İkon)
+- **HUD & Navigasyon:** `ICON_Coin`, `ICON_FuelCan`, `ICON_NitroFlame`, `ICON_Rocket`, `ICON_Trophy`, `ICON_VideoAd`, `ICON_Gear`, `ICON_Pause`, `ICON_Restart`, `ICON_Garage`, `ICON_CarGarage` (araç seçici), `ICON_Close`
+- **Ayarlar & İlerleme:** `ICON_SoundOn`, `ICON_SoundOff`, `ICON_HapticOn`, `ICON_HapticOff`, `ICON_CheckeredFlag`, `ICON_Gift`, `ICON_Lock`, `ICON_Star`
 - **Upgrade:** `ICON_Speedometer` (`speed`), `ICON_Launch` (`launch`), `ICON_Wings` (`wings`), `ICON_BigTire` (`big_tires`) — ayrıca `fuel` için `ICON_FuelCan`, `income` için `ICON_Coin`, `nitro` için `ICON_NitroFlame`.
 
-#### `Assets/Art/UI/Banners/` (512×128, Tier Başlık Kurdeleleri — TMP ile kullanılır)
-- `UI_Banner_Weak.png` (gri-lacivert), `UI_Banner_Good.png` (gök mavisi), `UI_Banner_Great.png` (yeşil + 2 yıldız), `UI_Banner_Perfect.png` (altın-turuncu + 4 yıldız).
-- **Image Type:** `Simple` (veya genişlik değişecekse `Sliced`, Border: `128, 24, 128, 24`).
+#### `Assets/Art/UI/Banners/` (Tier, Rekor & Bölge Kurdeleleri — TMP ile kullanılır)
+- **Tier (`512×128`):** `UI_Banner_Weak`, `UI_Banner_Good`, `UI_Banner_Great`, `UI_Banner_Perfect`, `UI_Banner_NewBest` (altın + 2 yıldız).
+- **Bölge Geçiş (`512×96`):** `UI_Banner_Zone_Valley` (yeşil), `UI_Banner_Zone_Canyon` (kızıl-turuncu), `UI_Banner_Zone_Alpine` (buz mavisi).
+- **Image Type:** `Simple` veya `Sliced` (Border: `128, 24, 128, 24`).
 
 #### `Assets/Art/UI/VFX/` (Beyaz Renklendirilebilir UI Efektleri)
 - `UI_Glow_Soft.png` (`256×256`, yumuşak dairesel parlama — yeşil bölge `#39D353`, altın `#FFD600`, nitro `#18F2FF` ile boyanır; Compression: `None` veya `ASTC 4×4` önerilir).
@@ -134,6 +142,18 @@ Tüm UI sprite'ları: **Texture Type:** `Sprite (2D and UI)`, **Sprite Mode:** `
 #### `Assets/Art/UI/Controls/` (Ayarlar Toggle Bileşenleri)
 - `UI_Toggle_Track.png` (`128×64`, `Sliced`, Border: `30, 16, 30, 16` — beyaz taban; Unity Image Color ile Açık: `#39D353`, Kapalı: `#333C4A`).
 - `UI_Toggle_Knob.png` (`64×64`, `Simple`, Pivot Center — açma/kapama topuzu).
+
+#### `Assets/Art/UI/SkillTree/` & `Assets/Art/UI/Icons/Skills/` (Altıgen Yetenek Ağacı & Prestij — Ayrı `UI_SkillTree` Atlası ≤ 1024²)
+- **Dal Renk Ayrımı (HEX):** Kök `#FFD600` · Ekonomi `#FFC400` · Hız `#4BB6F5` · Hava `#39D353` · **Smash `#FF4D5E`** *(mor çakışması çözüldü)* · **Prestij / PP `#9333EA` + `#FFD600`**.
+- **Altıgen & Prestij UI (`Assets/Art/UI/SkillTree/`):**
+  - `UI_Hex_Base.png` (`256×256`, beyaz renklendirilebilir — 4 dal rengi + kilitli `#283242` için tek sprite)
+  - `UI_Hex_Frame_Max.png` (`256×256`, altın MAX çerçevesi), `UI_Hex_Frame_Selected.png` (`256×256`, seçili mavi-beyaz çerçeve)
+  - `UI_Hex_Line.png` (`128×32`, `Sliced`, Border: `16, 8, 16, 8` — beyaz renklendirilebilir bağlantı çizgisi)
+  - `UI_Badge_Alert.png` (`64×64`, sağ üst kırmızı `!` alınabilir bildirim rozeti)
+  - `UI_Pill_Prestige.png` (`256×64`, `Sliced`, Border: `32, 16, 32, 16` — mor-altın `"Yeniden Doğuş X"` rozeti)
+  - `UI_Btn_Prestige.png` (`256×128`, `Sliced`, Border: `40, 48, 40, 40` — mor-altın `"PRESTİJ YAP"` ana butonu)
+  - `TEX_HexGrid_Bg.png` (`256×256`, `Default`, **`Wrap: Repeat`**, Mipmaps Off — koyu arduvaz `#1B2332` altıgen arka plan)
+- **Yetenek & Prestij İkonları (`Assets/Art/UI/Icons/Skills/`, `256×256` RGBA):** `ICON_PrestigePoint`, `ICON_Rebirth`, `ICON_Magnet`, `ICON_CoinStack`, `ICON_WheelRoll`, `ICON_Ramp`, `ICON_Trampoline`, `ICON_Planet`, `ICON_SmashFist`, `ICON_DiscountTag`.
 
 #### `Assets/Art/VFX/` (Dünya & Ekran VFX Sprite'ları — PPU 128, Bilinear, Alpha Is Transparency On, ASTC 6×6)
 - `VFX_SmokePuff.png` (`256×256`) — Beyaz stilize duman/toz bulutu (egzoz: `#526075`, çöl iniş tozu: `#D49B54`, çayır/kar iniş tozu: `#F5F8FA` ile boyanır).
