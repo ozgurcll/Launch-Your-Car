@@ -70,7 +70,7 @@ namespace LaunchYourCar.UI
         {
             if (upgradeManager == null) return;
 
-            HandleCoinsChanged(upgradeManager.Coins);
+            UpdateCoinsDisplay(upgradeManager.Coins);
             HandleBestDistanceChanged(upgradeManager.BestDistanceMeters);
             RefreshCards();
         }
@@ -93,19 +93,22 @@ namespace LaunchYourCar.UI
 
         private void HandleCoinsChanged(int coins)
         {
-            if (coins != _lastCoins)
-            {
-                _lastCoins = coins;
-                if (totalCoinsText != null) totalCoinsText.SetText("{0:N0}", coins);
-            }
+            UpdateCoinsDisplay(coins);
             RefreshCards();
+        }
+
+        private void UpdateCoinsDisplay(int coins)
+        {
+            if (coins == _lastCoins) return;
+            _lastCoins = coins;
+            if (totalCoinsText != null) totalCoinsText.SetText("{0}", coins);
         }
 
         private void HandleBestDistanceChanged(int bestMeters)
         {
             if (bestMeters == _lastBest) return;
             _lastBest = bestMeters;
-            if (bestDistanceText != null) bestDistanceText.SetText("{0:N0} m", bestMeters);
+            if (bestDistanceText != null) bestDistanceText.SetText("{0} m", bestMeters);
         }
 
         private void HandleUpgradePurchased(string upgradeId, int _)
@@ -135,7 +138,7 @@ namespace LaunchYourCar.UI
 
         private void HandleSettingsClicked()
         {
-            uiRequests?.RaisePause();
+            uiRequests?.RaiseSettings();
         }
     }
 }

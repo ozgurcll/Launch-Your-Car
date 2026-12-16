@@ -20,7 +20,11 @@ namespace LaunchYourCar.Pooling
                 actionOnGet: OnGetInstance,
                 actionOnRelease: OnReleaseInstance,
                 actionOnDestroy: OnDestroyInstance,
+#if UNITY_EDITOR
+                collectionCheck: true,
+#else
                 collectionCheck: false,
+#endif
                 defaultCapacity: defaultCapacity,
                 maxSize: maxSize);
         }

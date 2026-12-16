@@ -1,0 +1,1023 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7bc5930fd54c342e3ac86b3675834d3c, type: 3}
+  m_Name: AudioEventCatalog
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Audio.AudioEventCatalogSO
+  entries:
+  - eventId: ui.click.primary
+    clipNamePrefix: UI_Click_Primary
+    clips:
+    - {fileID: 8300000, guid: 3ead12a56f86f43b8afdfa4667b1afee, type: 3}
+    - {fileID: 8300000, guid: af704644293e94fde96272f8275d2535, type: 3}
+    - {fileID: 8300000, guid: 4030ed0cde8cd46c490ba7b9402963ce, type: 3}
+    mixerGroupName: UI
+    loop: 0
+    priority: 40
+    maxVoices: 2
+    cooldownMs: 50
+    baseVolumeDb: 0
+    volumeJitterDb: 1
+    pitchMin: 0.97
+    pitchMax: 1.03
+    pitchJitter: 0.02
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: ui.click.launch
+    clipNamePrefix: UI_Click_Launch
+    clips:
+    - {fileID: 8300000, guid: 56f4c568dcc6f4e35971e68bde9f1706, type: 3}
+    - {fileID: 8300000, guid: 0867ecbb12d4e454abbce56d17826bff, type: 3}
+    mixerGroupName: UI
+    loop: 0
+    priority: 40
+    maxVoices: 1
+    cooldownMs: 300
+    baseVolumeDb: 1
+    volumeJitterDb: 1
+    pitchMin: 0.98
+    pitchMax: 1.02
+    pitchJitter: 0.01
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: ui.click.soft
+    clipNamePrefix: UI_Click_Soft
+    clips:
+    - {fileID: 8300000, guid: 5074204357b6842a998f6cec56f9d645, type: 3}
+    - {fileID: 8300000, guid: 935bc8b93bde0492283d76657399f726, type: 3}
+    - {fileID: 8300000, guid: d86d52c40297b4bc3b15f633ae6eebfb, type: 3}
+    mixerGroupName: UI
+    loop: 0
+    priority: 40
+    maxVoices: 2
+    cooldownMs: 50
+    baseVolumeDb: -3
+    volumeJitterDb: 1
+    pitchMin: 0.95
+    pitchMax: 1.05
+    pitchJitter: 0.02
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: ui.toggle.on
+    clipNamePrefix: UI_Toggle_On
+    clips:
+    - {fileID: 8300000, guid: 8e8330651fe8445ef9c66ddb8dbd4943, type: 3}
+    mixerGroupName: UI
+    loop: 0
+    priority: 40
+    maxVoices: 1
+    cooldownMs: 80
+    baseVolumeDb: -2
+    volumeJitterDb: 0
+    pitchMin: 0.98
+    pitchMax: 1.02
+    pitchJitter: 0.01
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: ui.toggle.off
+    clipNamePrefix: UI_Toggle_Off
+    clips:
+    - {fileID: 8300000, guid: bbf6e23c7b25645e680ce8a88b101fd0, type: 3}
+    mixerGroupName: UI
+    loop: 0
+    priority: 40
+    maxVoices: 1
+    cooldownMs: 80
+    baseVolumeDb: -2
+    volumeJitterDb: 0
+    pitchMin: 0.98
+    pitchMax: 1.02
+    pitchJitter: 0.01
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: ui.pause.open
+    clipNamePrefix: UI_Pause_Open
+    clips:
+    - {fileID: 8300000, guid: bcf6b4b544a83495aac8cd2f9b6c3c02, type: 3}
+    mixerGroupName: UI
+    loop: 0
+    priority: 40
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -3
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: ui.pause.close
+    clipNamePrefix: UI_Pause_Close
+    clips:
+    - {fileID: 8300000, guid: f88c0789f5a22444cabfe6c0a3f70050, type: 3}
+    mixerGroupName: UI
+    loop: 0
+    priority: 40
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -3
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: ui.panel.in
+    clipNamePrefix: UI_Panel_SlideIn
+    clips:
+    - {fileID: 8300000, guid: ac5a7ead4bf524099841d0a33e56839a, type: 3}
+    mixerGroupName: UI
+    loop: 0
+    priority: 40
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -2
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: ui.buy.success
+    clipNamePrefix: UI_Buy_Success
+    clips:
+    - {fileID: 8300000, guid: 1158b9b863ffa47d58d730e81b4b1a9e, type: 3}
+    - {fileID: 8300000, guid: 8c15df9640b2f4a97a93ceee7a2aa64f, type: 3}
+    mixerGroupName: UI
+    loop: 0
+    priority: 40
+    maxVoices: 1
+    cooldownMs: 100
+    baseVolumeDb: 0
+    volumeJitterDb: 0.5
+    pitchMin: 0.98
+    pitchMax: 1.02
+    pitchJitter: 0.01
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: ui.buy.denied
+    clipNamePrefix: UI_Buy_Denied
+    clips:
+    - {fileID: 8300000, guid: 844db8263768747d18fda4ed87f2b951, type: 3}
+    mixerGroupName: UI
+    loop: 0
+    priority: 40
+    maxVoices: 1
+    cooldownMs: 200
+    baseVolumeDb: -3
+    volumeJitterDb: 0.5
+    pitchMin: 0.97
+    pitchMax: 1.03
+    pitchJitter: 0.01
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: ui.toast
+    clipNamePrefix: UI_Toast_Pop
+    clips:
+    - {fileID: 8300000, guid: 4c7171d0e47e54230a92bfc92593c49a, type: 3}
+    - {fileID: 8300000, guid: 4e1113d4e684443a4b2537bf178b0c01, type: 3}
+    mixerGroupName: UI
+    loop: 0
+    priority: 40
+    maxVoices: 2
+    cooldownMs: 150
+    baseVolumeDb: -4
+    volumeJitterDb: 0.5
+    pitchMin: 0.98
+    pitchMax: 1.04
+    pitchJitter: 0.01
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: ui.zone.banner
+    clipNamePrefix: UI_Zone_Banner
+    clips:
+    - {fileID: 8300000, guid: 2770d225c23e04b79a870d514f39fa9f, type: 3}
+    mixerGroupName: UI
+    loop: 0
+    priority: 40
+    maxVoices: 1
+    cooldownMs: 200
+    baseVolumeDb: -5
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: veh.engine.idle
+    clipNamePrefix: VEH_Engine_Idle_Loop
+    clips:
+    - {fileID: 8300000, guid: ba45790dec76f420880b377df3b6a115, type: 3}
+    mixerGroupName: SFX_Vehicle
+    loop: 1
+    priority: 30
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -14
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: veh.charge.rev
+    clipNamePrefix: VEH_Charge_Rev_Low_Loop
+    clips:
+    - {fileID: 8300000, guid: dae53fbd01b314a078dc758616700267, type: 3}
+    mixerGroupName: SFX_Vehicle
+    loop: 1
+    priority: 30
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -8
+    volumeJitterDb: 0
+    pitchMin: 0.8
+    pitchMax: 1.5
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: veh.charge.riser
+    clipNamePrefix: SFX_Charge_Riser
+    clips:
+    - {fileID: 8300000, guid: e7663ecbe9dab412195ec88e4cfb5670, type: 3}
+    mixerGroupName: SFX_Vehicle
+    loop: 0
+    priority: 30
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -14
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: veh.charge.green
+    clipNamePrefix: VEH_Charge_Green_Loop
+    clips:
+    - {fileID: 8300000, guid: 81371745371be4fa7b9aa51af1a3b146, type: 3}
+    mixerGroupName: SFX_Vehicle
+    loop: 1
+    priority: 30
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -12
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: veh.charge.limiter
+    clipNamePrefix: VEH_Charge_Limiter_Loop
+    clips:
+    - {fileID: 8300000, guid: 51a58bee5fab24fb08326dc9d1d75ed5, type: 3}
+    mixerGroupName: SFX_Vehicle
+    loop: 1
+    priority: 30
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -9
+    volumeJitterDb: 0
+    pitchMin: 0.98
+    pitchMax: 1.02
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: veh.charge.release
+    clipNamePrefix: VEH_Charge_Release
+    clips:
+    - {fileID: 8300000, guid: 44bb559274d3a4c1a843306f93c5101a, type: 3}
+    - {fileID: 8300000, guid: 3f8e9ccadd1474e3099b07302017024c, type: 3}
+    mixerGroupName: SFX_Vehicle
+    loop: 0
+    priority: 30
+    maxVoices: 1
+    cooldownMs: 300
+    baseVolumeDb: -10
+    volumeJitterDb: 0.5
+    pitchMin: 0.95
+    pitchMax: 1.05
+    pitchJitter: 0.02
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: veh.launch
+    clipNamePrefix: VEH_Launch_Burst
+    clips:
+    - {fileID: 8300000, guid: 7895455737823407cabd0aff240fa347, type: 3}
+    - {fileID: 8300000, guid: 68eee8e7959424ba0baf5c98f3f5512b, type: 3}
+    mixerGroupName: SFX_Vehicle
+    loop: 0
+    priority: 20
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: 0
+    volumeJitterDb: 0.5
+    pitchMin: 0.97
+    pitchMax: 1.03
+    pitchJitter: 0.01
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: veh.engine.drive
+    clipNamePrefix: VEH_Engine_Drive_Low_Loop
+    clips:
+    - {fileID: 8300000, guid: 7b7a88062e8924c22bbbc6eeb31fbe2b, type: 3}
+    mixerGroupName: SFX_Vehicle
+    loop: 1
+    priority: 30
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -10
+    volumeJitterDb: 0
+    pitchMin: 0.9
+    pitchMax: 1.6
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: veh.nitro.start
+    clipNamePrefix: VEH_Nitro_Start
+    clips:
+    - {fileID: 8300000, guid: 4b1c0e847131a42c38f4454510f90d9e, type: 3}
+    - {fileID: 8300000, guid: 7269024431b2d41c7ad992d33204c164, type: 3}
+    mixerGroupName: SFX_Vehicle
+    loop: 0
+    priority: 25
+    maxVoices: 1
+    cooldownMs: 100
+    baseVolumeDb: -2
+    volumeJitterDb: 0.5
+    pitchMin: 0.97
+    pitchMax: 1.03
+    pitchJitter: 0.01
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: veh.nitro.loop
+    clipNamePrefix: VEH_Nitro_Loop
+    clips:
+    - {fileID: 8300000, guid: 97fe50fc40f6d4de197570ddefe96ddc, type: 3}
+    mixerGroupName: SFX_Vehicle
+    loop: 1
+    priority: 25
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -9
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: veh.nitro.end
+    clipNamePrefix: VEH_Nitro_End
+    clips:
+    - {fileID: 8300000, guid: 7905ac7fc66654d50a9567646a02587f, type: 3}
+    mixerGroupName: SFX_Vehicle
+    loop: 0
+    priority: 25
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -6
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: veh.ramp.small
+    clipNamePrefix: VEH_Ramp_Small
+    clips:
+    - {fileID: 8300000, guid: d7fdc524bb7c4468080cef28b617f56b, type: 3}
+    - {fileID: 8300000, guid: 9a398b411309146d8affbfdfc7daf38f, type: 3}
+    mixerGroupName: SFX_Vehicle
+    loop: 0
+    priority: 30
+    maxVoices: 1
+    cooldownMs: 150
+    baseVolumeDb: -3
+    volumeJitterDb: 0.5
+    pitchMin: 0.97
+    pitchMax: 1.03
+    pitchJitter: 0.02
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: veh.ramp.big
+    clipNamePrefix: VEH_Ramp_Big
+    clips:
+    - {fileID: 8300000, guid: 0ab8906a5e7b64088a7fe9feb7f9b58c, type: 3}
+    mixerGroupName: SFX_Vehicle
+    loop: 0
+    priority: 25
+    maxVoices: 1
+    cooldownMs: 150
+    baseVolumeDb: -1
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: veh.land.grass.soft
+    clipNamePrefix: VEH_Land_Grass_Soft
+    clips:
+    - {fileID: 8300000, guid: 534960f6501af4114a9bd118f2c1e2ed, type: 3}
+    - {fileID: 8300000, guid: 16fa30385d5b445f2b9e600a7422e3ed, type: 3}
+    - {fileID: 8300000, guid: 11958049aacbb41d78997615e7bad2cd, type: 3}
+    mixerGroupName: SFX_Vehicle
+    loop: 0
+    priority: 30
+    maxVoices: 2
+    cooldownMs: 150
+    baseVolumeDb: -4
+    volumeJitterDb: 1
+    pitchMin: 0.95
+    pitchMax: 1.05
+    pitchJitter: 0.03
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: veh.land.grass.hard
+    clipNamePrefix: VEH_Land_Grass_Hard
+    clips:
+    - {fileID: 8300000, guid: b2b5e7cdc6e2e43999b8260ed085286e, type: 3}
+    - {fileID: 8300000, guid: f1f846ca5089849e39007b0a6e88a9de, type: 3}
+    - {fileID: 8300000, guid: 3c0db112a7cab40e6ab9c69b92aafe6f, type: 3}
+    mixerGroupName: SFX_Vehicle
+    loop: 0
+    priority: 25
+    maxVoices: 2
+    cooldownMs: 150
+    baseVolumeDb: -1
+    volumeJitterDb: 1
+    pitchMin: 0.95
+    pitchMax: 1.05
+    pitchJitter: 0.03
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: veh.land.sand.soft
+    clipNamePrefix: VEH_Land_Sand_Soft
+    clips:
+    - {fileID: 8300000, guid: f5898f51560a84c3cb30702d69b313f2, type: 3}
+    - {fileID: 8300000, guid: a611154a3057b4707b5bfcd875d41167, type: 3}
+    - {fileID: 8300000, guid: 4dc947b3313d34ab3a40d3ffe5a92981, type: 3}
+    mixerGroupName: SFX_Vehicle
+    loop: 0
+    priority: 30
+    maxVoices: 2
+    cooldownMs: 150
+    baseVolumeDb: -4
+    volumeJitterDb: 1
+    pitchMin: 0.95
+    pitchMax: 1.05
+    pitchJitter: 0.03
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: veh.land.sand.hard
+    clipNamePrefix: VEH_Land_Sand_Hard
+    clips:
+    - {fileID: 8300000, guid: 7f5092ce703d740b29468637fbbdd625, type: 3}
+    - {fileID: 8300000, guid: 937db4d76a9b442f38b45b5052700f79, type: 3}
+    - {fileID: 8300000, guid: d6fa13852a32d43939523bcff0c11d5b, type: 3}
+    mixerGroupName: SFX_Vehicle
+    loop: 0
+    priority: 25
+    maxVoices: 2
+    cooldownMs: 150
+    baseVolumeDb: -1
+    volumeJitterDb: 1
+    pitchMin: 0.95
+    pitchMax: 1.05
+    pitchJitter: 0.03
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: veh.land.snow.soft
+    clipNamePrefix: VEH_Land_Snow_Soft
+    clips:
+    - {fileID: 8300000, guid: bff7336605e5a4640992627072ad09cc, type: 3}
+    - {fileID: 8300000, guid: c04d07b3a5d504105b946a6f7790460c, type: 3}
+    - {fileID: 8300000, guid: b13176ce3a5c44ee580f222e7f09247d, type: 3}
+    mixerGroupName: SFX_Vehicle
+    loop: 0
+    priority: 30
+    maxVoices: 2
+    cooldownMs: 150
+    baseVolumeDb: -4
+    volumeJitterDb: 1
+    pitchMin: 0.95
+    pitchMax: 1.05
+    pitchJitter: 0.03
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: veh.land.snow.hard
+    clipNamePrefix: VEH_Land_Snow_Hard
+    clips:
+    - {fileID: 8300000, guid: e6dfa88a6bf214f36acfe3863e6a7165, type: 3}
+    - {fileID: 8300000, guid: 54905d2a2405b4c6780d7a0295bed7e4, type: 3}
+    - {fileID: 8300000, guid: 900f66e9f13574cafa05f951912817ec, type: 3}
+    mixerGroupName: SFX_Vehicle
+    loop: 0
+    priority: 25
+    maxVoices: 2
+    cooldownMs: 150
+    baseVolumeDb: -1
+    volumeJitterDb: 1
+    pitchMin: 0.95
+    pitchMax: 1.05
+    pitchJitter: 0.03
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: veh.engine.stall
+    clipNamePrefix: VEH_Engine_Stall
+    clips:
+    - {fileID: 8300000, guid: 7b2d264bb9a0b41e18c7b079fb20ca39, type: 3}
+    mixerGroupName: SFX_Vehicle
+    loop: 0
+    priority: 25
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -3
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: veh.rollout.stop
+    clipNamePrefix: VEH_Rollout_Stop
+    clips:
+    - {fileID: 8300000, guid: 054785087c91d4dbbba0985d8185d1d4, type: 3}
+    mixerGroupName: SFX_Vehicle
+    loop: 0
+    priority: 30
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -8
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: sfx.fuel.low
+    clipNamePrefix: SFX_Fuel_Low_Beep
+    clips:
+    - {fileID: 8300000, guid: d9ce4d52cf0b64613b05f4b91f7903a6, type: 3}
+    mixerGroupName: SFX_Vehicle
+    loop: 0
+    priority: 35
+    maxVoices: 1
+    cooldownMs: 400
+    baseVolumeDb: -8
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: sfx.coin
+    clipNamePrefix: SFX_Coin_Pickup
+    clips:
+    - {fileID: 8300000, guid: 9aab36692b95649a3a95d051fa95562d, type: 3}
+    - {fileID: 8300000, guid: a26fe2a6627e846b7bfd986a748f4990, type: 3}
+    - {fileID: 8300000, guid: d2d59949e737a447aad9f48d58f16961, type: 3}
+    mixerGroupName: SFX_World
+    loop: 0
+    priority: 60
+    maxVoices: 4
+    cooldownMs: 40
+    baseVolumeDb: -6
+    volumeJitterDb: 1
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0.01
+    pitchLadderSemitones: 00000000020000000400000007000000090000000c0000000e00000010000000
+    ladderResetSeconds: 0.8
+  - eventId: sfx.coin.sparkle
+    clipNamePrefix: SFX_Coin_Sparkle
+    clips:
+    - {fileID: 8300000, guid: 28c9a0241a2624bb7be8173ff62a80aa, type: 3}
+    mixerGroupName: SFX_World
+    loop: 0
+    priority: 55
+    maxVoices: 1
+    cooldownMs: 400
+    baseVolumeDb: -12
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0.01
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: sfx.fuelcan
+    clipNamePrefix: SFX_FuelCan_Pickup
+    clips:
+    - {fileID: 8300000, guid: 787e7a982de994e559299644ae2de21c, type: 3}
+    - {fileID: 8300000, guid: 72ae2ddf6fa7b4053b7533547aa9307e, type: 3}
+    mixerGroupName: SFX_World
+    loop: 0
+    priority: 50
+    maxVoices: 2
+    cooldownMs: 100
+    baseVolumeDb: -3
+    volumeJitterDb: 0.5
+    pitchMin: 0.98
+    pitchMax: 1.02
+    pitchJitter: 0.01
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: sfx.cone.hit
+    clipNamePrefix: SFX_Cone_Hit
+    clips:
+    - {fileID: 8300000, guid: 4b85070f428914aeea1ac7f4ca2e50a3, type: 3}
+    - {fileID: 8300000, guid: 77dc33e416e29458ab4e79834821c244, type: 3}
+    - {fileID: 8300000, guid: 749a23885c76a409fb454d35d023b257, type: 3}
+    mixerGroupName: SFX_World
+    loop: 0
+    priority: 60
+    maxVoices: 3
+    cooldownMs: 80
+    baseVolumeDb: -5
+    volumeJitterDb: 1
+    pitchMin: 0.92
+    pitchMax: 1.08
+    pitchJitter: 0.04
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: sfx.crate.break
+    clipNamePrefix: SFX_Crate_Break
+    clips:
+    - {fileID: 8300000, guid: 9a90945688c1b4e8592bdacdb933a1d9, type: 3}
+    - {fileID: 8300000, guid: 20fe9e34fb04a4954bc5da279bd2998f, type: 3}
+    - {fileID: 8300000, guid: 964763020d7fb4e6babab771c4c1ac22, type: 3}
+    mixerGroupName: SFX_World
+    loop: 0
+    priority: 55
+    maxVoices: 2
+    cooldownMs: 80
+    baseVolumeDb: -3
+    volumeJitterDb: 1
+    pitchMin: 0.94
+    pitchMax: 1.06
+    pitchJitter: 0.03
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: sfx.wall.hit
+    clipNamePrefix: SFX_Wall_Hit
+    clips:
+    - {fileID: 8300000, guid: ed1c9ccd3bd21406eba49e7e92f83ae0, type: 3}
+    - {fileID: 8300000, guid: 5d2d27415d55846819c1a8bb08f6526e, type: 3}
+    mixerGroupName: SFX_World
+    loop: 0
+    priority: 45
+    maxVoices: 1
+    cooldownMs: 150
+    baseVolumeDb: -1
+    volumeJitterDb: 1
+    pitchMin: 0.95
+    pitchMax: 1.05
+    pitchJitter: 0.02
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: sfx.boostpad
+    clipNamePrefix: SFX_BoostPad_Whoosh
+    clips:
+    - {fileID: 8300000, guid: 678f6a2497a5440869ba094502abb72f, type: 3}
+    - {fileID: 8300000, guid: a0bde802ed2e842ffbf52cd9154bd761, type: 3}
+    mixerGroupName: SFX_World
+    loop: 0
+    priority: 50
+    maxVoices: 1
+    cooldownMs: 300
+    baseVolumeDb: -4
+    volumeJitterDb: 0.5
+    pitchMin: 0.97
+    pitchMax: 1.03
+    pitchJitter: 0.02
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: sfx.lstation.go
+    clipNamePrefix: SFX_LaunchStation_Go
+    clips:
+    - {fileID: 8300000, guid: ffe5633816d7e4b60ba3683b37fca728, type: 3}
+    mixerGroupName: SFX_World
+    loop: 0
+    priority: 40
+    maxVoices: 1
+    cooldownMs: 300
+    baseVolumeDb: 0
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: stg.launch.weak
+    clipNamePrefix: STG_Launch_Weak
+    clips:
+    - {fileID: 8300000, guid: ebea59cf13b7d40ddb896433754475c1, type: 3}
+    mixerGroupName: Stinger
+    loop: 0
+    priority: 10
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -4
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: stg.launch.good
+    clipNamePrefix: STG_Launch_Good
+    clips:
+    - {fileID: 8300000, guid: 4accca9c5b10f4595ade97c79f00cbd0, type: 3}
+    mixerGroupName: Stinger
+    loop: 0
+    priority: 10
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -2
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: stg.launch.great
+    clipNamePrefix: STG_Launch_Great
+    clips:
+    - {fileID: 8300000, guid: 9a7974a3287a240b6bc5a3e8281b57c9, type: 3}
+    mixerGroupName: Stinger
+    loop: 0
+    priority: 10
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -1
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: stg.launch.perfect
+    clipNamePrefix: STG_Launch_Perfect
+    clips:
+    - {fileID: 8300000, guid: bcfb80b1f83cd4f1f9ea02f48377fd1f, type: 3}
+    mixerGroupName: Stinger
+    loop: 0
+    priority: 0
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: 0
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: stg.milestone.minor
+    clipNamePrefix: STG_Milestone_Minor
+    clips:
+    - {fileID: 8300000, guid: 3385146ec4d2a49dead9b805d3575184, type: 3}
+    mixerGroupName: Stinger
+    loop: 0
+    priority: 10
+    maxVoices: 1
+    cooldownMs: 200
+    baseVolumeDb: -2
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: stg.milestone.major
+    clipNamePrefix: STG_Milestone_Major
+    clips:
+    - {fileID: 8300000, guid: bcd26563837cb494e940fb5ea726035a, type: 3}
+    mixerGroupName: Stinger
+    loop: 0
+    priority: 5
+    maxVoices: 1
+    cooldownMs: 200
+    baseVolumeDb: 0
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: stg.zone.desert
+    clipNamePrefix: STG_Zone_Desert
+    clips:
+    - {fileID: 8300000, guid: 963820af4c1e94d60aac3a17fee9314e, type: 3}
+    mixerGroupName: Stinger
+    loop: 0
+    priority: 5
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -1
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: stg.zone.snow
+    clipNamePrefix: STG_Zone_Snow
+    clips:
+    - {fileID: 8300000, guid: 579edf1871ff34a14bb3c789eea00808, type: 3}
+    mixerGroupName: Stinger
+    loop: 0
+    priority: 5
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -1
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: stg.result.show
+    clipNamePrefix: STG_Result_Show
+    clips:
+    - {fileID: 8300000, guid: ffc09a5d4bf0541f8b2209a4e409f98c, type: 3}
+    mixerGroupName: Stinger
+    loop: 0
+    priority: 10
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -2
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: stg.newbest
+    clipNamePrefix: STG_NewBest
+    clips:
+    - {fileID: 8300000, guid: 95f8c82883ef04c1a9f91ce5e49b19b6, type: 3}
+    mixerGroupName: Stinger
+    loop: 0
+    priority: 0
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: 0
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: mus.garage
+    clipNamePrefix: MUS_Garage_Loop
+    clips:
+    - {fileID: 8300000, guid: e7c8c3211a303461d83550d397a0bf29, type: 3}
+    mixerGroupName: MusicDuck
+    loop: 1
+    priority: 100
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -8
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: mus.result
+    clipNamePrefix: MUS_Result_Loop
+    clips:
+    - {fileID: 8300000, guid: 8e9b07cd763c04ecc8284003b211a345, type: 3}
+    mixerGroupName: MusicDuck
+    loop: 1
+    priority: 100
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -8
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: mus.zone.meadow
+    clipNamePrefix: MUS_Meadow_L1_Base
+    clips:
+    - {fileID: 8300000, guid: 6a0cff1e5d1dd426781a72c7f51fa3ac, type: 3}
+    mixerGroupName: MusicDuck
+    loop: 1
+    priority: 100
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -8
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: mus.zone.desert
+    clipNamePrefix: MUS_Desert_L1
+    clips:
+    - {fileID: 8300000, guid: 86a253a6a7efe41739b13471a6a74b67, type: 3}
+    mixerGroupName: MusicDuck
+    loop: 1
+    priority: 100
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -8
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: mus.zone.snow
+    clipNamePrefix: MUS_Snow_L1
+    clips:
+    - {fileID: 8300000, guid: 1f905ed4d93ff4f4a985c46b292d4c61, type: 3}
+    mixerGroupName: MusicDuck
+    loop: 1
+    priority: 100
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -8
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: amb.garage
+    clipNamePrefix: AMB_Garage_Loop
+    clips:
+    - {fileID: 8300000, guid: f9cdf83b9c79649bc916c0469053045a, type: 3}
+    mixerGroupName: Ambience
+    loop: 1
+    priority: 150
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -24
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: amb.meadow
+    clipNamePrefix: AMB_Meadow_Loop
+    clips:
+    - {fileID: 8300000, guid: c222353cb44a141a6826fc09cd386244, type: 3}
+    mixerGroupName: Ambience
+    loop: 1
+    priority: 150
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -22
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: amb.desert
+    clipNamePrefix: AMB_Desert_Loop
+    clips:
+    - {fileID: 8300000, guid: ff43bbc3d5c0b42109cd3222f7fad2ba, type: 3}
+    mixerGroupName: Ambience
+    loop: 1
+    priority: 150
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -22
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: amb.snow
+    clipNamePrefix: AMB_Snow_Loop
+    clips:
+    - {fileID: 8300000, guid: a300e2a60b9e54dda93528ad2cbbee65, type: 3}
+    mixerGroupName: Ambience
+    loop: 1
+    priority: 150
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -22
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8

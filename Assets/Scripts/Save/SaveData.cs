@@ -25,8 +25,16 @@ namespace LaunchYourCar.Save
         public List<string> zonesUnlocked = new List<string> { "meadow" };
         public List<int> milestonesClaimed = new List<int>();
 
+        public void EnsureInitialized()
+        {
+            upgradeLevels ??= new List<UpgradeLevelEntry>();
+            zonesUnlocked ??= new List<string> { "meadow" };
+            milestonesClaimed ??= new List<int>();
+        }
+
         public int GetUpgradeLevel(string id)
         {
+            EnsureInitialized();
             for (int i = 0; i < upgradeLevels.Count; i++)
             {
                 if (upgradeLevels[i].id == id) return upgradeLevels[i].level;

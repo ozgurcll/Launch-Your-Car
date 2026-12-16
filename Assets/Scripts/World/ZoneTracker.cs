@@ -16,6 +16,7 @@ namespace LaunchYourCar.World
         [SerializeField] private RunEventsSO runEvents;
 
         private ZoneDefinition _currentZone;
+        private GamePhase _phase;
 
         public ZoneDefinition CurrentZone => _currentZone;
         public float CurrentFrictionMultiplier => _currentZone != null ? _currentZone.frictionMultiplier : 1f;
@@ -40,20 +41,23 @@ namespace LaunchYourCar.World
 
         private void Start()
         {
-            ResetToStartZone(notify: false);
+            ResetToStartZone();
         }
 
         private void HandlePhaseChanged(GamePhase phase)
         {
+            _phase = phase;
             if (phase == GamePhase.Garage || phase == GamePhase.Charging)
             {
-                ResetToStartZone(notify: false);
+                ResetToStartZone();
             }
         }
 
         private void HandleDistanceChanged(int meters)
         {
-            if (zoneCatalog == null) return;
+            // Only emit zone transitions while actively driving forward (QA Y-9).
+            if (zoneCatalog == null || meters <= 0) return;
+            if (_phase != GamePhase.Driving && _phase != GamePhase.RollOut) return;
 
             ZoneDefinition zone = zoneCatalog.GetZoneForDistance(meters);
             if (zone == null) return;
@@ -71,7 +75,7 @@ namespace LaunchYourCar.World
             }
         }
 
-        private void ResetToStartZone(bool notify)
+        private void ResetToStartZone()
         {
             if (zoneCatalog == null) return;
 
@@ -79,10 +83,6 @@ namespace LaunchYourCar.World
             if (_currentZone != null)
             {
                 carController?.SetZoneFrictionMultiplier(_currentZone.frictionMultiplier);
-                if (notify)
-                {
-                    runEvents?.RaiseZoneEntered(_currentZone.id, _currentZone.displayName, _currentZone.firstEnterReward);
-                }
             }
         }
     }

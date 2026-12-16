@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02052aa488bd94dca93722934d9feeaa, type: 3}
+  m_Name: Chunk_Hard_01
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Data.ChunkDefinitionSO
+  chunkId: Chunk_Hard_01
+  difficulty: 2
+  lengthMeters: 100
+  allowedZoneIds: []
+  placements:
+  - objectId: wall_low
+    localX: 0
+    localZ: 18
+    localY: 0
+    yawDegrees: 0
+  - objectId: crate
+    localX: -3.8
+    localZ: 34
+    localY: 0
+    yawDegrees: 0
+  - objectId: crate
+    localX: 3.8
+    localZ: 34
+    localY: 0
+    yawDegrees: 0
+  - objectId: boost_pad
+    localX: 0
+    localZ: 48
+    localY: 0
+    yawDegrees: 0
+  - objectId: wall_low
+    localX: -2.4
+    localZ: 68
+    localY: 0
+    yawDegrees: 0
+  - objectId: wall_low
+    localX: 2.8
+    localZ: 84
+    localY: 0
+    yawDegrees: 0
+  - objectId: fuel_can
+    localX: -3.2
+    localZ: 92
+    localY: 0.8
+    yawDegrees: 0

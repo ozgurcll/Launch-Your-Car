@@ -24,7 +24,8 @@ GARAJ  →  ŞARJ (3.75 sn)  →  SÜRÜŞ (benzin bitene kadar)  →  ROLL-OUT 
 
 **Kazanma/Kaybetme:** Kaybetme yok. Her tur ödül verir. İlerleme göstergesi: *en iyi mesafe (Best)*, *bölge açılışı*, *kilometre taşı ödülleri*.
 
-**Tur bitiş koşulu:** `fuel == 0` **ve** `speed < 2 m/s` (1 sn boyunca) **veya** oyuncu "END RUN HERE" der.
+- **Tur bitiş koşulu:** `fuel == 0` **ve** `speed < 2 m/s` (1 sn boyunca) **veya** oyuncu "END RUN HERE" der.
+- **Roll-Out'tan kurtarma (Clutch Save):** `RollOut` fazındayken (araba henüz tam durmamışken) `fuel_can` alınırsa veya ödüllü reklam (`Extra Fuel`) tamamlanırsa motor yeniden ateşlenir ve oyun `Driving` fazına geri döner.
 
 **Zorluk eğrisi:** Zorluğu yükselten şey düşman değil, *mesafe*. Uzaklaştıkça engel yoğunluğu ve bölge etkileri artar. Oyuncunun gücü geliştirmeyle artar; tur başına mesafe yaklaşık 3 kat uzar (aşağıda tablo).
 
@@ -95,8 +96,8 @@ Geri bildirim: sayaç yukarı sayar (pitch yükselen tık sesi), yeni rekorda ko
 | `ramp_small` | Rampa | Çıkış açısı 15° | Yukarı fırlayış |
 | `ramp_big` | Rampa | Çıkış açısı 30° + hız ×1.1 | Slow-mo |
 | `boost_pad` | Booster | 1.5 sn `vMax ×1.35` (benzin harcamaz) | Ok animasyonlu pad, whoosh |
-| `launch_station` | Fırlatma istasyonu | Hız ×1.8 hedefine 2 sn, yukarı 25° fırlatır | Geri sayım 3-2-1, güçlü sarsıntı, kamera zoom |
-| `fuel_can` | Toplanabilir | +1.5 sn benzin | Parlama + "ding" |
+| `launch_station` | Fırlatma istasyonu | Anlık fırlatma (3-2-1 yok): hız ×1.8 hedefine 2 sn, yukarı 25° fırlatır | Kısa (0.15 sn) kamera zoom + güçlü sarsıntı, patlama sesi |
+| `fuel_can` | Toplanabilir | +1.5 sn benzin (`_maxFuel` ile sınırlı); `RollOut`'ta alınırsa motoru yeniden başlatır | Parlama + "ding"; Roll-Out kurtarmada motor ateşleme sesi + "+1.5s" |
 | `coin` | Toplanabilir | +1 coin (× gelir çarpanı) | Dönen sikke, artan pitch zinciri |
 
 **Yerleşim kuralı (chunk bazlı):** Dünya 100 m'lik parçalardan (chunk) oluşur. Her chunk'ın zorluk puanı vardır; oyun mesafeye göre chunk havuzundan seçer. Aynı tipte 3'ten fazla ardışık chunk gelmez.
@@ -110,7 +111,7 @@ Geri bildirim: sayaç yukarı sayar (pitch yükselen tık sesi), yeni rekorda ko
 | Snowy Peaks | 2200–4000 | ×0.5 (buz, uzun kayar) | Daha çok booster, daha fazla engel |
 | (sonsuz) | 4000+ | Son bölge tekrar eder | Engel yoğunluğu artmaya devam eder |
 
-Bölge geçişinde ilk girişte **tek seferlik ödül** verilir.
+Bölge geçişinde atmosfer/banner bildirimi gösterilir; mesafeye bağlı tüm tek seferlik para ödülleri çakışmayı önlemek için yalnızca **Kilometre Taşları (§5)** üzerinden verilir (`firstEnterReward = 0`).
 
 ---
 
@@ -131,9 +132,13 @@ Bölge geçişinde ilk girişte **tek seferlik ödül** verilir.
 |---|---|---|---|---|
 | `wings` | Havada yerçekimi ×(1 − 0.04·lvl), maks −%40 süzülme | 10 | 150 | Arabaya takılan kanatlar |
 | `big_tires` | Sekme katsayısı +0.05/lvl, iniş hız kaybı −%4/lvl | 10 | 120 | Lastik boyutu büyür |
-| `nitro` | Şarj sayısı `1 + floor(lvl/3)`, süre `1.5 + 0.15·lvl` sn | 10 | 200 | Egzoz tüpü |
+| `nitro` | Lv.0 = kilitli (0 şarj). Lv.1+ şarj: `1 + floor((lvl - 1)/3)`, süre: `1.5 + 0.15·lvl` sn | 10 | 200 | Egzoz tüpü |
 
-**Nitro yenileme:** Her tur başında dolu. Tur içinde bittiyse "NITRO REFILL" coin ile tek seferlik yenilenebilir (concept3'teki gibi, maliyet 14 başlangıç, +%50 her kullanımda).
+**Nitro yenileme (Nitro Refill — MVP kuralı):**
+- Her tur başında (yalnızca `nitroLvl >= 1` ise) dolu başlar; Lv.0'da Nitro butonu gizli/kilitlidir.
+- Tur içinde şarj 0 olduğunda ve aktif nitro bittiğinde **aynı buton slotu** "REFILL [fiyat]" durumuna geçer (ayrı ikinci buton açılmaz).
+- **Tek dokunuşla (onaysız)** mevcut cüzdandan coin düşerek 1 tam dolum verir (maliyet: 14 başlangıç, her kullanımda ×1.5).
+- Yanlışlıkla basmayı önlemek için son nitro bitiminden sonra **0.6 sn giriş kilidi (grace period)** uygulanır; bakiye yetersizse buton pasif görünür.
 
 ### 4.3 Maliyet formülü
 
@@ -154,7 +159,8 @@ cost(lvl) = round(baseCost × 1.22 ^ lvl)        // lvl 0'dan başlar
 | Reklam yüklenmez/iptal | Ödül yok, tur kaldığı yerden devam | "Reklam yok" mesajı |
 
 **Kurallar:**
-- Yalnızca `fuel < %25` iken (ya da benzin 0 olup hız hâlâ > 5 m/s iken) görünür.
+- Yalnızca `fuel < %25` iken (ya da `RollOut` fazında hız hâlâ > 5 m/s iken) görünür.
+- **Overfill kuralı:** Reklamla kazanılan yakıt mevcut yakıta doğrudan eklenir ve `_maxFuel` üstüne taşabilir (kırpılmaz). Bar `fuel >= _maxFuel` iken %100 dolu görünür; `RollOut` fazındaysa motor yeniden çalışır ve `Driving` fazına dönülür.
 - Tur başına en fazla **2 kez** (`maxAdRevivesPerRun`). Her kullanımda ek süre %30 azalır (5 → 3.5 sn).
 - Buton asla zorunlu değil. Reklam hiçbir zaman otomatik açılmaz.
 - Sonuç ekranında ikinci ödüllü reklam: "kazancı 2x yap" (isteğe bağlı, MVP+).
@@ -165,6 +171,7 @@ cost(lvl) = round(baseCost × 1.22 ^ lvl)        // lvl 0'dan başlar
   "extraFuelSeconds": 5.0,
   "decayPerUse": 0.7,
   "maxPerRun": 2,
+  "allowOverfill": true,
   "showWhenFuelBelowPct": 25,
   "minSpeedToShow": 5
 }
@@ -196,13 +203,13 @@ coins = floor(distance × 0.2 × (1 + 0.10 × incomeLvl)) + pickedCoins
 > [!NOTE]
 > Bu rakamlar yalnızca bir simülasyon. Gerçek Unity fiziğinde ilk playtest sonrası kalibre edilmeli. Hedef sabit: **ilk tur ≈ 250–350 m, ilk yükseltme tur 1 sonunda alınabilir, tur süresi ≤ 45 sn**.
 
-### Kilometre taşları (tek seferlik ödül)
+### Kilometre taşları (tek seferlik ödül — tek ödül kaynağı)
 
 | Mesafe | Ödül |
 |---|---|
 | 250 m | 50 coin |
 | 500 m | 100 coin |
-| 1000 m | 250 coin + Desert bölgesi bildirimi |
+| 1000 m | 250 coin (Desert bölgesi girişiyle tek ödül; ekstra bölge ödülü yok) |
 | 2500 m | 600 coin |
 | 5000 m | 1500 coin |
 
@@ -259,7 +266,8 @@ coins = floor(distance × 0.2 × (1 + 0.10 × incomeLvl)) + pickedCoins
     { "id": "wings",  "type": "equipment", "stat": "airGravityReduction", "perLevel": 0.04, "mode": "add", "baseCost": 150, "growth": 1.22, "maxLevel": 10 },
     { "id": "big_tires", "type": "equipment", "stat": "bounce", "perLevel": 0.05, "mode": "add", "baseCost": 120, "growth": 1.22, "maxLevel": 10 },
     { "id": "nitro",  "type": "equipment", "stat": "nitro", "baseCost": 200, "growth": 1.22, "maxLevel": 10,
-      "chargesFormula": "1 + floor(lvl/3)", "durationBase": 1.5, "durationPerLevel": 0.15 }
+      "unlockAtLevel": 1, "chargesFormula": "lvl == 0 ? 0 : 1 + floor((lvl - 1)/3)", "durationBase": 1.5, "durationPerLevel": 0.15,
+      "refillGracePeriodSeconds": 0.6 }
   ],
   "worldObjects": [
     { "id": "cone",  "category": "obstacle", "speedLossPct": 10 },
@@ -268,14 +276,14 @@ coins = floor(distance × 0.2 × (1 + 0.10 × incomeLvl)) + pickedCoins
     { "id": "ramp_small", "category": "ramp", "launchAngle": 15 },
     { "id": "ramp_big",   "category": "ramp", "launchAngle": 30, "speedMult": 1.1 },
     { "id": "boost_pad",  "category": "booster", "speedMult": 1.35, "duration": 1.5, "consumesFuel": false },
-    { "id": "launch_station", "category": "launcher", "speedMult": 1.8, "duration": 2.0, "launchAngle": 25 },
-    { "id": "fuel_can", "category": "pickup", "fuelSeconds": 1.5 },
+    { "id": "launch_station", "category": "launcher", "speedMult": 1.8, "duration": 2.0, "launchAngle": 25, "hasCountdown": false },
+    { "id": "fuel_can", "category": "pickup", "fuelSeconds": 1.5, "allowOverfill": false, "resumesFromRollOut": true },
     { "id": "coin",     "category": "pickup", "coins": 1 }
   ],
   "zones": [
     { "id": "meadow", "name": "Sunny Meadow", "startM": 0,    "frictionMult": 1.0, "chunkWeights": { "easy": 70, "mid": 30, "hard": 0 },  "firstEnterReward": 0 },
-    { "id": "desert", "name": "Sunny Desert", "startM": 1000, "frictionMult": 1.2, "chunkWeights": { "easy": 30, "mid": 60, "hard": 10 }, "firstEnterReward": 250 },
-    { "id": "snow",   "name": "Snowy Peaks",  "startM": 2200, "frictionMult": 0.5, "chunkWeights": { "easy": 10, "mid": 50, "hard": 40 }, "firstEnterReward": 600 }
+    { "id": "desert", "name": "Sunny Desert", "startM": 1000, "frictionMult": 1.2, "chunkWeights": { "easy": 30, "mid": 60, "hard": 10 }, "firstEnterReward": 0 },
+    { "id": "snow",   "name": "Snowy Peaks",  "startM": 2200, "frictionMult": 0.5, "chunkWeights": { "easy": 10, "mid": 50, "hard": 40 }, "firstEnterReward": 0 }
   ],
   "chunk": {
     "lengthM": 100,

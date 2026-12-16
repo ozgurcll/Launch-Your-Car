@@ -15,13 +15,13 @@ RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
   m_Fog: 1
-  m_FogColor: {r: 0.6039216, g: 0.92156863, b: 1, a: 1}
+  m_FogColor: {r: 0.84705883, g: 0.9411765, b: 1, a: 1}
   m_FogMode: 1
   m_FogDensity: 0.01
-  m_LinearFogStart: 90
+  m_LinearFogStart: 95
   m_LinearFogEnd: 260
-  m_AmbientSkyColor: {r: 0.49411765, g: 0.9098039, b: 1, a: 1}
-  m_AmbientEquatorColor: {r: 0.84705883, g: 0.972549, b: 1, a: 1}
+  m_AmbientSkyColor: {r: 0.72156864, g: 0.84705883, b: 0.9411765, a: 1}
+  m_AmbientEquatorColor: {r: 0.84705883, g: 0.9411765, b: 1, a: 1}
   m_AmbientGroundColor: {r: 0.47843137, g: 0.61960787, b: 0.28235295, a: 1}
   m_AmbientIntensity: 1
   m_AmbientMode: 1
@@ -369,7 +369,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 0.5411765, g: 0.9019608, b: 1, a: 1}
+  m_BackGroundColor: {r: 0.84705883, g: 0.9411765, b: 1, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -2292,7 +2292,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: -6.5, z: 150}
-  m_LocalScale: {x: 50, y: 1, z: 60}
+  m_LocalScale: {x: 140, y: 1, z: 140}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -2519,7 +2519,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 922726699849516712, guid: bd4f7f26253844f15842d33612b9c6d7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
   m_SourcePrefab: {fileID: 100100000, guid: bd4f7f26253844f15842d33612b9c6d7, type: 3}
 --- !u!4 &1407178226 stripped
 Transform:
@@ -3139,7 +3142,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 922726699849516712, guid: bd4f7f26253844f15842d33612b9c6d7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
   m_SourcePrefab: {fileID: 100100000, guid: bd4f7f26253844f15842d33612b9c6d7, type: 3}
 --- !u!4 &1571279477 stripped
 Transform:
@@ -3606,7 +3612,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 922726699849516712, guid: bd4f7f26253844f15842d33612b9c6d7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
   m_SourcePrefab: {fileID: 100100000, guid: bd4f7f26253844f15842d33612b9c6d7, type: 3}
 --- !u!4 &2047434652 stripped
 Transform:

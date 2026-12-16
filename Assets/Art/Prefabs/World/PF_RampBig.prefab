@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 156362469699553363}
   - component: {fileID: 6673671965839002372}
   - component: {fileID: 698636331916159231}
+  - component: {fileID: 1439862388614277060}
   m_Layer: 0
   m_Name: PF_RampBig
   m_TagString: Untagged
@@ -91,6 +92,24 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &1439862388614277060
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4926333249125777966}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83ce78efe1f864b9ba26c86b2e8c5e1e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.World.WorldInteractable
+  objectId: ramp_big
+  pickupSpinSpeed: 120
+  obstacleKnockSpeed: 18
+  staticShakeDuration: 0.22
+  staticShakeAmplitude: 0.14
+  impactVfx: {fileID: 0}
 --- !u!1 &7389624858752779862
 GameObject:
   m_ObjectHideFlags: 0
@@ -138,7 +157,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3

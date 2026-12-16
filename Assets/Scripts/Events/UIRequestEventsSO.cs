@@ -10,6 +10,7 @@ namespace LaunchYourCar.Events
         public event Action LaunchAgainRequested;
         public event Action ReturnToGarageRequested;
         public event Action PauseRequested;
+        public event Action SettingsRequested;
         public event Action ResumeRequested;
         public event Action RestartRunRequested;
         public event Action EndRunRequested;
@@ -24,6 +25,7 @@ namespace LaunchYourCar.Events
         public void RaiseLaunchAgain() => LaunchAgainRequested?.Invoke();
         public void RaiseReturnToGarage() => ReturnToGarageRequested?.Invoke();
         public void RaisePause() => PauseRequested?.Invoke();
+        public void RaiseSettings() => SettingsRequested?.Invoke();
         public void RaiseResume() => ResumeRequested?.Invoke();
         public void RaiseRestartRun() => RestartRunRequested?.Invoke();
         public void RaiseEndRun() => EndRunRequested?.Invoke();

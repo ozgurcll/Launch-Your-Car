@@ -14,50 +14,43 @@ namespace LaunchYourCar.UI
 
         [Header("Events")]
         [SerializeField] private RunEventsSO runEvents;
+        [SerializeField] private UIRequestEventsSO uiRequests;
 
         [Header("Gauge")]
-        [SerializeField] private RectTransform needleRoot;
+        [SerializeField] private RectTransform needleTransform;
         [SerializeField] private Image greenZoneArc;
         [SerializeField] private Image redZoneArc;
         [SerializeField] private Image greenZoneGlow;
         [SerializeField] private TMP_Text countdownText;
         [SerializeField] private GameObject chargeHintObject;
+        [SerializeField] private Button pauseButton;
 
-        [Header("Tier Popup")]
-        [SerializeField] private GameObject tierPopupRoot;
-        [SerializeField] private Image tierBannerImage;
-        [SerializeField] private TMP_Text tierLabelText;
-        [SerializeField] private Transform starburstTransform;
-        [SerializeField] private Sprite weakBannerSprite;
-        [SerializeField] private Sprite goodBannerSprite;
-        [SerializeField] private Sprite greatBannerSprite;
-        [SerializeField] private Sprite perfectBannerSprite;
-
-        private float _tierPopupTimer;
         private float _glowAlpha;
         private bool _inGreen;
-        private bool _inRed;
 
         private void OnEnable()
         {
+            if (pauseButton != null) pauseButton.onClick.AddListener(HandlePauseClicked);
+
             if (runEvents != null)
             {
                 runEvents.ChargeUpdated += HandleChargeUpdated;
-                runEvents.LaunchExecuted += HandleLaunchExecuted;
             }
 
             ConfigureZonesFromStats();
             UpdateHintVisibility();
-            if (tierPopupRoot != null) tierPopupRoot.SetActive(false);
-            _tierPopupTimer = 0f;
+            _inGreen = false;
+            _glowAlpha = 0f;
+            ApplyGlowAlpha(0f);
         }
 
         private void OnDisable()
         {
+            if (pauseButton != null) pauseButton.onClick.RemoveListener(HandlePauseClicked);
+
             if (runEvents != null)
             {
                 runEvents.ChargeUpdated -= HandleChargeUpdated;
-                runEvents.LaunchExecuted -= HandleLaunchExecuted;
             }
         }
 
@@ -69,18 +62,20 @@ namespace LaunchYourCar.UI
             float greenMin = Mathf.Clamp01(stats.LaunchGreenMin);
             float greenMax = Mathf.Clamp01(greenMin + stats.LaunchGreenWidth);
 
-            // Radial180 bottom fill goes left-to-right from 0..1.
+            // Radial180 bottom arcs with fillClockwise=false fill from right (1.0) toward left (0.0).
+            // Layer green arc from greenMin..1.0 and red arc on top from greenMax..1.0 without rotating the pivot (QA K-3).
             if (greenZoneArc != null)
             {
-                greenZoneArc.fillAmount = stats.LaunchGreenWidth;
-                greenZoneArc.rectTransform.localEulerAngles = new Vector3(0f, 0f, -greenMin * 180f);
+                greenZoneArc.rectTransform.localRotation = Quaternion.identity;
+                greenZoneArc.fillClockwise = false;
+                greenZoneArc.fillAmount = Mathf.Clamp01(1f - greenMin);
             }
 
             if (redZoneArc != null)
             {
-                float redWidth = Mathf.Max(0f, 1f - greenMax);
-                redZoneArc.fillAmount = redWidth;
-                redZoneArc.rectTransform.localEulerAngles = new Vector3(0f, 0f, -greenMax * 180f);
+                redZoneArc.rectTransform.localRotation = Quaternion.identity;
+                redZoneArc.fillClockwise = false;
+                redZoneArc.fillAmount = Mathf.Clamp01(1f - greenMax);
             }
         }
 
@@ -94,81 +89,41 @@ namespace LaunchYourCar.UI
         private void HandleChargeUpdated(float needle01, float timeRemaining, bool inGreen, bool inRed, bool holding)
         {
             _inGreen = inGreen;
-            _inRed = inRed;
 
-            if (needleRoot != null)
+            if (needleTransform != null)
             {
                 float angle = Mathf.Lerp(90f, -90f, Mathf.Clamp01(needle01));
-                needleRoot.localRotation = Quaternion.Euler(0f, 0f, angle);
+                needleTransform.localRotation = Quaternion.Euler(0f, 0f, angle);
             }
 
             if (countdownText != null)
             {
-                int secs = Mathf.FloorToInt(timeRemaining);
-                int millis = Mathf.FloorToInt((timeRemaining - secs) * 1000f);
-                countdownText.SetText("{0:00}.{1:000}", secs, millis);
-            }
-        }
-
-        private void HandleLaunchExecuted(LaunchOutcome outcome)
-        {
-            if (tierPopupRoot == null) return;
-
-            tierPopupRoot.SetActive(true);
-            _tierPopupTimer = 0.85f;
-
-            if (tierBannerImage != null)
-            {
-                tierBannerImage.sprite = outcome.Tier switch
-                {
-                    LaunchTier.Weak => weakBannerSprite,
-                    LaunchTier.Good => goodBannerSprite,
-                    LaunchTier.Great => greatBannerSprite,
-                    LaunchTier.Perfect => perfectBannerSprite,
-                    _ => goodBannerSprite
-                };
-            }
-
-            if (tierLabelText != null)
-            {
-                string label = outcome.Tier switch
-                {
-                    LaunchTier.Weak => "WEAK",
-                    LaunchTier.Good => "GOOD!",
-                    LaunchTier.Great => "GREAT!",
-                    LaunchTier.Perfect => "PERFECT!",
-                    _ => "GO!"
-                };
-                tierLabelText.SetText(label);
+                countdownText.SetText("{0:2}s", timeRemaining);
             }
         }
 
         private void Update()
         {
-            float dt = Time.unscaledDeltaTime;
+            if (greenZoneGlow == null) return;
 
-            if (greenZoneGlow != null)
-            {
-                float target = _inGreen ? 1f : 0f;
-                _glowAlpha = Mathf.MoveTowards(_glowAlpha, target, dt * 6f);
-                Color c = greenZoneGlow.color;
-                c.a = _glowAlpha;
-                greenZoneGlow.color = c;
-            }
+            float target = _inGreen ? 1f : 0f;
+            if (Mathf.Approximately(_glowAlpha, target)) return;
 
-            if (_tierPopupTimer > 0f && tierPopupRoot != null)
-            {
-                _tierPopupTimer -= dt;
-                if (starburstTransform != null)
-                {
-                    starburstTransform.Rotate(0f, 0f, 90f * dt);
-                }
+            _glowAlpha = Mathf.MoveTowards(_glowAlpha, target, Time.unscaledDeltaTime * 6f);
+            ApplyGlowAlpha(_glowAlpha);
+        }
 
-                if (_tierPopupTimer <= 0f)
-                {
-                    tierPopupRoot.SetActive(false);
-                }
-            }
+        private void ApplyGlowAlpha(float alpha)
+        {
+            if (greenZoneGlow == null) return;
+            Color c = greenZoneGlow.color;
+            c.a = alpha;
+            greenZoneGlow.color = c;
+        }
+
+        private void HandlePauseClicked()
+        {
+            uiRequests?.RaisePause();
         }
     }
 }

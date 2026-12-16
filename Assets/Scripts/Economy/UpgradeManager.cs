@@ -11,6 +11,7 @@ namespace LaunchYourCar.Economy
         public string Id;
         public string DisplayName;
         public UpgradeCategory Category;
+        public UpgradeStatType StatType;
         public Sprite Icon;
         public int Level;
         public int MaxLevel;
@@ -106,6 +107,7 @@ namespace LaunchYourCar.Economy
                 Id = def.id,
                 DisplayName = def.displayName,
                 Category = def.category,
+                StatType = def.statType,
                 Icon = def.icon,
                 Level = lvl,
                 MaxLevel = def.maxLevel,

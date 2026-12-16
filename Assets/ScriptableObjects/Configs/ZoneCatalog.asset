@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1aa2250a7826942c9842a1cd8b29b437, type: 3}
+  m_Name: ZoneCatalog
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Data.ZoneCatalogSO
+  zones:
+  - id: meadow
+    displayName: Sunny Meadow
+    startMeters: 0
+    frictionMultiplier: 1
+    firstEnterReward: 0
+    easyWeight: 70
+    midWeight: 30
+    hardWeight: 0
+    roadChunkPrefab: {fileID: 4990669222576367899, guid: 116f8199c74f24327b0b88896fe0178a, type: 3}
+  - id: desert
+    displayName: Sunny Desert
+    startMeters: 1000
+    frictionMultiplier: 1.2
+    firstEnterReward: 250
+    easyWeight: 30
+    midWeight: 60
+    hardWeight: 10
+    roadChunkPrefab: {fileID: 484288434932774206, guid: 18e010c2588e94f8c83ac99517529704, type: 3}
+  - id: snow
+    displayName: Snowy Peaks
+    startMeters: 2200
+    frictionMultiplier: 0.5
+    firstEnterReward: 600
+    easyWeight: 10
+    midWeight: 50
+    hardWeight: 40
+    roadChunkPrefab: {fileID: 5765726672821050121, guid: 4619ec4a974df46c1ae276a15079bada, type: 3}

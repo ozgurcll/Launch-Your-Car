@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using LaunchYourCar.Core;
 using LaunchYourCar.Data;
@@ -10,22 +11,45 @@ namespace LaunchYourCar.World
         [SerializeField] private string objectId;
         [SerializeField] private float pickupSpinSpeed = 120f;
         [SerializeField] private float obstacleKnockSpeed = 18f;
+        [SerializeField] private float staticShakeDuration = 0.22f;
+        [SerializeField] private float staticShakeAmplitude = 0.14f;
+        [SerializeField] private ParticleSystem impactVfx;
 
         private WorldObjectDefinition _definition;
-        private Renderer[] _renderers;
+        private Renderer[] _meshRenderers;
         private bool _triggered;
         private bool _knockAnimating;
-        private float _knockTimer;
+        private bool _staticShakeAnimating;
+        private float _animTimer;
         private Vector3 _knockVelocity;
         private Vector3 _knockAngular;
-        private Vector3 _spawnPosition;
-        private Quaternion _spawnRotation;
+        private Vector3 _restPosition;
 
         public string ObjectId => _definition != null ? _definition.id : objectId;
 
         private void Awake()
         {
-            _renderers = GetComponentsInChildren<Renderer>(true);
+            CacheMeshRenderers();
+            if (impactVfx == null)
+            {
+                impactVfx = GetComponentInChildren<ParticleSystem>(true);
+            }
+            enabled = false;
+        }
+
+        private void CacheMeshRenderers()
+        {
+            Renderer[] all = GetComponentsInChildren<Renderer>(true);
+            var list = new List<Renderer>(all.Length);
+            for (int i = 0; i < all.Length; i++)
+            {
+                // Exclude ParticleSystemRenderer so hiding broken meshes never hides VFX_CrateBreak/VFX_WallImpact.
+                if (all[i] != null && !(all[i] is ParticleSystemRenderer))
+                {
+                    list.Add(all[i]);
+                }
+            }
+            _meshRenderers = list.ToArray();
         }
 
         public void Configure(WorldObjectDefinition definition)
@@ -37,23 +61,31 @@ namespace LaunchYourCar.World
             }
         }
 
-        public void CaptureSpawnPose()
-        {
-            _spawnPosition = transform.position;
-            _spawnRotation = transform.rotation;
-        }
-
         public void ResetInteractable()
         {
             _triggered = false;
             _knockAnimating = false;
-            _knockTimer = 0f;
+            _staticShakeAnimating = false;
+            _animTimer = 0f;
+            _restPosition = transform.position;
             SetRenderersVisible(true);
+
+            if (impactVfx != null)
+            {
+                impactVfx.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            }
+
+            // Disable Update() on static objects (ramps, boosters, obstacles until hit) to eliminate empty per-frame calls (QA O-2).
+            enabled = _definition != null && _definition.category == WorldObjectCategory.Pickup;
         }
 
         private void Update()
         {
-            if (_definition == null) return;
+            if (_definition == null)
+            {
+                enabled = false;
+                return;
+            }
 
             if (_definition.category == WorldObjectCategory.Pickup && !_triggered)
             {
@@ -61,20 +93,46 @@ namespace LaunchYourCar.World
                 return;
             }
 
+            if (_staticShakeAnimating)
+            {
+                _animTimer += Time.deltaTime;
+                if (_animTimer >= staticShakeDuration)
+                {
+                    _staticShakeAnimating = false;
+                    transform.position = _restPosition;
+                    enabled = false;
+                }
+                else
+                {
+                    float decay = 1f - (_animTimer / staticShakeDuration);
+                    float amp = staticShakeAmplitude * decay;
+                    float t = _animTimer * 65f;
+                    transform.position = _restPosition + new Vector3(
+                        Mathf.Sin(t) * amp,
+                        0f,
+                        Mathf.Cos(t * 1.3f) * amp * 0.6f);
+                }
+                return;
+            }
+
             if (_knockAnimating)
             {
                 float dt = Time.deltaTime;
-                _knockTimer += dt;
+                _animTimer += dt;
                 _knockVelocity.y -= 28f * dt;
                 transform.position += _knockVelocity * dt;
                 transform.Rotate(_knockAngular * dt, Space.Self);
 
-                if (_knockTimer >= 0.65f)
+                if (_animTimer >= 0.65f)
                 {
                     _knockAnimating = false;
                     SetRenderersVisible(false);
+                    enabled = false;
                 }
+                return;
             }
+
+            enabled = false;
         }
 
         public void TriggerInteraction(ICarInteractableReceiver receiver)
@@ -85,8 +143,8 @@ namespace LaunchYourCar.World
             switch (_definition.category)
             {
                 case WorldObjectCategory.Obstacle:
-                    receiver.ApplyObstacleSlowdown(_definition.speedLossPercent);
-                    StartObstacleKnock();
+                    receiver.ApplyObstacleSlowdown(_definition.speedLossPercent, _definition.id);
+                    HandleObstacleImpact();
                     break;
 
                 case WorldObjectCategory.Ramp:
@@ -114,27 +172,53 @@ namespace LaunchYourCar.World
                         receiver.CollectCoin(_definition.coinValue);
                     }
                     SetRenderersVisible(false);
+                    enabled = false;
                     break;
             }
         }
 
-        private void StartObstacleKnock()
+        private void HandleObstacleImpact()
         {
+            if (impactVfx != null)
+            {
+                impactVfx.Play();
+            }
+
+            // Static/heavy obstacles (e.g., wall_low with obstacleKnockSpeed <= 0) stay grounded and shake in place.
+            if (obstacleKnockSpeed <= 0f)
+            {
+                _restPosition = transform.position;
+                _staticShakeAnimating = true;
+                _animTimer = 0f;
+                enabled = true;
+                return;
+            }
+
+            // Breakable obstacles with a dedicated break VFX (e.g., crate) shatter immediately so VFX plays cleanly.
+            if (impactVfx != null)
+            {
+                SetRenderersVisible(false);
+                enabled = false;
+                return;
+            }
+
+            // Light knockable obstacles without break VFX (e.g., cone) tumble away.
             _knockAnimating = true;
-            _knockTimer = 0f;
+            _animTimer = 0f;
             float side = (transform.position.x >= 0f) ? 1f : -1f;
             _knockVelocity = new Vector3(side * obstacleKnockSpeed * 0.45f, obstacleKnockSpeed * 0.55f, obstacleKnockSpeed);
             _knockAngular = new Vector3(360f, 240f * side, 300f);
+            enabled = true;
         }
 
         private void SetRenderersVisible(bool visible)
         {
-            if (_renderers == null) return;
-            for (int i = 0; i < _renderers.Length; i++)
+            if (_meshRenderers == null) return;
+            for (int i = 0; i < _meshRenderers.Length; i++)
             {
-                if (_renderers[i] != null)
+                if (_meshRenderers[i] != null)
                 {
-                    _renderers[i].enabled = visible;
+                    _meshRenderers[i].enabled = visible;
                 }
             }
         }

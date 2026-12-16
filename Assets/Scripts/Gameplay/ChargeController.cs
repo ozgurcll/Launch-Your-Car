@@ -91,7 +91,14 @@ namespace LaunchYourCar.Gameplay
 
         private void Update()
         {
-            if (!_isChargingPhase || Time.timeScale <= 0f || chargeConfig == null) return;
+            if (!_isChargingPhase || Time.timeScale <= 0f) return;
+
+            if (chargeConfig == null)
+            {
+                Debug.LogError("[ChargeController] ChargeConfigSO is missing!");
+                _isChargingPhase = false;
+                return;
+            }
 
             bool holding = inputReader != null && inputReader.IsHolding;
 
@@ -102,7 +109,8 @@ namespace LaunchYourCar.Gameplay
                 _hasStartedCountdown = true;
             }
 
-            float dt = Time.deltaTime;
+            // Clamp dt to remaining time so frame spikes never inflate greenTime above duration (QA O-7).
+            float dt = Mathf.Min(Time.deltaTime, _timeRemaining);
             float rate = holding ? chargeConfig.NeedleRiseRate : -chargeConfig.NeedleFallRate;
             _needle01 = Mathf.Clamp01(_needle01 + rate * dt);
 

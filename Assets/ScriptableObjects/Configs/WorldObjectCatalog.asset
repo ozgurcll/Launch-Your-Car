@@ -1,0 +1,105 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1300dc1d64a974d5b9efd767f1d0a040, type: 3}
+  m_Name: WorldObjectCatalog
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Data.WorldObjectCatalogSO
+  objects:
+  - id: cone
+    category: 0
+    prefab: {fileID: 5641777999874422095, guid: 8e01c032775e84e5caa76dc99742a393, type: 3}
+    speedLossPercent: 10
+    launchAngleDegrees: 0
+    speedMultiplier: 1
+    durationSeconds: 0
+    consumesFuel: 1
+    fuelSeconds: 0
+    coinValue: 0
+  - id: crate
+    category: 0
+    prefab: {fileID: 5588853651950702467, guid: 1d3c343b752c44c29954a33eb410ad3d, type: 3}
+    speedLossPercent: 25
+    launchAngleDegrees: 0
+    speedMultiplier: 1
+    durationSeconds: 0
+    consumesFuel: 1
+    fuelSeconds: 0
+    coinValue: 0
+  - id: wall_low
+    category: 0
+    prefab: {fileID: 4676437862656777356, guid: 63f50efc3bcf64ff48ac5b52018991b8, type: 3}
+    speedLossPercent: 40
+    launchAngleDegrees: 0
+    speedMultiplier: 1
+    durationSeconds: 0
+    consumesFuel: 1
+    fuelSeconds: 0
+    coinValue: 0
+  - id: ramp_small
+    category: 1
+    prefab: {fileID: 4528269428176081826, guid: 54f0db07b74fe4ce1afd04d2ba2626fd, type: 3}
+    speedLossPercent: 0
+    launchAngleDegrees: 15
+    speedMultiplier: 1
+    durationSeconds: 0
+    consumesFuel: 1
+    fuelSeconds: 0
+    coinValue: 0
+  - id: ramp_big
+    category: 1
+    prefab: {fileID: 4926333249125777966, guid: 5a886bee3393445088479f5a818aeefd, type: 3}
+    speedLossPercent: 0
+    launchAngleDegrees: 30
+    speedMultiplier: 1.1
+    durationSeconds: 0
+    consumesFuel: 1
+    fuelSeconds: 0
+    coinValue: 0
+  - id: boost_pad
+    category: 2
+    prefab: {fileID: 7368486176732650568, guid: d6655edfc5eb14de8af6e84439df90ac, type: 3}
+    speedLossPercent: 0
+    launchAngleDegrees: 0
+    speedMultiplier: 1.35
+    durationSeconds: 1.5
+    consumesFuel: 0
+    fuelSeconds: 0
+    coinValue: 0
+  - id: launch_station
+    category: 3
+    prefab: {fileID: 7446562568479096303, guid: 9289098fc793a4db98524d4e04ff8e7d, type: 3}
+    speedLossPercent: 0
+    launchAngleDegrees: 25
+    speedMultiplier: 1.8
+    durationSeconds: 2
+    consumesFuel: 0
+    fuelSeconds: 0
+    coinValue: 0
+  - id: fuel_can
+    category: 4
+    prefab: {fileID: 3626583881211369999, guid: 3c91d7e72b96741b0b297dc0c75659fe, type: 3}
+    speedLossPercent: 0
+    launchAngleDegrees: 0
+    speedMultiplier: 1
+    durationSeconds: 0
+    consumesFuel: 1
+    fuelSeconds: 1.5
+    coinValue: 0
+  - id: coin
+    category: 4
+    prefab: {fileID: 2677666605985514339, guid: 600ef6faeb0564f2aa1e7cb7bbaef6b7, type: 3}
+    speedLossPercent: 0
+    launchAngleDegrees: 0
+    speedMultiplier: 1
+    durationSeconds: 0
+    consumesFuel: 1
+    fuelSeconds: 0
+    coinValue: 1

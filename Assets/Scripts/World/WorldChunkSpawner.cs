@@ -144,6 +144,8 @@ namespace LaunchYourCar.World
         private string _lastChunkId;
         private int _consecutiveSameCount;
         private bool _initialized;
+        private bool _trackAtOrigin;
+        private GamePhase _currentPhase = GamePhase.Garage;
 
         private void Awake()
         {
@@ -168,22 +170,30 @@ namespace LaunchYourCar.World
 
         private void Start()
         {
-            ResetTrack();
+            if (!_trackAtOrigin)
+            {
+                ResetTrack();
+            }
         }
 
         private void Update()
         {
-            if (!_initialized || carTransform == null) return;
+            if (!_initialized || carTransform == null || zoneCatalog == null || chunkLengthMeters <= 1f) return;
+
+            // Only stream/despawn chunks while actively driving; prevents stale pre-teleport carZ from despawning 0..300m on Launch Again.
+            if (_currentPhase != GamePhase.Driving && _currentPhase != GamePhase.RollOut) return;
 
             float carZ = carTransform.position.z;
             float spawnHorizon = carZ + visibleChunksAhead * chunkLengthMeters;
-            while (_nextSpawnZ <= spawnHorizon)
+            int safetyCounter = 0;
+            while (_nextSpawnZ <= spawnHorizon && safetyCounter++ < 16)
             {
-                SpawnNextChunk(isSafeStart: false);
+                if (!SpawnNextChunk(isSafeStart: false)) break;
             }
 
             float despawnThreshold = carZ - chunksKeptBehind * chunkLengthMeters;
-            while (_activeChunks.Count > 0 && _activeChunks.Peek().EndZ < despawnThreshold)
+            safetyCounter = 0;
+            while (_activeChunks.Count > 0 && _activeChunks.Peek().EndZ < despawnThreshold && safetyCounter++ < 16)
             {
                 ReleaseChunk(_activeChunks.Dequeue());
             }
@@ -191,7 +201,12 @@ namespace LaunchYourCar.World
 
         private void HandlePhaseChanged(GamePhase phase)
         {
-            if (phase == GamePhase.Garage || phase == GamePhase.Charging)
+            _currentPhase = phase;
+            if (phase == GamePhase.Driving)
+            {
+                _trackAtOrigin = false;
+            }
+            else if ((phase == GamePhase.Garage || phase == GamePhase.Charging) && !_trackAtOrigin)
             {
                 ResetTrack();
             }
@@ -214,6 +229,8 @@ namespace LaunchYourCar.World
             {
                 SpawnNextChunk(isSafeStart: i == 0);
             }
+
+            _trackAtOrigin = true;
         }
 
         private void InitializePools()
@@ -262,12 +279,12 @@ namespace LaunchYourCar.World
             _initialized = true;
         }
 
-        private void SpawnNextChunk(bool isSafeStart)
+        private bool SpawnNextChunk(bool isSafeStart)
         {
-            if (zoneCatalog == null) return;
+            if (zoneCatalog == null) return false;
 
             ZoneDefinition zone = zoneCatalog.GetZoneForDistance(_nextSpawnZ);
-            if (zone == null) return;
+            if (zone == null) return false;
 
             ActiveChunkRecord record = _recordPool.Count > 0 ? _recordPool.Pop() : new ActiveChunkRecord();
             record.ZoneId = zone.id;
@@ -325,6 +342,7 @@ namespace LaunchYourCar.World
 
             _activeChunks.Enqueue(record);
             _nextSpawnZ += chunkLengthMeters;
+            return true;
         }
 
         private void SpawnChunkObjects(ChunkDefinitionSO chunkDef, float startZ, ActiveChunkRecord record)
@@ -350,7 +368,6 @@ namespace LaunchYourCar.World
                     interactable = go.AddComponent<WorldInteractable>();
                 }
                 interactable.Configure(def);
-                interactable.CaptureSpawnPose();
                 interactable.ResetInteractable();
 
                 record.Objects.Add(new SpawnedObjectRecord

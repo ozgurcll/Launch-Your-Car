@@ -15,8 +15,8 @@ namespace LaunchYourCar.Camera
         [SerializeField] private RunEventsSO runEvents;
 
         [Header("Phase Offsets")]
-        [SerializeField] private Vector3 garageOffset = new Vector3(4.5f, 3.2f, 5.8f);
-        [SerializeField] private Vector3 garageLookOffset = new Vector3(0f, 0.9f, 0f);
+        [SerializeField] private Vector3 garageOffset = new Vector3(4.8f, 4.2f, -9.2f);
+        [SerializeField] private Vector3 garageLookOffset = new Vector3(0f, -0.35f, 1.5f);
         [SerializeField] private Vector3 chargeOffset = new Vector3(0f, 3.6f, -7.2f);
         [SerializeField] private Vector3 driveOffset = new Vector3(0f, 5.2f, -9.8f);
         [SerializeField] private Vector3 driveLookOffset = new Vector3(0f, 1.4f, 8f);
@@ -42,8 +42,8 @@ namespace LaunchYourCar.Camera
         private bool _isPaused;
         private float _trauma;
         private float _launchFovTimer;
-        private float _slowMoTimer;
         private float _garageOrbitAngle;
+        private bool _snapNextFrame = true;
 
         private void Awake()
         {
@@ -72,18 +72,11 @@ namespace LaunchYourCar.Camera
                 runEvents.CameraShakeRequested -= AddTrauma;
                 runEvents.RampLaunched -= HandleRampLaunched;
             }
-
-            if (_slowMoTimer > 0f && !_isPaused)
-            {
-                Time.timeScale = 1f;
-                _slowMoTimer = 0f;
-            }
         }
 
         private void LateUpdate()
         {
-            UpdateSlowMo();
-            if (carController == null) return;
+            if (_isPaused || carController == null) return;
 
             float dt = Time.unscaledDeltaTime;
             Transform target = carController.transform;
@@ -95,7 +88,7 @@ namespace LaunchYourCar.Camera
 
             if (_phase == GamePhase.Garage)
             {
-                _garageOrbitAngle += dt * 14f;
+                _garageOrbitAngle = Mathf.Sin(Time.unscaledTime * 0.45f) * 22f;
                 Quaternion orbit = Quaternion.Euler(0f, _garageOrbitAngle, 0f);
                 desiredPos = targetPos + orbit * garageOffset;
                 lookTarget = targetPos + garageLookOffset;
@@ -134,29 +127,25 @@ namespace LaunchYourCar.Camera
             }
 
             Vector3 shakeOffset = ComputeShakeOffset(dt);
-            float lerpFactor = 1f - Mathf.Exp(-followSmoothSpeed * dt);
-            transform.position = Vector3.Lerp(transform.position, desiredPos + shakeOffset, lerpFactor);
+            if (_snapNextFrame)
+            {
+                // Snap immediately on run reset so the camera never flies back thousands of meters (QA O-3).
+                _snapNextFrame = false;
+                transform.position = desiredPos + shakeOffset;
+                if (targetCamera != null) targetCamera.fieldOfView = desiredFov;
+            }
+            else
+            {
+                float lerpFactor = 1f - Mathf.Exp(-followSmoothSpeed * dt);
+                transform.position = Vector3.Lerp(transform.position, desiredPos + shakeOffset, lerpFactor);
+                if (targetCamera != null)
+                {
+                    float fovLerp = 1f - Mathf.Exp(-fovSmoothSpeed * dt);
+                    targetCamera.fieldOfView = Mathf.Lerp(targetCamera.fieldOfView, desiredFov, fovLerp);
+                }
+            }
+
             transform.LookAt(lookTarget);
-
-            if (targetCamera != null)
-            {
-                float fovLerp = 1f - Mathf.Exp(-fovSmoothSpeed * dt);
-                targetCamera.fieldOfView = Mathf.Lerp(targetCamera.fieldOfView, desiredFov, fovLerp);
-            }
-        }
-
-        private void UpdateSlowMo()
-        {
-            if (_slowMoTimer <= 0f) return;
-
-            if (_isPaused) return;
-
-            _slowMoTimer -= Time.unscaledDeltaTime;
-            if (_slowMoTimer <= 0f)
-            {
-                _slowMoTimer = 0f;
-                Time.timeScale = 1f;
-            }
         }
 
         private Vector3 ComputeShakeOffset(float dt)
@@ -176,14 +165,15 @@ namespace LaunchYourCar.Camera
 
         private void HandlePhaseChanged(GamePhase phase)
         {
+            bool wasInRun = _phase == GamePhase.Driving || _phase == GamePhase.RollOut || _phase == GamePhase.Results;
             _phase = phase;
             if (phase == GamePhase.Garage || phase == GamePhase.Charging)
             {
                 _launchFovTimer = 0f;
-                if (_slowMoTimer > 0f && !_isPaused)
+                _trauma = 0f;
+                if (wasInRun)
                 {
-                    _slowMoTimer = 0f;
-                    Time.timeScale = 1f;
+                    _snapNextFrame = true;
                 }
             }
         }
@@ -202,8 +192,7 @@ namespace LaunchYourCar.Camera
         {
             if (angleDegrees >= bigRampMinAngle && !_isPaused)
             {
-                _slowMoTimer = slowMoDuration;
-                Time.timeScale = slowMoScale;
+                runEvents?.RaiseSlowMoRequested(slowMoScale, slowMoDuration);
             }
         }
 

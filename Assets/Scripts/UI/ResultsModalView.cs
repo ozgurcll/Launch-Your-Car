@@ -21,6 +21,7 @@ namespace LaunchYourCar.UI
         [SerializeField] private Image tierBannerImage;
         [SerializeField] private TMP_Text tierTitleText;
         [SerializeField] private TMP_Text distanceResultText;
+        [SerializeField] private TMP_Text bestDistanceText;
         [SerializeField] private GameObject newBestBadge;
         [SerializeField] private Transform starburstTransform;
         [SerializeField] private Sprite weakBannerSprite;
@@ -46,6 +47,9 @@ namespace LaunchYourCar.UI
         [Header("Actions")]
         [SerializeField] private Button launchAgainButton;
         [SerializeField] private Button garageButton;
+
+        [Header("VFX")]
+        [SerializeField] private ParticleSystem newBestConfettiVfx;
 
         [Header("Animation")]
         [SerializeField, Min(0.1f)] private float countUpDuration = 1.0f;
@@ -80,6 +84,11 @@ namespace LaunchYourCar.UI
                 economyEvents.CoinsChanged -= HandleEconomyChanged;
                 economyEvents.UpgradePurchased -= HandleUpgradePurchased;
             }
+
+            if (newBestConfettiVfx != null)
+            {
+                newBestConfettiVfx.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            }
         }
 
         public void PresentResult(RunResult result)
@@ -94,15 +103,22 @@ namespace LaunchYourCar.UI
 
             if (newBestBadge != null) newBestBadge.SetActive(result.IsNewBest);
             if (starburstTransform != null) starburstTransform.gameObject.SetActive(result.IsNewBest);
+            if (bestDistanceText != null) bestDistanceText.SetText("BEST {0} m", result.BestDistanceMeters);
 
-            if (distanceCoinsText != null) distanceCoinsText.SetText("+{0:N0}", result.DistanceCoins);
-            if (pickupCoinsText != null) pickupCoinsText.SetText("+{0:N0}", result.PickupCoins);
+            if (newBestConfettiVfx != null)
+            {
+                if (result.IsNewBest) newBestConfettiVfx.Play();
+                else newBestConfettiVfx.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            }
+
+            if (distanceCoinsText != null) distanceCoinsText.SetText("+{0}", result.DistanceCoins);
+            if (pickupCoinsText != null) pickupCoinsText.SetText("+{0}", result.PickupCoins);
 
             bool hasBonus = result.BonusCoins > 0;
             if (bonusRowObject != null) bonusRowObject.SetActive(hasBonus);
-            if (hasBonus && bonusCoinsText != null) bonusCoinsText.SetText("+{0:N0}", result.BonusCoins);
+            if (hasBonus && bonusCoinsText != null) bonusCoinsText.SetText("+{0}", result.BonusCoins);
 
-            if (totalCoinsText != null) totalCoinsText.SetText("+{0:N0}", result.TotalCoins);
+            if (totalCoinsText != null) totalCoinsText.SetText("+{0}", result.TotalCoins);
 
             RefreshSuggestedUpgrade();
             UpdateDistanceCounter(0);
@@ -144,7 +160,7 @@ namespace LaunchYourCar.UI
         {
             if (meters == _lastDisplayedDist) return;
             _lastDisplayedDist = meters;
-            if (distanceResultText != null) distanceResultText.SetText("{0:N0} m", meters);
+            if (distanceResultText != null) distanceResultText.SetText("{0} m", meters);
         }
 
         private void ApplyTierBanner(LaunchTier tier)

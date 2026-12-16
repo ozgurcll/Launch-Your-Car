@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using LaunchYourCar.Core;
 using LaunchYourCar.Data;
@@ -16,6 +17,9 @@ namespace LaunchYourCar.Economy
         [Header("Events")]
         [SerializeField] private RunEventsSO runEvents;
         [SerializeField] private EconomyEventsSO economyEvents;
+
+        private readonly List<int> _pendingMilestones = new List<int>(8);
+        private readonly List<string> _pendingZones = new List<string>(4);
 
         private int _pickedCoins;
         private int _bonusCoins;
@@ -54,10 +58,14 @@ namespace LaunchYourCar.Economy
                 _bonusCoins = 0;
                 _currentDistanceMeters = 0;
                 _lastLaunchTier = LaunchTier.Good;
+                _pendingMilestones.Clear();
+                _pendingZones.Clear();
                 _runActive = true;
             }
             else if (phase == GamePhase.Garage)
             {
+                _pendingMilestones.Clear();
+                _pendingZones.Clear();
                 _runActive = false;
             }
         }
@@ -86,15 +94,20 @@ namespace LaunchYourCar.Economy
 
         private void HandleZoneEntered(string zoneId, string displayName, int firstEnterReward)
         {
-            if (!_runActive || upgradeManager == null) return;
+            if (!_runActive || upgradeManager == null || string.IsNullOrEmpty(zoneId)) return;
 
             SaveData save = upgradeManager.SaveData;
             if (save == null) return;
 
-            if (save.TryUnlockZone(zoneId) && firstEnterReward > 0)
+            // Defer permanent unlock to FinalizeRun so abandoned runs never burn one-time rewards (QA Y-1).
+            if (!save.IsZoneUnlocked(zoneId) && !_pendingZones.Contains(zoneId))
             {
-                _bonusCoins += firstEnterReward;
-                economyEvents?.RaiseToastRequested($"{displayName}! +{firstEnterReward}");
+                _pendingZones.Add(zoneId);
+                if (firstEnterReward > 0)
+                {
+                    _bonusCoins += firstEnterReward;
+                    economyEvents?.RaiseToastRequested($"{displayName}! +{firstEnterReward}");
+                }
             }
         }
 
@@ -108,12 +121,14 @@ namespace LaunchYourCar.Economy
 
             for (int i = 0; i < milestones.Length; i++)
             {
-                if (meters >= milestones[i].distanceMeters && save.TryClaimMilestone(milestones[i].distanceMeters))
+                int dist = milestones[i].distanceMeters;
+                if (meters >= dist && !save.IsMilestoneClaimed(dist) && !_pendingMilestones.Contains(dist))
                 {
+                    _pendingMilestones.Add(dist);
                     int reward = milestones[i].coinReward;
                     _bonusCoins += reward;
-                    runEvents?.RaiseMilestoneReached(milestones[i].distanceMeters, reward);
-                    economyEvents?.RaiseToastRequested($"{milestones[i].distanceMeters}m! +{reward}");
+                    runEvents?.RaiseMilestoneReached(dist, reward);
+                    economyEvents?.RaiseToastRequested($"{dist}m! +{reward}");
                 }
             }
         }
@@ -134,6 +149,11 @@ namespace LaunchYourCar.Economy
             if (upgradeManager != null && upgradeManager.SaveData != null)
             {
                 SaveData save = upgradeManager.SaveData;
+
+                // Commit pending one-time unlocks only when the run actually pays out (QA Y-1).
+                for (int i = 0; i < _pendingZones.Count; i++) save.TryUnlockZone(_pendingZones[i]);
+                for (int i = 0; i < _pendingMilestones.Count; i++) save.TryClaimMilestone(_pendingMilestones[i]);
+
                 previousBest = save.bestDistanceMeters;
                 if (_currentDistanceMeters > save.bestDistanceMeters)
                 {
@@ -153,6 +173,9 @@ namespace LaunchYourCar.Economy
                 upgradeManager.AddCoins(totalCoins, saveImmediately: false);
                 upgradeManager.SaveNow();
             }
+
+            _pendingZones.Clear();
+            _pendingMilestones.Clear();
 
             string suggestedId = upgradeManager != null ? upgradeManager.GetCheapestUpgradeId() : null;
 

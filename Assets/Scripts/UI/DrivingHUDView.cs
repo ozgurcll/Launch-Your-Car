@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using LaunchYourCar.Economy;
 using LaunchYourCar.Events;
+using LaunchYourCar.Vehicle;
 
 namespace LaunchYourCar.UI
 {
@@ -10,6 +11,7 @@ namespace LaunchYourCar.UI
     {
         [Header("Dependencies")]
         [SerializeField] private UpgradeManager upgradeManager;
+        [SerializeField] private CarController carController;
 
         [Header("Events")]
         [SerializeField] private RunEventsSO runEvents;
@@ -29,6 +31,8 @@ namespace LaunchYourCar.UI
 
         [Header("Nitro")]
         [SerializeField] private Button nitroButton;
+        [SerializeField] private Transform nitroIconTransform;
+        [SerializeField] private Image nitroCooldownFill;
         [SerializeField] private TMP_Text nitroChargesText;
         [SerializeField] private GameObject nitroGlowObject;
         [SerializeField] private Button nitroRefillButton;
@@ -49,7 +53,9 @@ namespace LaunchYourCar.UI
         private int _lastDistance = -1;
         private int _lastCoins = -1;
         private float _fuel01 = 1f;
+        private bool _fuelPulseActive;
         private bool _nitroActive;
+        private bool _nitroScaleDirty;
         private float _zoneBannerTimer;
         private float _distancePunchTimer;
         private Vector3 _distanceBaseScale = Vector3.one;
@@ -80,6 +86,7 @@ namespace LaunchYourCar.UI
                 runEvents.DistanceChanged += HandleDistanceChanged;
                 runEvents.FuelChanged += HandleFuelChanged;
                 runEvents.NitroStateChanged += HandleNitroStateChanged;
+                runEvents.NitroCooldownUpdated += HandleNitroCooldownUpdated;
                 runEvents.NitroRefillAvailabilityChanged += HandleNitroRefillChanged;
                 runEvents.ExtraFuelOfferChanged += HandleExtraFuelOfferChanged;
                 runEvents.ZoneEntered += HandleZoneEntered;
@@ -92,14 +99,13 @@ namespace LaunchYourCar.UI
             }
 
             if (zoneBannerRoot != null) zoneBannerRoot.SetActive(false);
-            if (extraFuelButton != null) extraFuelButton.gameObject.SetActive(false);
-            if (nitroRefillButton != null) nitroRefillButton.gameObject.SetActive(false);
-            if (nitroGlowObject != null) nitroGlowObject.SetActive(false);
+            _zoneBannerTimer = 0f;
+            _distancePunchTimer = 0f;
+            _lastDistance = -1;
+            _lastCoins = -1;
 
-            if (upgradeManager != null)
-            {
-                HandleCoinsChanged(upgradeManager.Coins);
-            }
+            // Synchronize HUD with live vehicle/economy state because DrivingHUD is inactive during ResetForRun (QA Y-2).
+            SyncStateOnEnable();
         }
 
         private void OnDisable()
@@ -123,6 +129,7 @@ namespace LaunchYourCar.UI
                 runEvents.DistanceChanged -= HandleDistanceChanged;
                 runEvents.FuelChanged -= HandleFuelChanged;
                 runEvents.NitroStateChanged -= HandleNitroStateChanged;
+                runEvents.NitroCooldownUpdated -= HandleNitroCooldownUpdated;
                 runEvents.NitroRefillAvailabilityChanged -= HandleNitroRefillChanged;
                 runEvents.ExtraFuelOfferChanged -= HandleExtraFuelOfferChanged;
                 runEvents.ZoneEntered -= HandleZoneEntered;
@@ -135,35 +142,75 @@ namespace LaunchYourCar.UI
             }
         }
 
+        private void SyncStateOnEnable()
+        {
+            if (upgradeManager != null)
+            {
+                HandleCoinsChanged(upgradeManager.Coins);
+            }
+
+            if (carController != null)
+            {
+                HandleDistanceChanged(carController.CurrentDistanceMeters);
+                HandleFuelChanged(carController.NormalizedFuel01, carController.FuelRemainingSeconds);
+                HandleNitroStateChanged(carController.NitroCharges, carController.NitroMaxCharges, carController.IsNitroActive);
+                HandleNitroCooldownUpdated(0f);
+                HandleNitroRefillChanged(carController.IsNitroRefillVisible, carController.CurrentNitroRefillCost);
+                HandleExtraFuelOfferChanged(carController.IsExtraFuelOfferVisible, carController.CurrentExtraFuelSeconds);
+            }
+            else
+            {
+                HandleDistanceChanged(0);
+                HandleFuelChanged(1f, 0f);
+                HandleNitroCooldownUpdated(0f);
+                if (extraFuelButton != null) extraFuelButton.gameObject.SetActive(false);
+                if (nitroRefillButton != null) nitroRefillButton.gameObject.SetActive(false);
+                if (nitroGlowObject != null) nitroGlowObject.SetActive(false);
+            }
+        }
+
         private void Update()
         {
             float dt = Time.unscaledDeltaTime;
 
+            // Only touch Graphic/Transform properties when actively pulsing to avoid per-frame Canvas rebuilds (QA O-1).
             if (fuelIconImage != null)
             {
                 if (_fuel01 < 0.15f)
                 {
+                    _fuelPulseActive = true;
                     float pulse = 0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * 18.85f);
                     Color c = fuelLowColor;
                     c.a = pulse;
                     fuelIconImage.color = c;
                     fuelIconImage.transform.localScale = Vector3.one * (1f + (1f - pulse) * 0.25f);
                 }
-                else
+                else if (_fuelPulseActive)
                 {
+                    _fuelPulseActive = false;
                     fuelIconImage.color = Color.white;
                     fuelIconImage.transform.localScale = Vector3.one;
                 }
             }
 
-            if (_nitroActive && nitroButton != null)
+            // Pulse the inner icon/glow rather than nitroButton root so UIButtonFeedback is never overwritten (QA O-1).
+            Transform pulseTarget = nitroIconTransform != null
+                ? nitroIconTransform
+                : (nitroGlowObject != null ? nitroGlowObject.transform : null);
+
+            if (pulseTarget != null)
             {
-                float s = 1f + 0.04f * Mathf.Sin(Time.unscaledTime * 25f);
-                nitroButton.transform.localScale = new Vector3(s, s, 1f);
-            }
-            else if (nitroButton != null)
-            {
-                nitroButton.transform.localScale = Vector3.one;
+                if (_nitroActive)
+                {
+                    _nitroScaleDirty = true;
+                    float s = 1f + 0.06f * Mathf.Sin(Time.unscaledTime * 25f);
+                    pulseTarget.localScale = new Vector3(s, s, 1f);
+                }
+                else if (_nitroScaleDirty)
+                {
+                    _nitroScaleDirty = false;
+                    pulseTarget.localScale = Vector3.one;
+                }
             }
 
             if (_zoneBannerTimer > 0f && zoneBannerRoot != null)
@@ -188,14 +235,14 @@ namespace LaunchYourCar.UI
         {
             if (meters == _lastDistance) return;
             _lastDistance = meters;
-            if (distanceText != null) distanceText.SetText("{0:N0} m", meters);
+            if (distanceText != null) distanceText.SetText("{0} m", meters);
         }
 
         private void HandleCoinsChanged(int coins)
         {
             if (coins == _lastCoins) return;
             _lastCoins = coins;
-            if (coinsText != null) coinsText.SetText("{0:N0}", coins);
+            if (coinsText != null) coinsText.SetText("{0}", coins);
         }
 
         private void HandleFuelChanged(float normalized01, float _)
@@ -230,6 +277,14 @@ namespace LaunchYourCar.UI
             }
         }
 
+        private void HandleNitroCooldownUpdated(float normalizedRemaining01)
+        {
+            if (nitroCooldownFill != null)
+            {
+                nitroCooldownFill.fillAmount = Mathf.Clamp01(normalizedRemaining01);
+            }
+        }
+
         private void HandleNitroRefillChanged(bool visible, int cost)
         {
             if (nitroRefillButton != null)
@@ -252,7 +307,7 @@ namespace LaunchYourCar.UI
 
             if (visible && extraFuelLabelText != null)
             {
-                extraFuelLabelText.SetText("+{0:0.0}s FUEL", extraSeconds);
+                extraFuelLabelText.SetText("+{0:1}s FUEL", extraSeconds);
             }
         }
 

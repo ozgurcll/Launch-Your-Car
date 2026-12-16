@@ -20,6 +20,12 @@ namespace LaunchYourCar.Vehicle
         [SerializeField] private Mesh stockWheelMesh;
         [SerializeField] private Mesh bigWheelMesh;
 
+        [Header("VFX")]
+        [SerializeField] private ParticleSystem exhaustSmokeVfx;
+        [SerializeField] private ParticleSystem nitroFlameLeftVfx;
+        [SerializeField] private ParticleSystem nitroFlameRightVfx;
+        [SerializeField] private ParticleSystem landingDustVfx;
+
         [Header("Events")]
         [SerializeField] private RunEventsSO runEvents;
         [SerializeField] private EconomyEventsSO economyEvents;
@@ -67,6 +73,8 @@ namespace LaunchYourCar.Vehicle
             {
                 runEvents.PhaseChanged += HandlePhaseChanged;
                 runEvents.ChargeUpdated += HandleChargeUpdated;
+                runEvents.NitroStateChanged += HandleNitroStateChanged;
+                runEvents.CarLanded += HandleCarLanded;
             }
 
             if (economyEvents != null)
@@ -81,6 +89,8 @@ namespace LaunchYourCar.Vehicle
             {
                 runEvents.PhaseChanged -= HandlePhaseChanged;
                 runEvents.ChargeUpdated -= HandleChargeUpdated;
+                runEvents.NitroStateChanged -= HandleNitroStateChanged;
+                runEvents.CarLanded -= HandleCarLanded;
             }
 
             if (economyEvents != null)
@@ -115,6 +125,13 @@ namespace LaunchYourCar.Vehicle
             {
                 _isHoldingCharge = false;
                 _chargeNeedle01 = 0f;
+                SetParticlePlaying(exhaustSmokeVfx, false);
+            }
+
+            if (phase == GamePhase.Garage || phase == GamePhase.Charging || phase == GamePhase.Results)
+            {
+                SetParticlePlaying(nitroFlameLeftVfx, false);
+                SetParticlePlaying(nitroFlameRightVfx, false);
             }
         }
 
@@ -122,6 +139,34 @@ namespace LaunchYourCar.Vehicle
         {
             _chargeNeedle01 = needle01;
             _isHoldingCharge = holding;
+            SetParticlePlaying(exhaustSmokeVfx, _phase == GamePhase.Charging && holding);
+        }
+
+        private void HandleNitroStateChanged(int _, int __, bool isActive)
+        {
+            SetParticlePlaying(nitroFlameLeftVfx, isActive);
+            SetParticlePlaying(nitroFlameRightVfx, isActive);
+        }
+
+        private void HandleCarLanded(float _)
+        {
+            if (landingDustVfx != null)
+            {
+                landingDustVfx.Play();
+            }
+        }
+
+        private static void SetParticlePlaying(ParticleSystem ps, bool shouldPlay)
+        {
+            if (ps == null) return;
+            if (shouldPlay)
+            {
+                if (!ps.isPlaying) ps.Play();
+            }
+            else
+            {
+                if (ps.isPlaying) ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            }
         }
 
         public void ApplyEquipmentVisuals(PlayerStats stats)

@@ -135,6 +135,14 @@ Tüm UI sprite'ları: **Texture Type:** `Sprite (2D and UI)`, **Sprite Mode:** `
 - `UI_Toggle_Track.png` (`128×64`, `Sliced`, Border: `30, 16, 30, 16` — beyaz taban; Unity Image Color ile Açık: `#39D353`, Kapalı: `#333C4A`).
 - `UI_Toggle_Knob.png` (`64×64`, `Simple`, Pivot Center — açma/kapama topuzu).
 
+#### `Assets/Art/VFX/` (Dünya & Ekran VFX Sprite'ları — PPU 128, Bilinear, Alpha Is Transparency On, ASTC 6×6)
+- `VFX_SmokePuff.png` (`256×256`) — Beyaz stilize duman/toz bulutu (egzoz: `#526075`, çöl iniş tozu: `#D49B54`, çayır/kar iniş tozu: `#F5F8FA` ile boyanır).
+- `VFX_NitroFlame.png` (`256×256`) — Katmanlı turuncu-sarı-beyaz nitro alevi.
+- `VFX_CrateSplinter.png` (`256×256`, 2×2 Texture Sheet Animation) — 4 blok ahşap kıymık (`crate` kırılma partikülü).
+- `VFX_Confetti.png` (`256×256`, 2×2 Texture Sheet Animation) — 4 beyaz konfeti şekli (ParticleSystem Random Color: `#FFD600`, `#39D353`, `#FF3838`, `#18F2FF`).
+- `VFX_SpeedLine.png` (`256×64`, Pivot Left Center `0, 0.5`) — Ekran kenarı hız çizgisi.
+- `VFX_Spark.png` (`128×128`) — Coin / fuel can / fırlatma anı 4 köşeli parıltı.
+
 Kural: köşe yarıçapı < border; ortadaki alan düz renk/gradyan (desen yok).
 
 ## 8. Asset Listesi (üretim backlog'u)
@@ -166,11 +174,11 @@ Ortak sonek: *"flat shaded low-poly mobile game UI, rounded chunky shapes, thick
 
 | # | Seviye | Bulgu | Önerilen düzeltme |
 |---|---|---|---|
-| A1 | Yüksek | `TEX_PaletteAtlas` 256² ama paletin sadece alt 32 px şeridi dolu, kalanı **magenta (#FF00FF)** placeholder. UV hatası = pembe yüzey, 64 KB boşa. | Atlas'ı 16×… küçült (64×32) ya da magentayı paletteki nötr renk yap; mipmap kapalı olduğu için Point + Clamp doğru. |
-| A2 | Yüksek | Showcase'te ufuk çizgisinde **koyu gri bant** (skybox altı/boş arka plan) ve su düzlemi bitiyor; konsept referansta ufuk açık mavi, sisli. | Su düzlemini ufuka kadar büyüt ya da fog rengini `#D8F0FF` yap, kamera Background rengini aynıla. |
-| A3 | Orta | Araba gövdesi mint (`#8CE0B0`), çimen yeşil; showcase'te çimen konsepttekinden daha soluk/kaynıyor. Araba–zemin kontrastı düşme riski. | Çimen sarımsı-lime, araba mint-soğuk; birbirinden ≥ 40° hue ayrımı. |
-| A4 | Orta | Su fazla neon (`#3FC8F0`+ beyaz-mavi lekeler), düz renk lekeleri "UI" gibi okunuyor, yoldan dikkat çekiyor. | Doygunluğu −15%, lekeleri kaldır/çok düşük kontrast yap; yol ve araba öne çıksın. |
-| A5 | Orta | `BoostChevron` ve `BlockyStudMask` mipmap açık, `alphaIsTransparency` kapalı; chevron alfa kullanıyorsa kenarlarda halo çıkar. | Chevron: Alpha Is Transparency **açık**. |
+| A1 | Yüksek | `TEX_PaletteAtlas` 256² içinde kullanılmayan üst alan magenta (`#FF00FF`) placeholder idi. | **Uygulandı:** UV düzeni ve 256² boyut korunarak 53.248 magenta piksel nötr `#1C212A` ile temizlendi. |
+| A2 | Yüksek | Showcase'te ufuk çizgisinde **koyu gri bant** (skybox altı/boş arka plan) ve su düzlemi bitiyor; konsept referansta ufuk açık mavi, sisli. | **Uygulandı:** `ArtShowcase.unity` ve `MainGame.unity` sahnelerinde fog + kamera arka plan rengi `#D8F0FF` olarak eşitlendi, `Ocean_Plane` ufuk ötesine büyütüldü. |
+| A3 | Orta | Araba gövdesi mint (`#8CE0B0`), çimen yeşil; showcase'te çimen konsepttekinden daha soluk/kaynıyor. Araba–zemin kontrastı düşme riski. | **Uygulandı:** `MAT_Chunk_Meadow.mat` `_TopColor` değeri sarımsı-lime `#8DE02A` olarak güncellendi (mint araçtan ≥ 40° hue ayrımı). |
+| A4 | Orta | Su fazla neon (`#3FC8F0`+ beyaz-mavi lekeler), düz renk lekeleri "UI" gibi okunuyor, yoldan dikkat çekiyor. | **Uygulandı:** `MAT_Water_Stylized.mat` içinde `_DeepColor` (`#48A9D6`) ve `_ShallowColor` (`#67BCE3`) doygunluğu düşürülüp kontrast dengelendi. |
+| A5 | Orta | `BoostChevron` ve `BlockyStudMask` mipmap açık, `alphaIsTransparency` kapalı; chevron alfa kullanıyorsa kenarlarda halo çıkar. | **Uygulandı:** `TEX_BoostChevron.png.meta` `alphaIsTransparency: 1`. |
 | A6 | Orta | `BlobShadow` Wrap=Clamp doğru, ama Default Compression (`Normal Quality`) alfa gradyanında banding yapabilir. | Compression `None` (128² küçük) — **uygulandı**. |
 | A7 | Düşük | Concept'te UI bol detaylı (liderlik çubuğu, avatar, kuponlar); MVP kapsamı dışı. HUD kalabalığı okunurluğu düşürür. | MVP HUD'ı §6'daki 5 öğeyle sınırla. |
 | A8 | Düşük | Showcase ölçeği: yol çok ince/uzun, araba tarafından bakınca detay kaybı; ağaç/palmiye boyutu tutarsız (palmiye ağaçtan büyük/küçük karışık). | Dünya ölçek tablosu: araba 1.0 birim = 1 "blok"; ağaç 3×, cone 0.5×, palmiye 3.5× blok. |

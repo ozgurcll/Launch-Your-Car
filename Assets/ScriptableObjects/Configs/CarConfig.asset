@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db9b484a11940422680006b5eb2fae6d, type: 3}
+  m_Name: CarConfig
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Data.CarConfigSO
+  carId: starter_truck
+  baseMaxSpeed: 30
+  baseFuelSeconds: 6
+  acceleration: 12
+  coastDecel: 4
+  steerSensitivity: 1
+  airSteerMultiplier: 0.5
+  lateralSpeed: 14
+  roadHalfWidth: 5.5
+  nitroSpeedMultiplier: 1.5
+  nitroAccelMultiplier: 2
+  baseLandingSpeedLoss: 0.25
+  hardLandingVelocityThreshold: 8
+  stopSpeedThreshold: 2
+  stopDurationSeconds: 1

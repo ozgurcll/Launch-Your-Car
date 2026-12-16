@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using LaunchYourCar.Economy;
 using LaunchYourCar.Events;
 
@@ -17,15 +18,18 @@ namespace LaunchYourCar.Core
         [SerializeField] private GamePhase initialPhase = GamePhase.Garage;
 
         private GamePhase _currentPhase;
-        private bool _isPaused;
-        private float _prePauseTimeScale = 1f;
+        private bool _isUserPaused;
+        private bool _isAdPaused;
+        private bool _isSettingsOpen;
+        private float _slowMoTimer;
+        private float _slowMoScale = 1f;
 
         public GamePhase CurrentPhase => _currentPhase;
-        public bool IsPaused => _isPaused;
+        public bool IsPaused => _isUserPaused || _isAdPaused;
+        public bool IsUserPaused => _isUserPaused;
 
         private void Awake()
         {
-            // Lock portrait orientation on mobile devices per GDD §2.2 / Art Bible §7.1.
             Screen.orientation = ScreenOrientation.Portrait;
         }
 
@@ -38,6 +42,7 @@ namespace LaunchYourCar.Core
                 uiRequests.RestartRunRequested += HandleRestartRunRequested;
                 uiRequests.ReturnToGarageRequested += HandleReturnToGarageRequested;
                 uiRequests.PauseRequested += HandlePauseRequested;
+                uiRequests.SettingsRequested += HandleSettingsRequested;
                 uiRequests.ResumeRequested += HandleResumeRequested;
                 uiRequests.EndRunRequested += HandleEndRunRequested;
             }
@@ -45,6 +50,7 @@ namespace LaunchYourCar.Core
             if (runEvents != null)
             {
                 runEvents.LaunchExecuted += HandleLaunchExecuted;
+                runEvents.SlowMoRequested += HandleSlowMoRequested;
             }
         }
 
@@ -57,6 +63,7 @@ namespace LaunchYourCar.Core
                 uiRequests.RestartRunRequested -= HandleRestartRunRequested;
                 uiRequests.ReturnToGarageRequested -= HandleReturnToGarageRequested;
                 uiRequests.PauseRequested -= HandlePauseRequested;
+                uiRequests.SettingsRequested -= HandleSettingsRequested;
                 uiRequests.ResumeRequested -= HandleResumeRequested;
                 uiRequests.EndRunRequested -= HandleEndRunRequested;
             }
@@ -64,13 +71,14 @@ namespace LaunchYourCar.Core
             if (runEvents != null)
             {
                 runEvents.LaunchExecuted -= HandleLaunchExecuted;
+                runEvents.SlowMoRequested -= HandleSlowMoRequested;
             }
 
-            if (_isPaused)
-            {
-                Time.timeScale = 1f;
-                _isPaused = false;
-            }
+            _isUserPaused = false;
+            _isAdPaused = false;
+            _isSettingsOpen = false;
+            _slowMoTimer = 0f;
+            Time.timeScale = 1f;
         }
 
         private void Start()
@@ -78,27 +86,49 @@ namespace LaunchYourCar.Core
             SetPhase(initialPhase);
         }
 
+        private void Update()
+        {
+            HandleBackKey();
+
+            if (_slowMoTimer > 0f && !IsPaused)
+            {
+                _slowMoTimer -= Time.unscaledDeltaTime;
+                if (_slowMoTimer <= 0f)
+                {
+                    _slowMoTimer = 0f;
+                    _slowMoScale = 1f;
+                    ApplyTimeScale();
+                }
+            }
+        }
+
         public void SetPhase(GamePhase nextPhase)
         {
-            if (_isPaused)
-            {
-                SetPaused(false);
-            }
+            _isUserPaused = false;
+            _isAdPaused = false;
+            _isSettingsOpen = false;
+            _slowMoTimer = 0f;
+            _slowMoScale = 1f;
+            ApplyTimeScale();
 
             _currentPhase = nextPhase;
+            runEvents?.RaisePauseStateChanged(false);
+            runEvents?.RaiseSettingsModalStateChanged(false);
             runEvents?.RaisePhaseChanged(_currentPhase);
         }
 
         public void EnterRollOut()
         {
             if (_currentPhase != GamePhase.Driving) return;
-            SetPhase(GamePhase.RollOut);
+            _currentPhase = GamePhase.RollOut;
+            runEvents?.RaisePhaseChanged(_currentPhase);
         }
 
         public void ResumeDrivingFromRollOut()
         {
             if (_currentPhase != GamePhase.RollOut) return;
-            SetPhase(GamePhase.Driving);
+            _currentPhase = GamePhase.Driving;
+            runEvents?.RaisePhaseChanged(_currentPhase);
         }
 
         public void CompleteRun()
@@ -112,8 +142,6 @@ namespace LaunchYourCar.Core
 
         public void SetPaused(bool paused)
         {
-            if (_isPaused == paused) return;
-
             if (paused)
             {
                 if (_currentPhase != GamePhase.Charging &&
@@ -123,56 +151,106 @@ namespace LaunchYourCar.Core
                     return;
                 }
 
-                _prePauseTimeScale = Time.timeScale > 0f ? Time.timeScale : 1f;
-                Time.timeScale = 0f;
-                _isPaused = true;
+                if (_isUserPaused) return;
+                _isUserPaused = true;
+                ApplyTimeScale();
+                runEvents?.RaisePauseStateChanged(true);
             }
             else
             {
-                Time.timeScale = _prePauseTimeScale;
-                _isPaused = false;
+                bool changed = _isUserPaused || _isSettingsOpen;
+                _isUserPaused = false;
+                _isSettingsOpen = false;
+                ApplyTimeScale();
+                if (changed)
+                {
+                    runEvents?.RaisePauseStateChanged(false);
+                    runEvents?.RaiseSettingsModalStateChanged(false);
+                }
             }
-
-            runEvents?.RaisePauseStateChanged(_isPaused);
         }
 
-        private void HandleStartRunRequested()
+        // Pauses simulation for rewarded ads without opening the user Pause modal (QA Y-3).
+        public void SetAdPaused(bool paused)
         {
-            SetPhase(GamePhase.Charging);
+            if (_isAdPaused == paused) return;
+            _isAdPaused = paused;
+            ApplyTimeScale();
         }
 
-        private void HandleRestartRunRequested()
+        private void HandleSlowMoRequested(float scale, float durationSeconds)
         {
-            SetPaused(false);
-            SetPhase(GamePhase.Charging);
+            if (_currentPhase != GamePhase.Driving && _currentPhase != GamePhase.RollOut) return;
+            _slowMoScale = Mathf.Clamp(scale, 0.1f, 1f);
+            _slowMoTimer = Mathf.Max(_slowMoTimer, durationSeconds);
+            ApplyTimeScale();
         }
 
-        private void HandleReturnToGarageRequested()
+        // Single authoritative owner of Time.timeScale across pause, ads, and ramp slow-mo (QA O-3).
+        private void ApplyTimeScale()
         {
-            SetPaused(false);
-            SetPhase(GamePhase.Garage);
+            if (_isUserPaused || _isAdPaused)
+            {
+                Time.timeScale = 0f;
+            }
+            else if (_slowMoTimer > 0f)
+            {
+                Time.timeScale = _slowMoScale;
+            }
+            else
+            {
+                Time.timeScale = 1f;
+            }
         }
 
-        private void HandlePauseRequested()
+        private void HandleBackKey()
         {
-            SetPaused(true);
+            Keyboard kb = Keyboard.current;
+            if (kb == null || !kb.escapeKey.wasPressedThisFrame) return;
+
+            if (_isUserPaused || _isSettingsOpen)
+            {
+                SetPaused(false);
+            }
+            else if (_currentPhase == GamePhase.Charging ||
+                     _currentPhase == GamePhase.Driving ||
+                     _currentPhase == GamePhase.RollOut)
+            {
+                SetPaused(true);
+            }
         }
 
-        private void HandleResumeRequested()
+        private void HandleStartRunRequested() => SetPhase(GamePhase.Charging);
+
+        private void HandleRestartRunRequested() => SetPhase(GamePhase.Charging);
+
+        private void HandleReturnToGarageRequested() => SetPhase(GamePhase.Garage);
+
+        private void HandlePauseRequested() => SetPaused(true);
+
+        private void HandleSettingsRequested()
         {
-            SetPaused(false);
+            if (_currentPhase == GamePhase.Garage)
+            {
+                _isSettingsOpen = !_isSettingsOpen;
+                runEvents?.RaiseSettingsModalStateChanged(_isSettingsOpen);
+            }
+            else
+            {
+                SetPaused(true);
+            }
         }
 
-        private void HandleEndRunRequested()
-        {
-            CompleteRun();
-        }
+        private void HandleResumeRequested() => SetPaused(false);
+
+        private void HandleEndRunRequested() => CompleteRun();
 
         private void HandleLaunchExecuted(LaunchOutcome _)
         {
             if (_currentPhase == GamePhase.Charging)
             {
-                SetPhase(GamePhase.Driving);
+                _currentPhase = GamePhase.Driving;
+                runEvents?.RaisePhaseChanged(_currentPhase);
             }
         }
     }

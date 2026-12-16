@@ -1,107 +1,111 @@
-# Launch Your Car — UI/UX Spec v0.1 (uGUI + TMP, Mobil Portrait)
+# Launch Your Car — UI/UX Spec v0.2 (uGUI + TMP, Mobil Portrait)
 
-Kaynaklar: `Docs/ArtBible.md` (palet, font, 9-slice kit), `Docs/GDD_MVP.md` (akış, ekonomi). Bu belge **yalnızca sunum katmanını** tanımlar; mekanik/ekonomi sayıları değiştirilmez, UI bunları okur.
+Kaynaklar: `Docs/ArtBible.md` (palet, font, 9-slice kit), `Docs/GDD_MVP.md` (akış, ekonomi, reklam/refill kuralları), `QA & Technical Audit Raporu` (Y-5 / K-4 / Y-7 hizalaması). Bu belge **yalnızca sunum katmanını** tanımlar; mekanik/ekonomi sayıları değiştirilmez, UI bunları okur.
 
-> Varsayım: **Portrait 1080×1920 kilitli** (Art Bible §7.1 tek yön kilidi ister; HUD ölçüleri portrait'e göre). Landscape istenirse §1.3'teki tablo yeniden türetilir.
+> Platform kilidi: **Portrait 1080×1920 kilitli** (`ProjectSettings` → Default Orientation Portrait, Landscape autorotate kapalı — Art Bible §7.1 & QA Y-7).
 
 ---
 ## 0. Mimari İlkeler (iş mantığı ayrımı)
 - UI = **View**. Her ekranda sadece `XxxView` (MonoBehaviour: referanslar + `Show/Hide/SetXxx(value)`), mantık yok.
-- Veri akışı: oyun sistemleri **C# event / ScriptableObject channel** yayar (`OnFuelChanged(float01)`, `OnDistanceChanged(int)`, `OnChargeUpdated(needle01, timeLeft)`, `OnRunEnded(RunResult)`); UI dinler. UI → oyun: `OnEndRunClicked`, `OnNitroClicked`, `OnUpgradeBuyRequested(id)`, `OnLaunchAgainClicked`. Satın alma onayı/maliyet hesabı oyun tarafında; UI sadece `canAfford`, `cost`, `level/max` alır.
-- Polling yok (`Update`'te değer çekme yok); değişimde güncelle. Sayı metni değişmeden `SetText` çağırma.
-- Metinler Localization tablosuna uygun (sabit string gömme).
+- Veri akışı: oyun sistemleri **C# event / ScriptableObject channel** yayar (`OnFuelChanged(float01)`, `OnDistanceChanged(int)`, `OnChargeUpdated(needle01, timeLeft)`, `OnNitroCooldownUpdated(float01)`, `OnRunEnded(RunResult)`); UI dinler. UI → oyun: `OnEndRunClicked`, `OnNitroClicked`, `OnNitroRefillClicked`, `OnExtraFuelAdRequested`, `OnUpgradeBuyRequested(id)`, `OnLaunchAgainClicked`, `OnPauseRequested`, `OnSettingsRequested`. Satın alma onayı, maliyet ve reklam durumu oyun tarafında; UI sadece `canAfford`, `cost`, `level/max`, `isVisible` alır.
+- Polling yok (`Update`'te değer çekme yok); değişimde güncelle. Sayı metni değişmeden `SetText` çağırma; animasyon dışında her kare `localScale`/`color` yazma (QA O-1).
+- Tüm metinler §6 Lokalizasyon Anahtar Tablosu üzerinden okunur (sabit string gömme yok).
 
 ## 1. Genel Kurallar
 
-### 1.1 Canvas Scaler (tüm ana Canvas'lar)
+### 1.1 Canvas Scaler & Aspect Ratio Güvenliği (tüm ana Canvas'lar)
 | Alan | Değer |
 |---|---|
 | UI Scale Mode | Scale With Screen Size |
 | Reference Resolution | 1080 × 1920 |
-| Screen Match Mode | Match Width Or Height, **Match = 0.5** (Art Bible); dar/uzun ekranda taşma yok, çünkü içerik Safe Area RectTransform'u içinde |
+| Screen Match Mode | Match Width Or Height, **Match = 0.5** (Art Bible) |
 | Reference PPU | 100 |
-| Render Mode | Screen Space – Overlay (blur/world efekti gerekmez); sadece Şarj kadranı 3D araba üstünde → yine Overlay |
+| Render Mode | Screen Space – Overlay |
+
+**Çoklu Oran Kuralı (16:9, 19.5:9, 20:9, 21:9, 3:4 iPad/Foldable — QA Y-7):**
+- Üst şerit öğeleri (`CoinBadge`, `BestBadge`, `Distance`, `Pause/Settings`) yatayda birbirine çarpmamak için dar oranlarda (20:9 / 21:9) genişlikleri sınırlandırılır (`CoinBadge` ≤ 220 px; `Garage TopBar` orta boşluk ≥ 16 px).
+- Modallar (`Panel_Results`, `Panel_Pause`) 3:4 geniş/kısa ekranlarda taşmamak için `SafeArea` yüksekliğinin en fazla **%88**'ini kaplar (gerekirse iç dikey boşluk sıkışır, dışarı taşmaz).
 
 ### 1.2 Safe Area
-`SafeAreaFitter` (View-benzeri yardımcı, sadece `Screen.safeArea` → anchorMin/Max). Her ekranda **`SafeArea`** adlı bir RectTransform (stretch 0,0–1,1) oluşturulur; tüm etkileşimli UI bunun çocuğu. Tam ekran dekor (karartma, arka plan) SafeArea **dışında** kalır. Ek iç boşluk: kenarlardan 24 px, alttan 32 px (home indicator).
+`SafeAreaFitter` (View yardımcısı, yalnızca `Screen.safeArea` → `anchorMin/Max`). Her ekranda **`SafeArea`** adlı bir RectTransform (stretch 0,0–1,1) bulunur; tüm etkileşimli UI ve `Toast_Banner` bunun çocuğudur. Tam ekran karartmalar (`IMG_Dimmer`, `IMG_ScreenFade`) SafeArea **dışında** kalır. Ek iç boşluk: kenarlardan 24 px, alttan 28–32 px (home indicator).
 
 ### 1.3 Ergonomi (portrait, tek el başparmak)
 | Bölge | Ekran yüksekliği | Kullanım |
 |---|---|---|
-| Easy (alt %35) | 0–672 px | Nitro, End Run, birincil CTA'lar |
-| Reach (orta %35) | 672–1344 | Kartlar, kaydırma listeleri, kadran |
-| Hard (üst %30) | 1344–1920 | Salt-okunur bilgi: mesafe, coin, bölge adı |
+| Easy (alt %35) | 0–672 px | Nitro / Refill, Extra Fuel, END RUN HERE, birincil CTA'lar |
+| Reach (orta %35) | 672–1344 | Kartlar, kaydırma listeleri, şarj kadranı |
+| Hard (üst %30) | 1344–1920 | Salt-okunur bilgi: mesafe, coin, bölge adı + Pause/Settings |
 
-- Min dokunma: **96×96 px** (Art Bible), tercihen 120×120; bitişik hedefler arası ≥ 24 px.
-- Sürüş sırasında **yatay kaydırma tüm ekranda** direksiyondur → butonlar kaydırmayı yutmasın: HUD butonları dışındaki alan **raycast alıcısı olmayan** tam ekran "Steer Zone" (input sistemine ait, UI Image değil; Input System ile okunur). Butonlar `OnPointerDown` değil `OnClick` + press-scale; kaydırma butonun üstünde başlarsa direksiyon yine çalışmalı (butonu yalnızca tap ile tetikle, `Navigation: None`).
-- Metin min boyutu: gövde ≥ 36 px, ikincil ≥ 30 px (1080 ref.).
+- Min dokunma: **96×96 px** (Art Bible), tercihen ≥ 104×104; bitişik hedefler arası ≥ 24 px.
+- Sürüş sırasında **yatay kaydırma tüm ekranda** direksiyondur → HUD butonları dışındaki alan raycast almayan tam ekran "Steer Zone"dur. Butonlar `Navigation: None`; reklam açıldığında tüm HUD butonları geçici olarak kilitlenir (QA E-03).
+- Metin min boyutu: gövde ≥ 34 px, ikincil/etiket **≥ 30 px** (1080 ref. — 30 px altı metin yasak, QA Y-7).
 
-### 1.4 Tipografi (TMP, tek font ailesi: Lilita One veya Fredoka Bold)
+### 1.4 Tipografi (TMP, tek font ailesi: Lilita One / Fredoka Bold — MVP fallback: LiberationSans SDF Bold)
 | Stil | Boyut | Renk | Outline / Shadow |
 |---|---|---|---|
-| Display (tier, NEW BEST) | 120–140 | `#FFD600` | Outline `#12161D` 0.25, Underlay alt 3 px |
-| H1 (mesafe) | 96 (HUD) | `#FFFFFF` | Outline `#12161D` 0.2 |
-| H2 (panel başlığı) | 64 | `#FFFFFF` | Outline 0.2 |
-| Body | 40 | `#FFFFFF` | Outline 0.15 |
-| Caption | 32 | `#FFFFFF` %80 alfa (yeni renk eklenmez) | Outline 0.15 |
-| Sayı vurgu (para) | 56 | `#FFD600` yalnızca koyu panelde | Outline 0.2 |
+| Display (tier, sonuç mesafe) | 104–140 | `#FFD600` / `#FFFFFF` | Outline `#12161D` 0.24, Underlay alt 3 px |
+| H1 (HUD mesafe, geri sayım) | 88–96 | `#FFFFFF` | Outline `#12161D` 0.24 |
+| H2 (panel başlığı) | 48–64 | `#FFFFFF` | Outline `#12161D` 0.24 |
+| Body | 34–40 | `#FFFFFF` | Outline `#12161D` 0.20 |
+| Caption / Buton Alt Etiketi | **30–32** | `#FFFFFF` %85 alfa (yeni renk eklenmez) | Outline `#12161D` 0.18 |
+| Sayı vurgu (para) | 38–56 | `#FFD600` yalnızca koyu panel/pill üstünde | Outline `#12161D` 0.24 |
 
-Tek **TMP Font Asset (SDF, Dynamic değil, Static)** + tek **Material Preset** (Outline+Underlay); karakter seti Latin + Türkçe (ç ğ ı ö ş ü İ). Sayılar için `<mspace=0.6em>` (sayaç titremesin). Atlas 1024², Padding 5.
+Tek **TMP Font Asset (SDF)** + tek **Material Preset** (`MAT_TMP_LaunchCar_Outline.mat`); karakter seti Latin + Türkçe (`ç ğ ı ö ş ü İ`). Sayılar için `<mspace=0.6em>` (sayaç titremesin).
 
-### 1.5 Etkileşim Durumları (tüm Button'lar: Transition = Animation **değil**, *Color Tint + script'siz*; scale için tek ortak `UIButtonFeedback` bileşeni — sadece View katmanı)
+### 1.5 Etkileşim Durumları (`UIButtonFeedback` + Color Tint; Animator yok)
 | Durum | Renk (Image.color çarpanı) | Scale | Ek |
 |---|---|---|---|
 | Normal | `#FFFFFF` | 1.00 | – |
-| Highlighted / Hover (mouse/gamepad focus; mobilde yok) | `#FFFFFF` (renk değişmez, ayrım scale ile) | 1.04 (0.08 s, EaseOutQuad) | focus: 4 px `#FFD600` dış çerçeve (ayrı Image, kapalı) |
-| Pressed | `#D0D0D0` | **0.94** (0.06 s) bırakınca 1.00 (0.12 s EaseOutBack) | tık sesi + hafif haptic |
-| Selected | Normal ile aynı (kullanılmaz) | – | – |
-| Disabled | `#808080`, alfa 0.6 | 1.00 | ikon gri; **neden** yazısı (ör. "Need 120") — sadece renkle anlatma |
+| Highlighted / Hover (mouse/gamepad; mobilde yok) | `#FFFFFF` | 1.04 (0.08 s, EaseOutQuad) | focus: 4 px `#FFD600` dış çerçeve |
+| Pressed | `#D0D0D0` | **0.94** (0.06 s), bırakınca 1.00 (0.12 s EaseOutBack) | tık sesi + hafif haptic |
+| Selected | Normal ile aynı | – | – |
+| Disabled | `#8C8C8C`, alfa 0.7 | 1.00 | `UI_Btn_Action_Dark` + düşük kontrast ikon/metin |
 
-Animasyon: DOTween/LeanTween veya `AnimationCurve` + `unscaledDeltaTime` (slow-mo'dan etkilenmez). Animator **kullanma** (her Animator Canvas'ı sürekli dirty yapar); sadece kısa, `enabled=false` olabilen tween'ler.
+Animasyonlar `unscaledDeltaTime` ile çalışır (slow-mo ve `Time.timeScale = 0` etkilenmez).
 
 ### 1.6 Performans Kuralları
-**Canvas ayrımı (her ekran için):**
-| Canvas | İçerik | Sıklık | Sort Order |
+**Canvas ayrımı:**
+| Canvas / Sub-Canvas | İçerik | Raycaster | Sort Order |
 |---|---|---|---|
-| `Canvas_HUD_Static` | Çerçeveler, ikonlar, etiketler, butonlar (sprite'lar) | Nadir | 10 |
-| `Canvas_HUD_Dynamic` | Mesafe sayısı, yakıt barı fill, kadran ibresi/arc, nitro sayacı, geri sayım | Her kare/sık | 11 |
-| `Canvas_Menu` | Garaj, Sonuç, Duraklat (ekran başına ayrı alt-Canvas, kapalıyken `SetActive(false)`) | Etkileşimde | 20 |
-| `Canvas_Overlay` | Geçiş fade, Toast, Bölge banner'ı | Olay | 30 |
-Alt-Canvas = `Canvas` + `GraphicRaycaster` yalnızca etkileşimli olanda; sadece görüntü içeren Dynamic canvas'ta **GraphicRaycaster yok**.
+| `Canvas_HUD` (`Static_Layer`) | Çerçeveler, statik ikonlar, etiketler, butonlar | Var | 10 |
+| `Dynamic_SubCanvas` (HUD içinde) | Mesafe sayısı, geri sayım, kadran ibresi, `VFX_GreenZoneGlow`, `IMG_FuelFill`, `IMG_FuelCan` nabzı, `IMG_CooldownFill`, `ZoneBanner` | **Yok** | (nested) |
+| `Canvas_Menu` | Garaj, Sonuç, Duraklat/Ayarlar (kapalıyken `SetActive(false)`) | Var | 20 |
+| `Canvas_Overlay` | `IMG_ScreenFade`, `TierPopup` (0.85 sn), kuyruklu `Toast_Banner` | Yok (fade sırasında bloklar) | 30 |
 
 **Genel:**
-- **Raycast Target**: varsayılan KAPALI. Sadece Button/Toggle/Scroll'un hedef Image'ı açık. TMP metinlerde `Raycast Target = off` (TMP Settings → Default'ta kapat), `Raycast Padding` gerekmez.
-- Tüm ikon/panel sprite'ları `UI_Common`, `UI_Icons` atlaslarından (Art Bible 7.1). Aynı canvas'ta atlas karışımı ve araya giren materyal/TMP farkı **batch'i böler** → sıra: arka plan sprite'ları, sonra TMP.
-- **Layout Group** yalnızca **statik/seyrek** listelerde (upgrade listesi, sonuç kalemleri). HUD'da yok (anchor ile elle). Dinamik içerikte sayılar değişince `LayoutRebuilder` tetiklenmesin diye elemanlara sabit `Preferred/Min` boyut ve `Content Size Fitter` **kullanma** (sabit boyut). `Control Child Size` açıksa çocuk sayısı ≤ 10. İç içe layout ≤ 2 seviye.
-- Mask: `RectMask2D` (stencil'li `Mask` değil). Blur/Shadow component yok; gölge sprite'a dahil ya da TMP Underlay.
-- Sürüş sırasında Dynamic canvas'a yalnız değer değişince yaz (örn. mesafe `int` değiştiğinde; yakıt barı fillAmount eşik %0.5).
-- `Canvas.pixelPerfect = false`. Her CanvasGroup (fade) sadece geçişte açık.
-- Aktif/pasif: ekran kapatırken `Canvas.enabled=false` (SetActive'den daha ucuz geçiş tekrarlı ekranlar için) + `GraphicRaycaster` kapalı.
+- **Raycast Target** varsayılan KAPALI; yalnızca Button/Toggle/Scroll/Dimmer hedefinde açık. TMP'de kapalı.
+- Sprite Atlas: `UI_Common`, `UI_Icons`, `VFX_Sprites` (Art Bible §7.1).
+- **Layout Group** yalnızca statik/seyrek listelerde (Garaj 7 kart, Sonuç kırılımı, Duraklat butonları). HUD'da yok.
+- Mask: `RectMask2D` (`Mask` yok). `Canvas.pixelPerfect = false`.
 
 ### 1.7 Renk Atamaları (yalnız Art Bible paleti)
-Panel `#232B38` / kart `#333C4A` / ayrım `#526075`; CTA Primary = `UI_Btn_Primary` (mevcut sprite), Success = `UI_Btn_Success`, Danger = `UI_Btn_Danger`, Nitro = `UI_Btn_Action_Red` (**Art Bible: Action_Red = NITRO**), vurgu ≤ %10 ekran.
+Panel `#232B38` / kart `#333C4A` / ayrım `#526075`; Primary = `UI_Btn_Primary`, Success = `UI_Btn_Success`, Danger = `UI_Btn_Danger`, Nitro = `UI_Btn_Action_Red`, Extra Fuel = `UI_Btn_Action_Yellow`, Pasif/Refill = `UI_Btn_Action_Dark`. Vurgu renkleri ekranın ≤ %10'u.
 
 ---
 ## 2. Kullanıcı Akışı
 ```
 Açılış → [Splash/Loading] → GARAJ (Hub)
-GARAJ ──(FIRE/LAUNCH, 1 dokunuş)──► ŞARJ ► SÜRÜŞ ► ROLL-OUT ► SONUÇ
-SONUÇ ──(Tekrar Fırlat)──► ŞARJ        (≤ 2 dokunuş kuralı: Sonuç→Tekrar = 1 dokunuş, şarj = basılı tut)
-SONUÇ ──(Yükselt)──► GARAJ/Upgrade ──(Fırlat)──► ŞARJ
-SÜRÜŞ/ŞARJ ──(⏸)──► DURAKLAT ──► Devam / Garaj'a Dön / Ayarlar(ses-titreşim)
+GARAJ ──(LAUNCH, 1 dokunuş)──► ŞARJ ► SÜRÜŞ ► ROLL-OUT ► SONUÇ
+GARAJ ──(⚙ Settings)──► AYARLAR MODALI (SettingsMode) ──(Kapat)──► GARAJ
+SONUÇ ──(LAUNCH AGAIN)──► ŞARJ        (≤ 2 dokunuş kuralı)
+SONUÇ ──(GARAGE)──► GARAJ
+SÜRÜŞ/ŞARJ ──(⏸)──► DURAKLAT MODALI (PauseMode) ──► Devam / Tekrar / Garaj
+SÜRÜŞ/ROLL-OUT ──(EXTRA FUEL, yakıt <%25)──► Reklam (AdPaused, modal yok) ──► +5s/+3.5s SÜRÜŞ
 ```
-**Kural:** Sonuç ekranında *tek baskın CTA* = "Tekrar Fırlat" (yeterli parası varsa, ek olarak üstteki "En ucuz yükseltme" kartı, ikincil). Garaj ana ekranında büyük "FIRLAT" alt-orta.
-(Ana Menü ayrı değil: oyun doğrudan Garaj'a açılır — tur başına dokunma ≤ 2; "Ayarlar" dişli ikonu Garaj üst-sağda.)
 
 ```mermaid
 flowchart LR
  L[Loading] --> G[Garaj]
- G -->|FIRLAT| C[Şarj HUD]
- C --> D[Sürüş HUD]
+ G -->|Settings| S[Ayarlar Modalı]
+ S -->|Kapat| G
+ G -->|LAUNCH| C[Şarj HUD]
+ C -->|Fırlatma| D[Sürüş HUD]
+ D -->|Extra Fuel Ad| AD[Ödüllü Reklam]
+ AD -->|Ödül / İptal| D
  D --> R[Sonuç]
- R -->|Tekrar| C
- R -->|Yükselt| G
- D -->|Pause| P[Duraklat]
+ R -->|Launch Again| C
+ R -->|Garage| G
+ D -->|Pause| P[Duraklat Modalı]
  C -->|Pause| P
  P -->|Devam| D
  P -->|Garaj| G
@@ -110,153 +114,223 @@ flowchart LR
 ---
 ## 3. Ekranlar
 
-Notasyon: `Anchor(min;max) Pivot Pos/Size`. Hepsi `SafeArea` altında olmadıkça belirtilmiştir. `[S]`=statik canvas, `[D]`=dinamik canvas. Raycast: ✔ açık, ✘ kapalı.
+Notasyon: `Anchor(min;max) Pivot Pos/Size`. Aksi belirtilmedikçe `SafeArea` altındadır. Raycast: ✔ açık, ✘ kapalı.
 
 ### 3.1 Loading (`SCR_Loading`)
 ```
-Canvas_Loading (Overlay, order 40)            ← Scaler 1080×1920 / 0.5
-├─ Bg  (Image SCR_Loading, stretch 0,0–1,1, ✘)       ← "Preserve Aspect" + AspectRatioFitter Envelope
+Canvas_Loading (Overlay, order 40)
+├─ Bg (SCR_Loading, stretch 0,0–1,1, Preserve Aspect + Envelope, ✘)
 └─ SafeArea
-   ├─ Logo (LOGO_Main, anchor 0.5,0.7  pivot 0.5,0.5  size 800×400, ✘)
-   └─ ProgressBar (UI_Bar_Frame 28,20,28,20 Sliced; anchor 0.5,0.12 pivot 0.5 size 760×64)
-      └─ Fill (UI_Bar_Fill Filled/Horizontal, inset 8, rengi `#FFD600`)  [D]
+   ├─ Logo (LOGO_Main, anchor 0.5,0.7, size 800×400, ✘)
+   └─ ProgressBar (UI_Bar_Frame Sliced, anchor 0.5,0.12, size 760×64)
+      └─ Fill (UI_Bar_Fill Filled/Horizontal, inset 8, #FFD600)
 ```
-Notlar: `Fill` yüzde metni yok (gereksiz). Bar yalnız gerçek ilerlemeyi gösterir. Çıkış: fade 0.25 s.
 
-### 3.2 Garaj / Yükseltme (`Canvas_Garage`)
-Bu ekran hem hub'dır hem upgrade ekranıdır (iki ekran açmayın).
-
+### 3.2 Garaj / Yükseltme (`PF_Screen_Garage` — `Canvas_Menu` içinde)
 ```
-Canvas_Garage (Overlay, order 20; Scaler standart)
-├─ Backdrop (Image #12161D alfa 0.35, stretch, ✘)           ← safe-area dışı
+Screen_Garage
 └─ SafeArea
-   ├─ TopBar (anchor 0,1–1,1  pivot 0.5,1  h=160  Pos y=-24)
-   │  ├─ CoinPill (UI_Pill_Badge, anchor 0,1 pivot 0,1, 360×96, x=24)
-   │  │  ├─ Icon (ICON_Coin 72×72, ✘)
-   │  │  └─ Value (TMP, Display-coin 56, right-aligned, ✘)  [D]
-   │  ├─ BestPill (UI_Pill_Badge, anchor 0.5,1 pivot 0.5,1, 360×96)
-   │  │  ├─ Icon (ICON_Trophy) └─ Value (TMP "BEST 1 240 m")
-   │  └─ SettingsBtn (anchor 1,1 pivot 1,1, 120×120, ICON_Gear*) ✔
-   ├─ CarStage (boş RectTransform, anchor 0,0.45–1,0.85, 3D araba gösterim alanı için 3D kamera viewport'u; ✘)
-   ├─ UpgradePanel (UI_Panel_Dark 48 sliced; anchor 0,0–1,0.46  pivot 0.5,0  offset L/R 16, bottom 200)
-   │  ├─ TabBar (HorizontalLayoutGroup, spacing 16, ChildForceExpand W, h=104)
-   │  │   ├─ Tab_Passive (Toggle, 2 durum) ✔  "GELİŞTİR"
-   │  │   └─ Tab_Equipment (Toggle) ✔           "EKİPMAN"
-   │  └─ Viewport (ScrollRect Vertical, RectMask2D)
-   │      └─ Content (VerticalLayoutGroup spacing 16, padding 24; ContentSizeFitter Vertical=Preferred — SADECE Content'te, sabit kart yüksekliği olduğundan seyrek rebuild)
-   │          └─ UpgradeCard ×N  (şablon aşağıda; pooling gerekmez N≤7)
-   └─ BottomBar (anchor 0,0–1,0  pivot 0.5,0  h=184)
-      └─ LaunchBtn (UI_Btn_Success, anchor 0.5,0  pivot 0.5,0  size 720×160  y=24) ✔  "FIRLAT!" (Display 96 değil **H2 64**)
+   ├─ TopBar (anchor 0,1–1,1  pivot 0.5,1  h=108  y=-24)
+   │  ├─ CoinBadge (UI_Pill_Badge, anchor 0,0.5  x=24  size 270×88)
+   │  │  ├─ IMG_Coin (54×54, ✘)  └─ TXT_TotalCoins (TMP 38, #FFD600, right, ✘)
+   │  ├─ BestBadge (UI_Pill_Badge, anchor 0.5,0.5  x=-18  size 290×88)   ← 20:9/21:9'da CoinBadge ile ≥16px boşluk
+   │  │  ├─ IMG_Trophy (52×52, ✘) └─ TXT_BestDistance (TMP 34, #FFFFFF, right, ✘)
+   │  └─ BTN_Settings (UI_Btn_Action_Dark, anchor 1,0.5  x=-24  size 104×104, ICON_Gear) ✔  → SettingsMode açar (K-4)
+   ├─ CarStage (üst %44 boş alan — 3D garaj kamerası, ✘)
+   ├─ Panel_Upgrades (UI_Panel_Dark Sliced, anchor 0,0–1,0.56, L/R 24, bottom 198)
+   │  ├─ TXT_UpgradesTitle (TMP 44)
+   │  ├─ TabBar (opsiyonel filtre: HorizontalLayoutGroup, h=84 — "GELİŞTİR" / "EKİPMAN" veya tüm 7 kart tek listede)
+   │  └─ ScrollView_Upgrades (ScrollRect Vertical, Viewport: RectMask2D)
+   │      └─ Content (VerticalLayoutGroup spacing 14, ContentSizeFitter Vertical=Preferred)
+   │          └─ Card_{Fuel|Speed|Income|Launch|Wings|BigTires|Nitro} ×7 (UI_Panel_Card, h=144 sabit)
+   └─ BTN_Launch (UI_Btn_Success, anchor 0.5,0  pivot 0.5,0  y=28  size 760×148) ✔
 ```
-**UpgradeCard** (`UI_Panel_Card` Sliced, h=176, LayoutElement preferredHeight 176 sabit):
-```
-UpgradeCard
-├─ IconBadge (ICON_xxx 120×120, anchor 0,0.5 pivot 0,0.5 x=24, ✘)
-├─ Info (anchor stretch, L=168 R=280)
-│  ├─ Name (TMP H2 48, "Yakıt")
-│  ├─ LevelPips (HorizontalLayoutGroup, ≤20 küçük Image) → ≥10 ise "Lv 7/20" metne düş (layout maliyeti)
-│  └─ Effect (Caption: "+0.8 sn" — veri oyundan stringle gelir)
-└─ BuyBtn (UI_Btn_Primary, anchor 1,0.5 pivot 1,0.5 size 240×128 x=-24) ✔
-   ├─ CoinIcon (ICON_Coin 56) └─ Cost (TMP 44 "120")
-```
-Durumlar BuyBtn: **Normal** (parası var, Success rengi), **Hover/Pressed** §1.5, **Disabled** (para yetersiz → gri + maliyet kırmızı `#E53935`... *kırmızı metin yalnız koyu zemin üstünde*; kontrast ≥7:1 için beyaz metin + kırmızı çerçeve tercih), **MAX** (buton yerine "MAX" pill, tıklanamaz). Satın alma sonrası: kart punch-scale 1.0→1.08→1.0 (0.2 s), pip dolum, coin sayacı tween (0.3 s) — **animasyon, mantık oyunda**.
-Boş durum: ilk açılışta "FIRLAT" en vurgulu; ilk yükseltme kartında `ICON_Rocket` ile "en uygun" rozeti (sadece UI sıralaması, veri `recommendedId`).
+**UpgradeCard** (`UI_Panel_Card`, h=144):
+- `IMG_Icon` (92×92, x=24, ✘)
+- `TXT_Name` (TMP 34, sol) + `TXT_Desc` (TMP **30**, sol; seviye ve efekt: örn. `"Lv. 1/20 • +0.8s"`, yüzde statlarda `+8%`, `+10%`)
+- `BTN_Buy` (`224×104`, sağ x=-22, ✔):
+  - **Normal (alınabilir):** `UI_Btn_Success` + `ICON_Coin` + maliyet TMP (36).
+  - **Disabled (yetersiz bakiye):** `UI_Btn_Action_Dark` + soluk ikon/maliyet.
+  - **MAX:** `UI_Btn_Action_Dark` (pasif) + `"MAX"` etiketi (coin ikonu gizli).
 
-### 3.3 Şarj HUD (`Canvas_HUD_*` — Şarj fazı)
-Aynı HUD canvas'ları, bileşenler faza göre aktif/pasif (`ChargeGroup`, `DriveGroup` CanvasGroup/SetActive).
+### 3.3 Şarj HUD (`PF_HUD_Charge` — `Canvas_HUD` içinde)
 ```
-Canvas_HUD_Static (order 10)
-└─ SafeArea
-   ├─ PauseBtn (anchor 1,1 pivot 1,1 120×120 x=-24 y=-24, ICON_Pause*) ✔
-   └─ ChargeGroup_Static
-      ├─ Gauge_Bg (UI_Gauge_Bg 512×256 → ölçek 1.8 = 920×460; anchor 0.5,0.18 pivot 0.5,0.5, ✘)
-      └─ Hint (TMP Body "Göstergeyi yeşilde tut!" anchor 0.5,0.34; yalnızca tutorialDone=false) ✘
-Canvas_HUD_Dynamic (order 11)  (GraphicRaycaster yok)
-└─ SafeArea
-   └─ ChargeGroup_Dynamic
-      ├─ Gauge_GreenArc (UI_Gauge_ArcFill, Filled Radial180 Bottom, Color #39D353; fillOrigin/Amount = bölgenin başı/sonu → iki ayrı Image: "Arc_Red" #E53935 tüm üst bölge, "Arc_Green" yeşil aralık; ikisi Dynamic çünkü launch seviyesi genişliği değiştirir ama sadece Garaj çıkışında bir kez ayarlanır → **Static'e koyulabilir**, bu yüzden Static)
-      ├─ Needle (UI_Gauge_Needle, pivot (0.5, 0.125), rot Z = Lerp(+90,-90,value01), ✘)
-      ├─ Countdown (TMP H1 96 "03.750" anchor 0.5,0.12 — kadran altı; mspace 0.6em) 
-      └─ TierPopup (TMP Display, anchor 0.5,0.6, fırlatma anında 0.8 s: scale 0.5→1.2→1.0, sonra fade)
+HUD_Charge
+├─ Static_Layer
+│  ├─ BTN_Pause (UI_Btn_Action_Dark, anchor 1,1  x=-24 y=-24  size 104×104, ICON_Pause) ✔
+│  ├─ TXT_ChargeHint (TMP 38, anchor 0.5,0  y=560; yalnızca tutorialDone=false) ✘
+│  └─ Gauge_Static (anchor 0.5,0  y=310  size 720×360)
+│     ├─ IMG_GaugeBg (UI_Gauge_Bg, Simple, ✘)
+│     ├─ IMG_Arc_GreenZone (UI_Gauge_ArcFill, Radial180 Bottom, Clockwise=false, fillAmount = 1 - greenMin, #39D353, rot=0°, ✘)
+│     └─ IMG_Arc_RedZone   (UI_Gauge_ArcFill, Radial180 Bottom, Clockwise=false, fillAmount = 1 - greenMax, #E53935, rot=0°, ✘)
+└─ Dynamic_SubCanvas (nested Canvas, Raycaster yok)
+   ├─ TXT_Countdown (TMP 96, anchor 0.5,1  y=-110, <mspace=0.6em>) ✘
+   └─ Needle_Root (anchor 0.5,0  y=310  size 720×360)
+      ├─ VFX_GreenZoneGlow (UI_Glow_Soft, #39D353, yeşil bölgede alfa nabzı, ✘)
+      └─ IMG_Needle (UI_Gauge_Needle, pivot 0.5,0.125, anchor 0.5,0.14, rot Z = Lerp(+90, -90, value01), ✘)
 ```
-Dokunma: araba üstüne basılı tut (3D raycast, UI değil). Basılıyken **ekran kenarlarında nabız (Image alfa 0→0.15 `#39D353` yeşilde)** — yeşil bölge "parlar" kuralı: kadran çerçevesinde glow sprite (Dynamic, ✘) alfa 0↔1, 0.15 s. Kırmızıda kadran kırmızı tint + 0.05 s shake (3 px).
-Gauge pivotu merkez; Needle'ın parent'i **GaugeRoot** (anchor 0.5,0.18) ile hizalı tek pivot noktası.
+> **Önemli (QA K-3 & K-5):**
+> - Yay katmanları (`GreenZone` / `RedZone`) **döndürülmez** (`localEulerAngles = 0`); yalnızca `fillAmount` değerleriyle konumlanır.
+> - `TierPopup` (`UI_Banner_*` + `UI_Glow_Starburst` + tier metni) `HUD_Charge` içinde **değil**, `Canvas_Overlay` altında yaşar; böylece fırlatma anında `HUD_Charge` kapansa bile 0.85 sn boyunca `Driving` üstünde görünür kalır.
 
-### 3.4 Sürüş HUD
-```
-Canvas_HUD_Static (devam)
-└─ SafeArea
-   ├─ DriveGroup_Static
-   │  ├─ FuelFrame (UI_Bar_Frame 256×64 sliced, anchor 0,0 pivot 0,0 size 360×72 pos (24, 232), ✘) + FuelIcon (ICON_FuelCan 96×96 solda)
-   │  ├─ EndRunBtn (UI_Btn_Danger, anchor 0,0 pivot 0,0 size 360×120 pos (24, 24)) ✔  "END RUN"  — **onay yok**; yanlışlıkla basmayı önle: 0.4 s basılı-tut dolum (Image Filled çerçeve) veya yalnız yakıt <%… (oyun kuralı) — öneri: **basılı tut 0.4 s** (UI davranışı)
-   │  └─ NitroBtn_Frame (UI_Btn_Action_Red 256×256 → 200×200 görsel, hit alanı 240×240 görünmez Image şeffaf ✔ , anchor 1,0 pivot 1,0 pos (-24, 24))
-   └─ ZoneBanner (UI_Pill_Badge, anchor 0.5,1 pivot 0.5,1 size 560×96 y=-200; yalnız geçişte 2 sn: slide-down 0.25 s, bekle 2 s, slide-up) ✘
-Canvas_HUD_Dynamic
-└─ SafeArea
-   ├─ Distance (TMP H1 96, anchor 0.5,1 pivot 0.5,1 y=-96; "1 240" + küçük "m" 48 — iki TMP ya da <size=50%>; tek komponent) ✘
-   ├─ FuelFill (UI_Bar_Fill Filled Horizontal, FuelFrame içinde inset 8; renk eşikleri: >%35 `#39D353`, %15–35 `#FFD600`, <%15 `#E53935` + 0.5 s nabız) ✘
-   ├─ NitroCharges (TMP 44 "x2", NitroBtn sağ-üst köşe rozet) ✘
-   └─ NitroCooldownFill (Image Radial360 overlay on button, #12161D alfa 0.55) ✘
-```
-- NitroBtn durumları: **Normal** (charge>0), **Active** (nitro aktif: alev ikon + scale pulse 1.0↔1.06, 0.25 s loop, `UI_Btn_Action_Red` + cyan `#18F2FF` iç parıltı), **Pressed** §1.5, **Disabled/Empty** (0 şarj: `UI_Btn_Action_Dark` sprite swap, "refill" maliyeti göstermek **yoksa** bu yüzden gösterilmez; MVP'de refill UI'ı → §5 açık soru).
-- Yakıt biterken: FuelIcon kırmızı yanıp söner (3 Hz, alfa 1↔0.4); ayrıca **titreşim/ikon + ses** (renk körü için şekil: ikon büyümesi).
-- Mesafe kilometre taşında: Distance punch-scale 1.0→1.2→1.0 + `+50` coin toast (Overlay, yukarı süzül, 0.8 s).
-- HUD sadeleştirme: Art Bible A7 — yalnız yukarıdaki 5 öğe (+Pause). Coin toplama sayacı yok, sonuç ekranında gösterilir (GDD'de HUD kritik bilgisi listesinde coin yok).
+### 3.4 Sürüş HUD (`PF_HUD_Driving` — `Canvas_HUD` içinde)
+> **Sürüş HUD CoinBadge Kararı (QA Y-5 / Art Bible A7):** Sürüş HUD'ında sol-üst `CoinBadge` **korunur**. Gerekçe: `Nitro Refill` sürüş ortasında cüzdandan coin harcadığı için oyuncunun anlık bakiyesini görmesi zorunludur. Dar ekranlarda (20:9 / 21:9) `TXT_Distance` ile çakışmayı önlemek için `CoinBadge` üst-sol `220×80`, `TXT_Distance` üst-orta `y=-24` (veya `CoinBadge` y=-24, `TXT_Distance` y=-112 yerine yan yana ≥20 px boşlukla `CoinBadge` max 216 px) olarak konumlanır.
 
-### 3.5 Duraklat (`Canvas_Pause`, Menu, order 25)
 ```
-Canvas_Pause
-├─ Dimmer (Image #12161D alfa 0.6, stretch, ✔ — dışına tıkla = Devam)
+HUD_Driving
+├─ Static_Layer
+│  ├─ CoinBadge (UI_Pill_Badge, anchor 0,1  x=24 y=-24  size 216×80)
+│  │  ├─ IMG_CoinIcon (48×48, ✘)  └─ TXT_Coins (TMP 34, #FFD600, right, ✘)
+│  ├─ BTN_Pause (UI_Btn_Action_Dark, anchor 1,1  x=-24 y=-24  size 104×104, ICON_Pause) ✔
+│  ├─ FuelBar_Frame (anchor 0,0  x=24 y=168  size 400×88)
+│  │  └─ IMG_FuelFrame (UI_Bar_Frame Sliced, ✘)
+│  ├─ BTN_EndRunHere (UI_Btn_Danger, anchor 0,0  x=24 y=28  size 360×116) ✔
+│  │  ├─ IMG_HoldProgress (UI_Bar_Fill Filled Horizontal, beyaz %30 alfa, 0.4s basılı-tut dolumu, ✘)
+│  │  └─ TXT_EndRun (TMP 32, "END RUN HERE" — GDD metni korunur) ✘
+│  ├─ NitroSlot (anchor 1,0  x=-24 y=28  size 188×188 — aynı slotta karşılıklı özel iki buton!)
+│  │  ├─ BTN_Nitro (UI_Btn_Action_Red; nitroLvl>=1 & charges>0 iken aktif) ✔
+│  │  │  ├─ VFX_NitroGlow (UI_Glow_Soft, #18F2FF, aktifken görünür, ✘)
+│  │  │  ├─ IMG_NitroIcon (ICON_NitroFlame 94×94; aktifken scale nabzı ikon üstünde — button feedback ezilmez) ✘
+│  │  │  ├─ IMG_CooldownFill (Radial360 koyu yarı saydam kaplama, #12161D alfa 0.55) ✘
+│  │  │  ├─ TXT_NitroLabel (TMP 30) ✘
+│  │  │  └─ ChargeBadge (UI_Pill_Badge 108×54, sağ-üst köşe, TXT_NitroCharges TMP 30 #FFD600) ✘
+│  │  └─ BTN_NitroRefill (UI_Btn_Action_Dark; nitroLvl>=1 & charges==0 & aktif nitro bitince görünür) ✔
+│  │     ├─ IMG_CoinIcon (64×64) ✘
+│  │     ├─ TXT_RefillCost (TMP 36, #FFD600) ✘
+│  │     └─ TXT_RefillLabel (TMP 30) ✘
+│  └─ BTN_ExtraFuel (UI_Btn_Action_Yellow, anchor 1,0  x=-24 y=236  size 176×176; yalnızca fuel<%25 veya RollOut hız>5 m/s ve kullanım<2 iken görünür) ✔
+│     ├─ IMG_RocketIcon (82×82) ✘
+│     ├─ TXT_ExtraFuel (TMP 30, 2 satır veya kompakt "EXTRA\nFUEL") ✘
+│     └─ IMG_VideoAdBadge (ICON_VideoAd 58×58, sağ-üst köşe) ✘
+└─ Dynamic_SubCanvas (nested Canvas, Raycaster yok)
+   ├─ TXT_Distance (TMP 88, anchor 0.5,1  y=-24) ✘
+   ├─ ZoneBanner (UI_Pill_Badge, anchor 0.5,1  y=-136  size 480×76; geçişte 2 sn) ✘
+   └─ FuelBar_Dynamic (anchor 0,0  x=24 y=168  size 400×88)
+      ├─ IMG_FuelFill (UI_Bar_Fill Filled Horizontal; >%35 #39D353, %15–35 #FFD600, <%15 #E53935; overfill'de %100) ✘
+      └─ IMG_FuelCan (ICON_FuelCan 84×84; <%15 iken kırmızı yanıp sönme + scale nabzı) ✘
+```
+
+**Nitro & Nitro Refill Etkileşim Kuralları (GDD §4.2 & QA Y-5):**
+- `nitroLvl == 0`: `NitroSlot` tamamen kapalı (`SetActive(false)`).
+- `nitroLvl >= 1` ve `charges > 0`: `BTN_Nitro` açık, `BTN_NitroRefill` kapalı.
+- `charges == 0` ve aktif nitro süresi bittiğinde: `BTN_Nitro` kapanır, aynı slotta `BTN_NitroRefill` açılır.
+- **Tek dokunuşla (onaysız)** cüzdandan coin düşerek 1 tam dolum sağlar.
+- Yanlışlıkla basmayı önlemek için nitro bitiminden sonra **0.6 sn giriş kilidi (grace period)** uygulanır (buton soluk/pasif); bakiye yetersizse `Disabled` görünür.
+
+**Extra Fuel (Ödüllü Reklam) Etkileşim Kuralları (GDD §4.4 & QA Y-3 / Y-5):**
+- Görünürlük: Yalnızca `fuel < %25` (veya `RollOut` fazında hız > 5 m/s) ve `adRevivesUsed < 2` iken. Asla otomatik açılmaz.
+- Tıklama: Oyun **`SetAdPaused(true)`** ile **Pause modalı açmadan** duraklar; tüm HUD butonları kilitlenir.
+- Reklam tamamlanırsa: Yakıt overfill destekli eklenir (`+5s` → ikinci kullanımda `+3.5s`), `RollOut`'taysa `Driving`'e dönülür, `Canvas_Overlay` üzerinden `"+5s"` / `"+3.5s"` toast gösterilir.
+- Reklam yüklenmez/iptal edilirse: Ödül verilmez, `"Reklam yok"` / `"No Ad Available"` toast gösterilir, tur devam eder.
+
+### 3.5 Duraklat & Ayarlar Modalı (`PF_Modal_Pause` — Bağlam Duyarlı, QA K-4)
+Tek prefab, iki bağlam modu ile çalışır:
+
+| Özellik | `PauseMode` (Şarj / Sürüş fazı) | `SettingsMode` (Garaj `BTN_Settings`) |
+|---|---|---|
+| Başlık | `ui.pause.title` ("DURAKLATILDI" / "PAUSED") | `ui.settings.title` ("AYARLAR" / "SETTINGS") |
+| Birincil Buton (`UI_Btn_Success`) | `ui.pause.resume` ("DEVAM" / "RESUME") | `ui.settings.close` ("KAPAT" / "CLOSE") |
+| `BTN_Restart` & `BTN_Garage` | **Görünür** | **Gizli** (`SetActive(false)`) |
+| `Toggle_Sound` & `Toggle_Haptics` | Görünür (`UI_Toggle_Track` `#39D353`/`#333C4A` + kayan `UI_Toggle_Knob`) | Görünür |
+| `Time.timeScale` | `0` | Değişmez (`1`, 3D garaj canlı) |
+| Dimmer tık / Android Back | Devam | Kapat |
+
+### 3.6 Sonuç Ekranı (`PF_Modal_Results` — `Canvas_Menu` içinde)
+```
+Modal_Results
+├─ IMG_Dimmer (stretch, #12161D alfa 0.68, ✔)
 └─ SafeArea
-   └─ Panel (UI_Panel_Dark; anchor 0.5,0.5 pivot 0.5,0.5 size 840×760)
-      ├─ Title (TMP H2 64 "DURAKLATILDI", üst)
-      ├─ Buttons (VerticalLayoutGroup spacing 24, padding 48, ChildControl H on, ChildForceExpand W on)
-      │   ├─ ResumeBtn   (UI_Btn_Success, h=140) ✔ "DEVAM"
-      │   ├─ RestartBtn  (UI_Btn_Primary, h=120)  "TEKRAR"  [GDD: tur ödülü hesabı oyunda — UI yalnız event gönderir]
-      │   └─ GarageBtn   (UI_Btn_Danger,  h=120)  "GARAJ"
-      └─ Toggles (Horizontal, alt: Ses, Titreşim; 120×120, ikon on/off)
+   └─ Panel_Results (UI_Panel_Dark, anchor 0.5,0.5, size 920×1340; 3:4 ekranda max %88 SafeArea yüksekliği)
+      ├─ VFX_Starburst (UI_Glow_Starburst, #FFD600, ✘)
+      ├─ IMG_TierBanner (UI_Banner_{Weak|Good|Great|Perfect}, 560×140, ✘)
+      ├─ NewBestBadge (UI_Pill_Badge + ICON_Trophy + "NEW BEST!", yalnız rekorda, ✘)
+      ├─ TXT_DistanceResult (TMP 104, sayaç tween 1.2s; ekrana tıkla = atla) ✘
+      ├─ BestRow (ICON_Trophy + "BEST 1,100 m", TMP 30; yeni rekor yokken referans gösterir — QA Y-5) ✘
+      ├─ Breakdown_List (VerticalLayoutGroup spacing 12; Row_Distance, Row_Pickups, Row_Bonus [0 ise gizle], Row_Total)
+      ├─ SuggestedUpgrade_Card (en ucuz yükseltme, BTN_QuickUpgrade UI_Btn_Success 232×112) ✔
+      ├─ BTN_LaunchAgain (UI_Btn_Primary, 760×148 — baskın ana CTA, her zaman aktif) ✔
+      └─ BTN_Garage (UI_Btn_Action_Dark, 340×96 — ikincil) ✔
 ```
-Zaman: `Time.timeScale=0` → tüm UI tween'leri `unscaled`. Geri tuşu (Android Back) = Devam.
 
-### 3.6 Sonuç (`Canvas_Result`, Menu, order 22)
-```
-Canvas_Result
-├─ Dimmer (stretch #12161D alfa 0.5, ✘)
-└─ SafeArea
-   └─ Panel (UI_Panel_Dark, anchor 0.5,0.5 pivot 0.5,0.5 size 920×1320; giriş: aşağıdan kayar y=-1400→0, 0.45 s EaseOutBack — GDD: "kayarak girer")
-      ├─ TierBanner (tier sprite 512×128, anchor 0.5,1 pivot 0.5,1 y=-24; Weak/Good/Great/PERFECT renkleri paletten) ✘
-      ├─ DistanceBlock (anchor 0.5,1 y=-200)
-      │  ├─ DistanceValue (TMP Display 140 "1 240 m"; sayaç tween 0→değer, 1.2 s, ease-out; tıkla = atla) 
-      │  └─ NewBestBand (UI_Pill_Badge `#FFD600` Sliced, 480×96, "YENİ REKOR!", yalnız rekorda; konfeti VFX — UI değil, ParticleSystem world/ScreenSpace-Camera) 
-      ├─ BestRow (Caption "BEST 1 100 m", ICON_Trophy)
-      ├─ Breakdown (VerticalLayoutGroup spacing 12; sabit 3–4 satır; her satır UI_Panel_Card h=96)
-      │   ├─ Row_Distance (ICON_Rocket | "Mesafe" | "+248")
-      │   ├─ Row_Pickups  (ICON_Coin   | "Toplanan" | "+34")
-      │   ├─ Row_Bonus    (ICON_Trophy | "Bonus" | "+50") — 0 ise **gizle** (SetActive false)
-      │   └─ Row_Total    (sarı `#FFD600` metin, koyu panel; ayırıcı çizgi `#526075`)
-      ├─ SuggestedUpgrade (UI_Panel_Card, h=176; GDD: "en ucuz yükseltme" → Garaj kartı şablonu kompakt; BuyBtn burada da satın alabilir; **tek öneri**) ✔
-      └─ Footer (anchor 0,0–1,0, h=200)
-         └─ AgainBtn (UI_Btn_Primary 720×160 pivot 0.5,0 y=24, ana CTA) ✔ "TEKRAR FIRLAT"
-         └─ GarageLink (text-button 96 yükseklik, ikincil: "GARAJ") ✔
-```
-Sıralı reveal (stagger 0.15 s): Tier → Distance sayacı → Best/NEW BEST → Satırlar tek tek (coin sayacı tık sesi) → Öneri kartı → CTA. **Atlama**: ekrana dokun = tüm tweenleri bitir. CTA, ilk 0.6 s'de bile **aktif** olmalı (tur-arası hız hedefi 10 sn).
-Durumlar AgainBtn: Normal (nabız glow 1.0↔1.03 idle 1.2 s) / Pressed / Disabled yok (her zaman aktif).
+### 3.7 Overlay (`Canvas_Overlay`, order 30)
+- **`TierPopup`:** `UI_Glow_Starburst` + `UI_Banner_*` + TMP; fırlatma anında 0.85 sn görünür (`Driving` üstünde, QA K-5).
+- **`Toast_Banner` (`SafeArea` altında):** Kuyruklu (FIFO `Queue`) bildirim sistemi; aynı karede gelen Milestone (`+250`) ve Bölge/Reklam toast'ları üst üste binmeden sırayla (her biri 1.4 sn) gösterilir (QA Y-4).
+- **`IMG_ScreenFade`:** SafeArea dışında tam ekran `#12161D`; yalnızca geçiş sırasında `SetActive(true)` yapılır, bitince `SetActive(false)` (QA Y-6).
 
-### 3.7 Toast / Overlay (`Canvas_Overlay`, order 30)
-Toast prefab (UI_Pill_Badge, anchor 0.5,0.75), havuzlu (≤3). Fade ekran geçişi: tam ekran siyah-mavi `#12161D` Image + CanvasGroup (0.2 s out / 0.2 s in), `blocksRaycasts` geçiş süresince true.
-
+---
 ## 4. Ekran Geçişleri (özet)
 | Geçiş | Animasyon | Süre | Not |
 |---|---|---|---|
-| Garaj → Şarj | UpgradePanel aşağı kayar + TopBar yukarı çıkar, HUD fade-in | 0.3 s | Kamera oyunda |
-| Şarj → Sürüş | ChargeGroup scale-out 0.9+fade, DriveGroup fade-in; TierPopup | 0.25 s | |
-| Sürüş → Sonuç | Dimmer fade + Panel slide-up; HUD DriveGroup kapanır | 0.45 s | "kısa sessizlik" GDD |
-| Sonuç → Şarj (tekrar) | Panel slide-down, hızlı | 0.25 s | tek dokunuş |
-| Menü açma/kapama | Panel scale 0.9→1 + alfa (EaseOutBack) / ters EaseInQuad | 0.2 / 0.15 s | |
+| Garaj → Şarj | UpgradePanel aşağı + TopBar yukarı, ChargeHUD fade-in | 0.30 s | Kamera araca anında snap |
+| Şarj → Sürüş | ChargeHUD kapanır, DrivingHUD açılır; `TierPopup` Overlay'de 0.85 s | 0.25 s | |
+| Sürüş → Sonuç | Dimmer fade + Panel slide-up (EaseOutBack) | 0.45 s | "kısa sessizlik" (GDD) |
+| Sonuç → Şarj | Panel slide-down, hızlı geçiş | 0.25 s | Tek dokunuş |
+| Duraklat / Ayarlar | Panel scale 0.9→1 + alfa (EaseOutBack) | 0.20 s | `unscaledDeltaTime` |
 
-## 5. Açık Sorular / Çakışmalar
-1. **GDD kapsam dışı vs Art Bible kiti:** `ICON_VideoAd`, `UI_Btn_Action_Yellow` ("EXTRA FUEL") reklam/IAP gerektirir; GDD §8'e göre **MVP'de yok** → UI'a koymadım.
-2. **Nitro refill:** `economy.nitroRefillBaseCost` var ama GDD'de refill UX'i tanımlı değil. Önerim: `NitroBtn` 0 şarjda "Dark" durumda ve (varsa) küçük coin etiketiyle refill; onay sürüş ortasında akışı bozar → **onayı game-design vermeli**.
-3. **Yön:** Portrait varsayıldı; landscape tercih edilirse HUD/ergonomi tablosu yeniden çizilir.
-4. Eksik asset (Art Bible'da yok, 2D Artist'ten istenecek): `ICON_Gear`, `ICON_Pause`, tier başlık sprite'ları (listede P0 var), glow sprite, 9-slice `UI_Toggle`. Yeni renk önerilmedi.
-5. Lokalizasyon: TR/EN; "END RUN HERE" GDD metni korunmalı (kısaltma yok).
+---
+## 5. Çözülen Çakışmalar & Kalan Bağımlılıklar
+- **Çözüldü (Y-5 — Extra Fuel):** GDD §4.4 & §8 doğrultusunda MVP kapsamına alındı ve §3.4'e eklendi.
+- **Çözüldü (Y-5 — Nitro Refill):** GDD §4.2 doğrultusunda tek slotta onaysız tek dokunuş + 0.6 sn grace period + Lv.0 gizli kuralı eklendi.
+- **Çözüldü (K-4 — Garaj Settings):** `PF_Modal_Pause` bağlam duyarlı (`PauseMode` / `SettingsMode`) olarak tanımlandı.
+- **Çözüldü (Y-5 — CoinBadge):** Sürüş HUD'ında Nitro Refill bakiye görünürlüğü için korunmasına karar verildi.
+- **Teslim Edildi (2D Art):** `ICON_Gear`, `ICON_Pause`, 4 Tier Banner, `UI_Glow_Soft`, `UI_Glow_Starburst`, `UI_Toggle_Track`, `UI_Toggle_Knob` üretildi ve `Assets/Art/UI/` içine eklendi.
+- **Açık (Playtest):** Extra Fuel butonu üstündeki opsiyonel kalan mesafe/geri sayım rozeti playtest sonrası değerlendirilecek (GDD §4.4).
+
+---
+## 6. Lokalizasyon Anahtar Tablosu (TR / EN — QA Y-5)
+
+Tüm UI metinleri aşağıdaki anahtarlar üzerinden okunur. Parametreler `string.Format` / TMP argümanıyla yerleştirilir.
+
+| Anahtar | EN | TR | Kullanım / Not |
+|---|---|---|---|
+| `ui.common.meters` | `{0} m` | `{0} m` | Mesafe formatı |
+| `ui.common.max` | `MAX` | `MAKS` | Son seviye yükseltme butonu |
+| `ui.common.level_fmt` | `Lv. {0}/{1}` | `Sv. {0}/{1}` | Yükseltme kartı seviye |
+| `ui.garage.title` | `UPGRADES` | `YÜKSELTMELER` | Garaj panel başlığı |
+| `ui.garage.tab_passive` | `UPGRADES` | `GELİŞTİR` | Pasif sekmesi |
+| `ui.garage.tab_equipment` | `EQUIPMENT` | `EKİPMAN` | Ekipman sekmesi |
+| `ui.garage.launch` | `LAUNCH!` | `FIRLAT!` | Ana başlatma CTA'sı |
+| `ui.upgrade.fuel.name` | `Fuel Tank` | `Yakıt Deposu` | Pasif #1 |
+| `ui.upgrade.fuel.effect` | `+{0:0.0}s Fuel` | `+{0:0.0} sn Yakıt` | Efekt satırı |
+| `ui.upgrade.speed.name` | `Top Speed` | `Maks. Hız` | Pasif #2 |
+| `ui.upgrade.speed.effect` | `+{0}% Speed` | `+{0}% Hız` | Efekt satırı |
+| `ui.upgrade.income.name` | `Coin Income` | `Para Geliri` | Pasif #3 |
+| `ui.upgrade.income.effect` | `+{0}% Coins` | `+{0}% Altın` | Efekt satırı |
+| `ui.upgrade.launch.name` | `Launch Zone` | `Fırlatma Alanı` | Pasif #4 |
+| `ui.upgrade.launch.effect` | `+{0}% Green` | `+{0}% Yeşil` | Efekt satırı |
+| `ui.upgrade.wings.name` | `Glider Wings` | `Süzülme Kanadı` | Ekipman #1 |
+| `ui.upgrade.wings.effect` | `-{0}% Air Gravity` | `-{0}% Hava Çekimi` | Efekt satırı |
+| `ui.upgrade.big_tires.name` | `Big Tires` | `Büyük Lastik` | Ekipman #2 |
+| `ui.upgrade.big_tires.effect` | `+{0}% Bounce` | `+{0}% Sekme` | Efekt satırı |
+| `ui.upgrade.nitro.name` | `Nitro Boost` | `Nitro Takviye` | Ekipman #3 |
+| `ui.upgrade.nitro.effect` | `{0}x Charge • {1:0.0}s` | `{0}x Şarj • {1:0.0} sn` | Efekt satırı |
+| `ui.charge.hint` | `Keep the gauge in the green zone!` | `Göstergeyi yeşil bölgede tut!` | Yalnızca ilk 3 tur |
+| `ui.tier.weak` | `WEAK` | `ZAYIF` | Fırlatma tier |
+| `ui.tier.good` | `GOOD!` | `İYİ!` | Fırlatma tier |
+| `ui.tier.great` | `GREAT!` | `HARİKA!` | Fırlatma tier |
+| `ui.tier.perfect` | `PERFECT!` | `MÜKEMMEL!` | Fırlatma tier |
+| `ui.hud.end_run` | `END RUN HERE` | `END RUN HERE` | **GDD kuralı:** Kısaltılmaz; TR'de marka/kural gereği korunur (isteğe bağlı TR: `TURU BİTİR`) |
+| `ui.hud.nitro` | `NITRO` | `NİTRO` | Nitro butonu |
+| `ui.hud.refill` | `REFILL` | `DOLDUR` | Nitro yenileme durumu |
+| `ui.hud.extra_fuel` | `EXTRA FUEL` | `EK YAKIT` | Ödüllü reklam butonu |
+| `ui.hud.ad_reward_toast` | `+{0:0.#}s FUEL!` | `+{0:0.#} sn YAKIT!` | Reklam ödül bildirimi |
+| `ui.hud.ad_unavailable` | `No Ad Available` | `Reklam Yok` | Reklam yüklenmez/iptal |
+| `ui.zone.meadow` | `~ Sunny Meadow ~` | `~ Güneşli Çayır ~` | Bölge 1 (0 m) |
+| `ui.zone.desert` | `~ Sunny Desert ~` | `~ Güneşli Çöl ~` | Bölge 2 (1000 m) |
+| `ui.zone.snow` | `~ Snowy Peaks ~` | `~ Karlı Zirveler ~` | Bölge 3 (2200 m) |
+| `ui.toast.milestone` | `MILESTONE {0}m! +{1}` | `HEDEF {0}m! +{1}` | Kilometre taşı bildirimi |
+| `ui.pause.title` | `PAUSED` | `DURAKLATILDI` | PauseMode başlığı |
+| `ui.settings.title` | `SETTINGS` | `AYARLAR` | SettingsMode başlığı |
+| `ui.pause.resume` | `RESUME` | `DEVAM` | PauseMode birincil |
+| `ui.settings.close` | `CLOSE` | `KAPAT` | SettingsMode birincil |
+| `ui.pause.restart` | `RESTART` | `TEKRAR` | PauseMode |
+| `ui.pause.garage` | `GARAGE` | `GARAJ` | PauseMode & Sonuç |
+| `ui.settings.sound` | `SOUND` | `SES` | Toggle etiketi |
+| `ui.settings.haptics` | `HAPTICS` | `TİTREŞİM` | Toggle etiketi |
+| `ui.results.new_best` | `NEW BEST!` | `YENİ REKOR!` | Rekor rozeti |
+| `ui.results.best_fmt` | `BEST {0} m` | `EN İYİ {0} m` | BestRow referansı |
+| `ui.results.row_distance` | `Distance` | `Mesafe` | Gelir satırı 1 |
+| `ui.results.row_pickups` | `Coins Collected` | `Toplanan Altın` | Gelir satırı 2 |
+| `ui.results.row_bonus` | `Milestone Bonus` | `Hedef Bonusu` | Gelir satırı 3 (0 ise gizli) |
+| `ui.results.row_total` | `TOTAL EARNED` | `TOPLAM KAZANÇ` | Toplam satırı |
+| `ui.results.launch_again` | `LAUNCH AGAIN!` | `TEKRAR FIRLAT!` | Baskın ana CTA |

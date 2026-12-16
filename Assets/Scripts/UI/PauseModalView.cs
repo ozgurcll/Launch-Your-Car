@@ -1,5 +1,5 @@
+using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using LaunchYourCar.Economy;
 using LaunchYourCar.Events;
@@ -15,12 +15,22 @@ namespace LaunchYourCar.UI
         [SerializeField] private UIRequestEventsSO uiRequests;
 
         [Header("Controls")]
+        [SerializeField] private TMP_Text titleText;
         [SerializeField] private Button resumeButton;
+        [SerializeField] private TMP_Text resumeLabelText;
         [SerializeField] private Button restartButton;
         [SerializeField] private Button garageButton;
         [SerializeField] private Button dimmerButton;
         [SerializeField] private Toggle soundToggle;
         [SerializeField] private Toggle hapticsToggle;
+
+        public void ConfigureMode(bool settingsOnly)
+        {
+            if (titleText != null) titleText.SetText(settingsOnly ? "SETTINGS" : "PAUSED");
+            if (resumeLabelText != null) resumeLabelText.SetText(settingsOnly ? "CLOSE" : "RESUME");
+            if (restartButton != null) restartButton.gameObject.SetActive(!settingsOnly);
+            if (garageButton != null) garageButton.gameObject.SetActive(!settingsOnly);
+        }
 
         private void OnEnable()
         {

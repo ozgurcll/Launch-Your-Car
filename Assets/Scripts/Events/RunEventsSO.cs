@@ -9,6 +9,8 @@ namespace LaunchYourCar.Events
     {
         public event Action<GamePhase> PhaseChanged;
         public event Action<bool> PauseStateChanged;
+        public event Action<bool> SettingsModalStateChanged;
+        public event Action<float, float> SlowMoRequested;
 
         // (needle01, timeRemaining, isInGreenZone, isInRedZone, isHolding)
         public event Action<float, float, bool, bool, bool> ChargeUpdated;
@@ -27,11 +29,16 @@ namespace LaunchYourCar.Events
         public event Action<float> FuelPickedUp;
         public event Action<float> CameraShakeRequested;
         public event Action<float, float> RampLaunched;
+        public event Action<float> CarLanded;
+        public event Action<string> ObstacleHit;
+        public event Action<bool> BoostActivated;
 
         public event Action<RunResult> RunEnded;
 
         public void RaisePhaseChanged(GamePhase phase) => PhaseChanged?.Invoke(phase);
         public void RaisePauseStateChanged(bool isPaused) => PauseStateChanged?.Invoke(isPaused);
+        public void RaiseSettingsModalStateChanged(bool isOpen) => SettingsModalStateChanged?.Invoke(isOpen);
+        public void RaiseSlowMoRequested(float scale, float durationSeconds) => SlowMoRequested?.Invoke(scale, durationSeconds);
         public void RaiseChargeUpdated(float needle01, float timeLeft, bool inGreen, bool inRed, bool holding)
             => ChargeUpdated?.Invoke(needle01, timeLeft, inGreen, inRed, holding);
         public void RaiseLaunchExecuted(LaunchOutcome outcome) => LaunchExecuted?.Invoke(outcome);
@@ -47,6 +54,9 @@ namespace LaunchYourCar.Events
         public void RaiseFuelPickedUp(float seconds) => FuelPickedUp?.Invoke(seconds);
         public void RaiseCameraShakeRequested(float trauma) => CameraShakeRequested?.Invoke(trauma);
         public void RaiseRampLaunched(float angleDegrees, float speedMultiplier) => RampLaunched?.Invoke(angleDegrees, speedMultiplier);
+        public void RaiseCarLanded(float impactSpeed) => CarLanded?.Invoke(impactSpeed);
+        public void RaiseObstacleHit(string objectId) => ObstacleHit?.Invoke(objectId);
+        public void RaiseBoostActivated(bool isLaunchStation) => BoostActivated?.Invoke(isLaunchStation);
         public void RaiseRunEnded(RunResult result) => RunEnded?.Invoke(result);
     }
 }

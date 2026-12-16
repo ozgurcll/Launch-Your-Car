@@ -65,7 +65,8 @@ namespace LaunchYourCar.UI
 
             if (descText != null)
             {
-                descText.SetText("Lv. {0}/{1}", info.Level, info.MaxLevel);
+                string effect = FormatEffectLabel(info);
+                descText.text = $"Lv. {info.Level}/{info.MaxLevel}  •  {effect}";
             }
 
             if (buyButton != null)
@@ -104,6 +105,21 @@ namespace LaunchYourCar.UI
             float t = 1f - (_punchTimer / 0.2f);
             float scale = 1f + Mathf.Sin(t * Mathf.PI) * 0.06f;
             transform.localScale = _baseScale * scale;
+        }
+
+        private static string FormatEffectLabel(UpgradeDisplayInfo info)
+        {
+            return info.StatType switch
+            {
+                Core.UpgradeStatType.FuelSeconds => $"+{info.PerLevelValue:0.0}s Fuel",
+                Core.UpgradeStatType.MaxSpeed => $"+{info.PerLevelValue * 100f:0}% Speed",
+                Core.UpgradeStatType.CoinMultiplier => $"+{info.PerLevelValue * 100f:0}% Coins",
+                Core.UpgradeStatType.LaunchGreenWidth => $"+{info.PerLevelValue * 100f:0}% Green",
+                Core.UpgradeStatType.AirGravityReduction => $"-{info.PerLevelValue * 100f:0}% Glide",
+                Core.UpgradeStatType.BounceAndLanding => $"+{info.PerLevelValue * 100f:0}% Bounce",
+                Core.UpgradeStatType.Nitro => $"+{info.PerLevelValue:0.00}s Nitro",
+                _ => $"+{info.PerLevelValue:0.##}"
+            };
         }
 
         private void HandleBuyClick()

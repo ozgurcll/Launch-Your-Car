@@ -9,11 +9,15 @@ namespace LaunchYourCar.Input
 {
     public class GameplayInputReader : MonoBehaviour
     {
-        [Header("Touch / Drag Tuning")]
-        [SerializeField, Min(10f)] private float dragPixelsForFullSteer = 140f;
-        [SerializeField, Min(0.05f)] private float doubleTapMaxInterval = 0.30f;
-        [SerializeField, Min(20f)] private float swipeUpMinPixels = 90f;
+        [Header("Resolution-Normalized Touch / Drag Tuning (QA Y-8)")]
+        [SerializeField, Range(0.05f, 0.5f)] private float dragWidthRatioForFullSteer = 0.16f;
+        [SerializeField, Range(0.03f, 0.25f)] private float swipeUpHeightRatio = 0.06f;
         [SerializeField, Range(0.5f, 4f)] private float swipeUpVerticalRatio = 1.5f;
+
+        [Header("Double-Tap Nitro Guard")]
+        [SerializeField, Min(0.05f)] private float doubleTapMaxInterval = 0.30f;
+        [SerializeField, Range(0.03f, 0.25f)] private float doubleTapMaxDistanceWidthRatio = 0.14f;
+        [SerializeField, Min(0.05f)] private float maxTapHoldDuration = 0.22f;
 
         [Header("Optional Charge Raycast")]
         [SerializeField] private bool requireCarHitForCharge;
@@ -24,12 +28,15 @@ namespace LaunchYourCar.Input
         public event Action NitroGestureTriggered;
 
         private bool _pointerActive;
-        private bool _pointerStartedOverUI;
         private int _activeTouchId = -1;
         private Vector2 _pointerStartPos;
         private Vector2 _lastPointerPos;
+        private float _pointerPressTime;
+        private float _pointerMaxMoveSqr;
         private bool _swipeUpConsumedThisPress;
-        private float _lastTapTime = -10f;
+
+        private float _lastTapReleaseTime = -10f;
+        private Vector2 _lastTapPos;
         private UnityEngine.Camera _mainCamera;
 
         private void OnEnable()
@@ -41,6 +48,16 @@ namespace LaunchYourCar.Input
         {
             EnhancedTouchSupport.Disable();
             ResetPointerState();
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) ResetPointerState();
+        }
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus) ResetPointerState();
         }
 
         private void Update()
@@ -113,7 +130,7 @@ namespace LaunchYourCar.Input
 
                 case UnityEngine.InputSystem.TouchPhase.Ended:
                 case UnityEngine.InputSystem.TouchPhase.Canceled:
-                    EndPointer();
+                    EndPointer(t.screenPosition, t.phase == UnityEngine.InputSystem.TouchPhase.Ended);
                     break;
             }
 
@@ -136,14 +153,13 @@ namespace LaunchYourCar.Input
             }
             else if (mouse.leftButton.wasReleasedThisFrame)
             {
-                EndPointer();
+                EndPointer(pos, true);
             }
         }
 
         private void BeginPointer(Vector2 screenPos, int pointerId)
         {
-            _pointerStartedOverUI = IsPointerOverUI(pointerId);
-            if (_pointerStartedOverUI)
+            if (IsPointerOverUI(pointerId))
             {
                 _pointerActive = false;
                 IsHolding = false;
@@ -154,21 +170,12 @@ namespace LaunchYourCar.Input
             _pointerActive = true;
             _pointerStartPos = screenPos;
             _lastPointerPos = screenPos;
+            _pointerPressTime = Time.unscaledTime;
+            _pointerMaxMoveSqr = 0f;
             _swipeUpConsumedThisPress = false;
             SteerInput = 0f;
 
             IsHolding = !requireCarHitForCharge || HitCar(screenPos);
-
-            float now = Time.unscaledTime;
-            if (now - _lastTapTime <= doubleTapMaxInterval)
-            {
-                _lastTapTime = -10f;
-                NitroGestureTriggered?.Invoke();
-            }
-            else
-            {
-                _lastTapTime = now;
-            }
         }
 
         private void ContinuePointer(Vector2 screenPos)
@@ -176,16 +183,21 @@ namespace LaunchYourCar.Input
             if (!_pointerActive) return;
 
             Vector2 totalDelta = screenPos - _pointerStartPos;
+            float sqrMag = totalDelta.sqrMagnitude;
+            if (sqrMag > _pointerMaxMoveSqr) _pointerMaxMoveSqr = sqrMag;
+
             float deltaX = screenPos.x - _lastPointerPos.x;
             _lastPointerPos = screenPos;
 
-            // Blend direct offset from press anchor with active drag movement for responsive one-handed steering.
-            float normalizedOffset = Mathf.Clamp(totalDelta.x / dragPixelsForFullSteer, -1f, 1f);
-            float normalizedStep = Mathf.Clamp(deltaX / (dragPixelsForFullSteer * 0.25f), -1f, 1f);
+            float dragFullPx = Mathf.Max(40f, Screen.width * dragWidthRatioForFullSteer);
+            float swipeUpPx = Mathf.Max(36f, Screen.height * swipeUpHeightRatio);
+
+            float normalizedOffset = Mathf.Clamp(totalDelta.x / dragFullPx, -1f, 1f);
+            float normalizedStep = Mathf.Clamp(deltaX / (dragFullPx * 0.25f), -1f, 1f);
             SteerInput = Mathf.Clamp(normalizedOffset * 0.75f + normalizedStep * 0.25f, -1f, 1f);
 
             if (!_swipeUpConsumedThisPress &&
-                totalDelta.y >= swipeUpMinPixels &&
+                totalDelta.y >= swipeUpPx &&
                 totalDelta.y >= Mathf.Abs(totalDelta.x) * swipeUpVerticalRatio)
             {
                 _swipeUpConsumedThisPress = true;
@@ -193,22 +205,47 @@ namespace LaunchYourCar.Input
             }
         }
 
-        private void EndPointer()
+        private void EndPointer(Vector2 screenPos, bool completedNormally)
         {
+            if (_pointerActive && completedNormally)
+            {
+                float now = Time.unscaledTime;
+                float holdDur = now - _pointerPressTime;
+                float maxDistPx = Mathf.Max(32f, Screen.width * doubleTapMaxDistanceWidthRatio);
+                float maxDistSqr = maxDistPx * maxDistPx;
+
+                // Only count brief, stationary taps in the same screen area so left/right steering never misfires nitro (QA Y-8 / E-04).
+                bool wasShortTap = holdDur <= maxTapHoldDuration && _pointerMaxMoveSqr <= maxDistSqr * 0.25f;
+                if (wasShortTap)
+                {
+                    bool closeInTime = (now - _lastTapReleaseTime) <= doubleTapMaxInterval;
+                    bool closeInSpace = (screenPos - _lastTapPos).sqrMagnitude <= maxDistSqr;
+                    if (closeInTime && closeInSpace)
+                    {
+                        _lastTapReleaseTime = -10f;
+                        NitroGestureTriggered?.Invoke();
+                    }
+                    else
+                    {
+                        _lastTapReleaseTime = now;
+                        _lastTapPos = screenPos;
+                    }
+                }
+            }
+
             ResetPointerState();
         }
 
         private void ResetPointerState()
         {
             _pointerActive = false;
-            _pointerStartedOverUI = false;
             _activeTouchId = -1;
             _swipeUpConsumedThisPress = false;
             IsHolding = false;
             SteerInput = 0f;
         }
 
-        private bool IsPointerOverUI(int pointerId)
+        private static bool IsPointerOverUI(int pointerId)
         {
             EventSystem es = EventSystem.current;
             if (es == null) return false;

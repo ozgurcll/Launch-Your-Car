@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -16,16 +17,29 @@ namespace LaunchYourCar.UI
         [SerializeField] private GameObject garageScreen;
         [SerializeField] private GameObject chargeHud;
         [SerializeField] private GameObject drivingHud;
-        [SerializeField] private GameObject pauseModal;
+        [SerializeField] private PauseModalView pauseModal;
         [SerializeField] private ResultsModalView resultsModal;
 
-        [Header("Overlay")]
+        [Header("Overlay — Fade & Toast")]
         [SerializeField] private Image screenFadeImage;
         [SerializeField] private GameObject toastRoot;
         [SerializeField] private TMP_Text toastText;
         [SerializeField] private float toastDuration = 1.6f;
 
+        [Header("Overlay — Launch Tier Popup (QA K-5)")]
+        [SerializeField] private GameObject tierPopupRoot;
+        [SerializeField] private Image tierBannerImage;
+        [SerializeField] private TMP_Text tierLabelText;
+        [SerializeField] private Transform tierStarburstTransform;
+        [SerializeField] private Sprite weakBannerSprite;
+        [SerializeField] private Sprite goodBannerSprite;
+        [SerializeField] private Sprite greatBannerSprite;
+        [SerializeField] private Sprite perfectBannerSprite;
+        [SerializeField] private float tierPopupDuration = 0.85f;
+
+        private readonly Queue<string> _toastQueue = new Queue<string>(8);
         private float _toastTimer;
+        private float _tierPopupTimer;
         private float _fadeAlpha;
         private bool _fading;
 
@@ -35,12 +49,14 @@ namespace LaunchYourCar.UI
             {
                 runEvents.PhaseChanged += HandlePhaseChanged;
                 runEvents.PauseStateChanged += HandlePauseChanged;
+                runEvents.SettingsModalStateChanged += HandleSettingsModalChanged;
+                runEvents.LaunchExecuted += HandleLaunchExecuted;
                 runEvents.RunEnded += HandleRunEnded;
             }
 
             if (economyEvents != null)
             {
-                economyEvents.ToastRequested += ShowToast;
+                economyEvents.ToastRequested += EnqueueToast;
             }
         }
 
@@ -50,12 +66,14 @@ namespace LaunchYourCar.UI
             {
                 runEvents.PhaseChanged -= HandlePhaseChanged;
                 runEvents.PauseStateChanged -= HandlePauseChanged;
+                runEvents.SettingsModalStateChanged -= HandleSettingsModalChanged;
+                runEvents.LaunchExecuted -= HandleLaunchExecuted;
                 runEvents.RunEnded -= HandleRunEnded;
             }
 
             if (economyEvents != null)
             {
-                economyEvents.ToastRequested -= ShowToast;
+                economyEvents.ToastRequested -= EnqueueToast;
             }
         }
 
@@ -67,21 +85,44 @@ namespace LaunchYourCar.UI
                 c.a = 0f;
                 screenFadeImage.color = c;
                 screenFadeImage.raycastTarget = false;
+                screenFadeImage.gameObject.SetActive(false);
             }
 
             if (toastRoot != null) toastRoot.SetActive(false);
+            if (tierPopupRoot != null) tierPopupRoot.SetActive(false);
         }
 
         private void Update()
         {
             float dt = Time.unscaledDeltaTime;
 
-            if (_toastTimer > 0f && toastRoot != null)
+            if (_toastTimer > 0f)
             {
                 _toastTimer -= dt;
                 if (_toastTimer <= 0f)
                 {
-                    toastRoot.SetActive(false);
+                    if (_toastQueue.Count > 0)
+                    {
+                        ShowToastImmediate(_toastQueue.Dequeue());
+                    }
+                    else if (toastRoot != null)
+                    {
+                        toastRoot.SetActive(false);
+                    }
+                }
+            }
+
+            if (_tierPopupTimer > 0f && tierPopupRoot != null)
+            {
+                _tierPopupTimer -= dt;
+                if (tierStarburstTransform != null)
+                {
+                    tierStarburstTransform.Rotate(0f, 0f, 90f * dt);
+                }
+
+                if (_tierPopupTimer <= 0f)
+                {
+                    tierPopupRoot.SetActive(false);
                 }
             }
 
@@ -95,6 +136,7 @@ namespace LaunchYourCar.UI
                 {
                     _fading = false;
                     screenFadeImage.raycastTarget = false;
+                    screenFadeImage.gameObject.SetActive(false);
                 }
             }
         }
@@ -107,45 +149,117 @@ namespace LaunchYourCar.UI
 
             if (resultsModal != null)
             {
-                resultsModal.gameObject.SetActive(phase == GamePhase.Results);
+                SetActiveSafe(resultsModal.gameObject, phase == GamePhase.Results);
             }
 
             if (pauseModal != null)
             {
-                pauseModal.SetActive(false);
+                SetActiveSafe(pauseModal.gameObject, false);
             }
 
-            if (phase == GamePhase.Charging || phase == GamePhase.Garage)
+            if (phase == GamePhase.Garage || phase == GamePhase.Charging)
             {
+                if (tierPopupRoot != null) tierPopupRoot.SetActive(false);
+                _tierPopupTimer = 0f;
                 TriggerQuickFadeIn();
             }
         }
 
         private void HandlePauseChanged(bool isPaused)
         {
-            SetActiveSafe(pauseModal, isPaused);
+            if (pauseModal == null) return;
+            if (isPaused)
+            {
+                pauseModal.ConfigureMode(settingsOnly: false);
+                SetActiveSafe(pauseModal.gameObject, true);
+            }
+            else
+            {
+                SetActiveSafe(pauseModal.gameObject, false);
+            }
+        }
+
+        private void HandleSettingsModalChanged(bool isOpen)
+        {
+            if (pauseModal == null) return;
+            if (isOpen)
+            {
+                pauseModal.ConfigureMode(settingsOnly: true);
+                SetActiveSafe(pauseModal.gameObject, true);
+            }
+            else
+            {
+                SetActiveSafe(pauseModal.gameObject, false);
+            }
+        }
+
+        private void HandleLaunchExecuted(LaunchOutcome outcome)
+        {
+            if (tierPopupRoot == null) return;
+
+            tierPopupRoot.SetActive(true);
+            _tierPopupTimer = tierPopupDuration;
+
+            if (tierBannerImage != null)
+            {
+                tierBannerImage.sprite = outcome.Tier switch
+                {
+                    LaunchTier.Weak => weakBannerSprite,
+                    LaunchTier.Good => goodBannerSprite,
+                    LaunchTier.Great => greatBannerSprite,
+                    LaunchTier.Perfect => perfectBannerSprite,
+                    _ => goodBannerSprite
+                };
+            }
+
+            if (tierLabelText != null)
+            {
+                string label = outcome.Tier switch
+                {
+                    LaunchTier.Weak => "WEAK",
+                    LaunchTier.Good => "GOOD!",
+                    LaunchTier.Great => "GREAT!",
+                    LaunchTier.Perfect => "PERFECT!",
+                    _ => "GO!"
+                };
+                tierLabelText.SetText(label);
+            }
         }
 
         private void HandleRunEnded(RunResult result)
         {
             if (resultsModal != null)
             {
-                resultsModal.gameObject.SetActive(true);
+                SetActiveSafe(resultsModal.gameObject, true);
                 resultsModal.PresentResult(result);
             }
         }
 
-        private void ShowToast(string message)
+        private void EnqueueToast(string message)
         {
             if (toastRoot == null || toastText == null || string.IsNullOrEmpty(message)) return;
+
+            if (_toastTimer > 0f)
+            {
+                _toastQueue.Enqueue(message);
+            }
+            else
+            {
+                ShowToastImmediate(message);
+            }
+        }
+
+        private void ShowToastImmediate(string message)
+        {
             toastRoot.SetActive(true);
-            toastText.SetText(message);
+            toastText.text = message;
             _toastTimer = toastDuration;
         }
 
         private void TriggerQuickFadeIn()
         {
             if (screenFadeImage == null) return;
+            screenFadeImage.gameObject.SetActive(true);
             _fadeAlpha = 0.65f;
             _fading = true;
             Color c = screenFadeImage.color;

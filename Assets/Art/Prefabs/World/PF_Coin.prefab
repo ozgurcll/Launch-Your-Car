@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 3579339224111954178}
   - component: {fileID: 8201551990723112449}
   - component: {fileID: 2773525325677019122}
+  - component: {fileID: 3016117972904641726}
   m_Layer: 0
   m_Name: PF_Coin
   m_TagString: Untagged
@@ -112,3 +113,21 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.55
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &3016117972904641726
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2677666605985514339}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83ce78efe1f864b9ba26c86b2e8c5e1e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.World.WorldInteractable
+  objectId: coin
+  pickupSpinSpeed: 120
+  obstacleKnockSpeed: 18
+  staticShakeDuration: 0.22
+  staticShakeAmplitude: 0.14
+  impactVfx: {fileID: 0}

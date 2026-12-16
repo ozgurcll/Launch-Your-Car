@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 7045439029844759021}
   - component: {fileID: 1387913535664956573}
   - component: {fileID: 773281305672517955}
+  - component: {fileID: 7772661475287861507}
   m_Layer: 0
   m_Name: PF_FuelCan
   m_TagString: Untagged
@@ -112,3 +113,21 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.65
   m_Center: {x: 0, y: 0.024999991, z: 0}
+--- !u!114 &7772661475287861507
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3626583881211369999}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83ce78efe1f864b9ba26c86b2e8c5e1e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.World.WorldInteractable
+  objectId: fuel_can
+  pickupSpinSpeed: 120
+  obstacleKnockSpeed: 18
+  staticShakeDuration: 0.22
+  staticShakeAmplitude: 0.14
+  impactVfx: {fileID: 0}

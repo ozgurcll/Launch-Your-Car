@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb6861d1fec284d5fbae072ae9bde653, type: 3}
+  m_Name: ChargeConfig
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Data.ChargeConfigSO
+  durationSeconds: 3.75
+  needleRiseRate: 0.55
+  needleFallRate: 0.8
+  greenZoneMin: 0.55
+  greenZoneBaseWidth: 0.2
+  greenZoneMaxWidth: 0.35
+  hintRunCount: 3
+  tiers:
+  - tier: 0
+    minQuality: 0
+    speedMultiplier: 0.85
+  - tier: 1
+    minQuality: 0.25
+    speedMultiplier: 1
+  - tier: 2
+    minQuality: 0.6
+    speedMultiplier: 1.15
+  - tier: 3
+    minQuality: 0.9
+    speedMultiplier: 1.3

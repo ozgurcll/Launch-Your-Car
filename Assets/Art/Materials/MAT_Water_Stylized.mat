@@ -28,7 +28,7 @@ Material:
     - _WaveScale: 0.08
     - _WaveSpeed: 0.8
     m_Colors:
-    - _DeepColor: {r: 0.16862746, g: 0.7137255, b: 0.92156863, a: 1}
-    - _ShallowColor: {r: 0.35686275, g: 0.8862745, b: 1, a: 1}
+    - _DeepColor: {r: 0.28235295, g: 0.6627451, b: 0.8392157, a: 1}
+    - _ShallowColor: {r: 0.40392157, g: 0.7372549, b: 0.8901961, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

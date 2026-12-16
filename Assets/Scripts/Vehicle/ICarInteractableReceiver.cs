@@ -2,7 +2,7 @@ namespace LaunchYourCar.Vehicle
 {
     public interface ICarInteractableReceiver
     {
-        void ApplyObstacleSlowdown(float speedLossPercent);
+        void ApplyObstacleSlowdown(float speedLossPercent, string objectId = null);
         void ApplyRampLaunch(float angleDegrees, float speedMultiplier);
         void ApplyBoost(float speedMultiplier, float durationSeconds, bool consumesFuel);
         void ApplyLaunchStation(float speedMultiplier, float durationSeconds, float launchAngleDegrees);

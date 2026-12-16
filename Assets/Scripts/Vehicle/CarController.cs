@@ -76,6 +76,15 @@ namespace LaunchYourCar.Vehicle
         public bool IsBoosting => _nitroTimer > 0f || _padBoostTimer > 0f;
         public float SteerValue => _steerCached;
         public PlayerStats ActiveStats => _stats;
+        public int CurrentDistanceMeters => Mathf.Max(0, _lastPublishedDistance);
+        public float NormalizedFuel01 => _maxFuel > 0.01f ? Mathf.Clamp01(_fuelRemaining / _maxFuel) : 0f;
+        public float FuelRemainingSeconds => _fuelRemaining;
+        public int NitroCharges => _nitroCharges;
+        public int NitroMaxCharges => _stats.NitroMaxCharges;
+        public bool IsNitroRefillVisible => _refillOfferVisible;
+        public int CurrentNitroRefillCost => economyConfig != null ? economyConfig.GetNitroRefillCost(_nitroRefillsUsed) : 0;
+        public bool IsExtraFuelOfferVisible => _adOfferVisible;
+        public float CurrentExtraFuelSeconds => economyConfig != null ? economyConfig.GetAdReviveFuelSeconds(_adRevivesUsed) : 0f;
 
         private void Awake()
         {
@@ -306,6 +315,11 @@ namespace LaunchYourCar.Vehicle
         private void HandleLanding()
         {
             float impactSpeed = Mathf.Abs(_verticalVelocity);
+            if (impactSpeed > 1.5f)
+            {
+                runEvents?.RaiseCarLanded(impactSpeed);
+            }
+
             float hardThreshold = carConfig != null ? carConfig.HardLandingVelocityThreshold : 8f;
 
             if (impactSpeed >= hardThreshold)
@@ -410,6 +424,7 @@ namespace LaunchYourCar.Vehicle
             _rb.position = startPosition;
             transform.position = startPosition;
             transform.rotation = Quaternion.identity;
+            Physics.SyncTransforms();
 
             runEvents?.RaiseDistanceChanged(0);
             runEvents?.RaiseFuelChanged(1f, _fuelRemaining);
@@ -486,27 +501,27 @@ namespace LaunchYourCar.Vehicle
             }
 
             _adRequestInFlight = true;
-            stateMachine?.SetPaused(true);
+            stateMachine?.SetAdPaused(true);
 
             _adService.ShowRewardedAd(
                 onCompleted: () =>
                 {
+                    if (this == null || !isActiveAndEnabled) return;
                     _adRequestInFlight = false;
-                    stateMachine?.SetPaused(false);
+                    stateMachine?.SetAdPaused(false);
+                    if (_phase != GamePhase.Driving && _phase != GamePhase.RollOut) return;
+
                     float extraSec = economyConfig.GetAdReviveFuelSeconds(_adRevivesUsed);
                     _adRevivesUsed++;
-                    AddFuel(extraSec);
-                    if (_phase == GamePhase.RollOut)
-                    {
-                        stateMachine?.ResumeDrivingFromRollOut();
-                    }
+                    AddFuelInternal(extraSec, allowOverfill: true);
                     economyEvents?.RaiseToastRequested($"+{extraSec:0.0}s FUEL!");
                     UpdateExtraFuelOfferVisibility(_maxFuel > 0.01f ? Mathf.Clamp01(_fuelRemaining / _maxFuel) : 0f);
                 },
                 onFailed: () =>
                 {
+                    if (this == null || !isActiveAndEnabled) return;
                     _adRequestInFlight = false;
-                    stateMachine?.SetPaused(false);
+                    stateMachine?.SetAdPaused(false);
                     economyEvents?.RaiseToastRequested("No ad available");
                 });
         }
@@ -548,11 +563,12 @@ namespace LaunchYourCar.Vehicle
 
         // --- ICarInteractableReceiver ---
 
-        public void ApplyObstacleSlowdown(float speedLossPercent)
+        public void ApplyObstacleSlowdown(float speedLossPercent, string objectId = null)
         {
             float loss = Mathf.Clamp01(speedLossPercent * 0.01f);
             _forwardSpeed *= (1f - loss);
             runEvents?.RaiseCameraShakeRequested(Mathf.Clamp01(loss * 1.4f));
+            runEvents?.RaiseObstacleHit(objectId);
         }
 
         public void ApplyRampLaunch(float angleDegrees, float speedMultiplier)
@@ -577,20 +593,44 @@ namespace LaunchYourCar.Vehicle
             _padBoostConsumesFuel = _padBoostConsumesFuel && consumesFuel;
             _forwardSpeed = Mathf.Max(_forwardSpeed, _stats.MaxSpeed * speedMultiplier * 0.9f);
             runEvents?.RaiseCameraShakeRequested(0.25f);
+            runEvents?.RaiseBoostActivated(false);
         }
 
         public void ApplyLaunchStation(float speedMultiplier, float durationSeconds, float launchAngleDegrees)
         {
-            ApplyBoost(speedMultiplier, durationSeconds, consumesFuel: false);
+            _padBoostSpeedMult = Mathf.Max(_padBoostSpeedMult, speedMultiplier);
+            _padBoostTimer = Mathf.Max(_padBoostTimer, durationSeconds);
+            _padBoostConsumesFuel = false;
+            _forwardSpeed = Mathf.Max(_forwardSpeed, _stats.MaxSpeed * speedMultiplier * 0.9f);
             ApplyRampLaunch(launchAngleDegrees, 1f);
             runEvents?.RaiseCameraShakeRequested(0.55f);
+            runEvents?.RaiseBoostActivated(true);
         }
 
         public void AddFuel(float seconds)
         {
+            AddFuelInternal(seconds, allowOverfill: false);
+        }
+
+        private void AddFuelInternal(float seconds, bool allowOverfill)
+        {
             if (seconds <= 0f) return;
 
-            _fuelRemaining = Mathf.Min(_maxFuel, _fuelRemaining + seconds);
+            _fuelRemaining = allowOverfill
+                ? _fuelRemaining + seconds
+                : Mathf.Min(_maxFuel, _fuelRemaining + seconds);
+
+            if (allowOverfill && _fuelRemaining > _maxFuel)
+            {
+                _maxFuel = _fuelRemaining;
+            }
+
+            // Prevent Roll-Out soft-lock when picking up fuel_can or ad fuel during coasting (QA K-2).
+            if (_phase == GamePhase.RollOut && _fuelRemaining > 0f)
+            {
+                stateMachine?.ResumeDrivingFromRollOut();
+            }
+
             _lastPublishedFuel01 = _maxFuel > 0.01f ? Mathf.Clamp01(_fuelRemaining / _maxFuel) : 0f;
             runEvents?.RaiseFuelChanged(_lastPublishedFuel01, _fuelRemaining);
             runEvents?.RaiseFuelPickedUp(seconds);
