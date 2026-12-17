@@ -33,6 +33,7 @@ namespace LaunchYourCar.Economy
         private int _currentDistanceMeters;
         private int _nextJackpotMeters = 500;
         private LaunchTier _lastLaunchTier = LaunchTier.Good;
+        private float _lastLaunchCoinMult = 1f;
         private bool _runActive;
         private int _lastDoubleEligibleCoins;
         private bool _doubleAdClaimedThisResult;
@@ -89,6 +90,7 @@ namespace LaunchYourCar.Economy
                 _currentDistanceMeters = 0;
                 _nextJackpotMeters = 500;
                 _lastLaunchTier = LaunchTier.Good;
+                _lastLaunchCoinMult = 1f;
                 _pendingMilestones.Clear();
                 _pendingZones.Clear();
                 _lastDoubleEligibleCoins = 0;
@@ -106,6 +108,7 @@ namespace LaunchYourCar.Economy
         private void HandleLaunchExecuted(LaunchOutcome outcome)
         {
             _lastLaunchTier = outcome.Tier;
+            _lastLaunchCoinMult = outcome.CoinMultiplier >= 1f ? outcome.CoinMultiplier : 1f;
         }
 
         private void HandleCoinPickedUp(int baseAmount)
@@ -192,13 +195,17 @@ namespace LaunchYourCar.Economy
             float coinMult = upgradeManager != null ? upgradeManager.CurrentStats.CoinMultiplier : 1f;
             float overdriveMult = zoneCatalog != null ? zoneCatalog.GetOverdriveCoinMultiplier(_currentDistanceMeters) : 1f;
 
-            int distanceCoins = Mathf.FloorToInt(_currentDistanceMeters * coinsPerMeter * coinMult * overdriveMult);
-            int stuntCoins = stuntTracker != null ? stuntTracker.CollectFinalStuntCoins() : 0;
+            float launchCoinMult = _lastLaunchCoinMult >= 1f ? _lastLaunchCoinMult : 1f;
+            int distanceCoins = Mathf.FloorToInt(_currentDistanceMeters * coinsPerMeter * coinMult * overdriveMult * launchCoinMult);
+            int pickupCoins = Mathf.FloorToInt(_pickedCoins * launchCoinMult);
+            int rawStuntCoins = stuntTracker != null ? stuntTracker.CollectFinalStuntCoins() : 0;
+            int stuntCoins = Mathf.FloorToInt(rawStuntCoins * launchCoinMult);
+            // GDD v1.0 §3.1 & §7.1: launchCoinMult applies to Distance + Pickup + Stunt coins, never to Milestones.
             int bonusCoins = stuntCoins + _milestoneCoins;
-            int totalCoins = distanceCoins + _pickedCoins + bonusCoins;
+            int totalCoins = distanceCoins + pickupCoins + bonusCoins;
 
             // GDD v1.0 §7.4: Results 2x Coin Ad doubles distance + pickup + stunt coins (excludes milestones).
-            int eligibleForDouble = distanceCoins + _pickedCoins + stuntCoins;
+            int eligibleForDouble = distanceCoins + pickupCoins + stuntCoins;
             if (economyConfig != null)
             {
                 ResultsDoubleCoinAdSettings cfg = economyConfig.ResultsDoubleCoinAd;
@@ -268,8 +275,9 @@ namespace LaunchYourCar.Economy
                 BestDistanceMeters = newBest,
                 IsNewBest = isNewBest,
                 LaunchTier = _lastLaunchTier,
+                LaunchCoinMultiplier = launchCoinMult,
                 DistanceCoins = distanceCoins,
-                PickupCoins = _pickedCoins,
+                PickupCoins = pickupCoins,
                 StuntCoins = stuntCoins,
                 MilestoneCoins = _milestoneCoins,
                 BonusCoins = bonusCoins,

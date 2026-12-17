@@ -1,6 +1,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using LaunchYourCar.Core;
 using LaunchYourCar.Data;
 using LaunchYourCar.Economy;
 using LaunchYourCar.Events;
@@ -14,6 +15,7 @@ namespace LaunchYourCar.UI
         [SerializeField] private UpgradeManager upgradeManager;
 
         [Header("Events")]
+        [SerializeField] private RunEventsSO runEvents;
         [SerializeField] private UIRequestEventsSO uiRequests;
 
         [Header("Display")]
@@ -25,6 +27,7 @@ namespace LaunchYourCar.UI
         [SerializeField] private TMP_Text resetDescText;
         [SerializeField] private TMP_Text holdLabelText;
         [SerializeField] private Transform starburstTransform;
+        [SerializeField] private RectTransform holdVortexRect;
 
         [Header("Actions")]
         [SerializeField] private Button confirmHoldButton;
@@ -32,12 +35,33 @@ namespace LaunchYourCar.UI
         [SerializeField] private Button cancelButton;
         [SerializeField] private Button dimmerButton;
 
+        private Image _holdVortexImage;
+        private RectTransform _confirmBtnRect;
+        private Vector2 _confirmBtnRestPos;
+        private bool _capturedBtnPos;
+        private float _holdHapticTimer;
+
+        private void Awake()
+        {
+            if (holdVortexRect != null) _holdVortexImage = holdVortexRect.GetComponent<Image>();
+            if (confirmHoldButton != null)
+            {
+                _confirmBtnRect = confirmHoldButton.transform as RectTransform;
+                if (_confirmBtnRect != null)
+                {
+                    _confirmBtnRestPos = _confirmBtnRect.anchoredPosition;
+                    _capturedBtnPos = true;
+                }
+            }
+        }
+
         private void OnEnable()
         {
             if (cancelButton != null) cancelButton.onClick.AddListener(HandleCancel);
             if (dimmerButton != null) dimmerButton.onClick.AddListener(HandleCancel);
             if (confirmHoldTrigger != null) confirmHoldTrigger.Confirmed += HandleConfirmed;
 
+            ResetHoldVfx();
             RefreshDisplay();
         }
 
@@ -46,13 +70,76 @@ namespace LaunchYourCar.UI
             if (cancelButton != null) cancelButton.onClick.RemoveListener(HandleCancel);
             if (dimmerButton != null) dimmerButton.onClick.RemoveListener(HandleCancel);
             if (confirmHoldTrigger != null) confirmHoldTrigger.Confirmed -= HandleConfirmed;
+            ResetHoldVfx();
+        }
+
+        private void ResetHoldVfx()
+        {
+            _holdHapticTimer = 0f;
+            if (holdVortexRect != null)
+            {
+                holdVortexRect.gameObject.SetActive(false);
+                holdVortexRect.localScale = Vector3.one;
+            }
+            if (_confirmBtnRect != null)
+            {
+                _confirmBtnRect.localScale = Vector3.one;
+                if (_capturedBtnPos) _confirmBtnRect.anchoredPosition = _confirmBtnRestPos;
+            }
         }
 
         private void Update()
         {
+            float dt = Time.unscaledDeltaTime;
+
             if (starburstTransform != null)
             {
-                starburstTransform.Rotate(0f, 0f, 35f * Time.unscaledDeltaTime);
+                starburstTransform.Rotate(0f, 0f, 35f * dt);
+            }
+
+            // Stage 1 Rebirth Anticipation Ritual: 1.0s energy vortex pull + trembling button + accelerating haptics (§3.7-D).
+            if (confirmHoldTrigger != null && confirmHoldTrigger.IsHolding)
+            {
+                float p = confirmHoldTrigger.HoldProgress01;
+
+                if (holdVortexRect != null)
+                {
+                    if (!holdVortexRect.gameObject.activeSelf) holdVortexRect.gameObject.SetActive(true);
+                    float rotSpeed = Mathf.Lerp(110f, 580f, p);
+                    holdVortexRect.Rotate(0f, 0f, -rotSpeed * dt);
+                    float vortexScale = Mathf.Lerp(1.55f, 0.55f, p);
+                    holdVortexRect.localScale = new Vector3(vortexScale, vortexScale, 1f);
+                    if (_holdVortexImage != null)
+                    {
+                        Color c = _holdVortexImage.color;
+                        c.a = Mathf.Lerp(0.25f, 1.0f, p);
+                        _holdVortexImage.color = c;
+                    }
+                }
+
+                if (_confirmBtnRect != null)
+                {
+                    float s = Mathf.Lerp(1.00f, 1.08f, p);
+                    _confirmBtnRect.localScale = new Vector3(s, s, 1f);
+                    if (_capturedBtnPos)
+                    {
+                        float amp = p * 5f;
+                        float t = Time.unscaledTime * 55f;
+                        _confirmBtnRect.anchoredPosition = _confirmBtnRestPos + new Vector2(Mathf.Sin(t) * amp, Mathf.Cos(t * 1.3f) * amp * 0.6f);
+                    }
+                }
+
+                float hapticInterval = Mathf.Lerp(0.22f, 0.10f, p);
+                _holdHapticTimer += dt;
+                if (_holdHapticTimer >= hapticInterval)
+                {
+                    _holdHapticTimer = 0f;
+                    runEvents?.RaiseHapticRequested(p > 0.6f ? HapticTier.Medium : HapticTier.Light);
+                }
+            }
+            else if (holdVortexRect != null && holdVortexRect.gameObject.activeSelf)
+            {
+                ResetHoldVfx();
             }
         }
 
@@ -116,12 +203,14 @@ namespace LaunchYourCar.UI
 
         private void HandleConfirmed()
         {
+            ResetHoldVfx();
             uiRequests?.RaiseConfirmPrestige();
             uiRequests?.RaiseClosePrestigeModal();
         }
 
         private void HandleCancel()
         {
+            ResetHoldVfx();
             uiRequests?.RaiseClosePrestigeModal();
         }
     }

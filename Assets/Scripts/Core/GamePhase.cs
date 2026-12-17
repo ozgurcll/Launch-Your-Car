@@ -104,12 +104,23 @@ namespace LaunchYourCar.Core
         DriveUniqueCars = 6
     }
 
+    public enum HapticTier
+    {
+        Selection = 0,
+        Light = 1,
+        Medium = 2,
+        Heavy = 3,
+        Success = 4
+    }
+
     [Serializable]
     public struct LaunchOutcome
     {
         public LaunchTier Tier;
         public float Quality01;
         public float SpeedMultiplier;
+        public float CoinMultiplier;
+        public int SegmentsFilled;
     }
 
     [Serializable]
@@ -172,6 +183,7 @@ namespace LaunchYourCar.Core
         public int BestDistanceMeters;
         public bool IsNewBest;
         public LaunchTier LaunchTier;
+        public float LaunchCoinMultiplier;
         public int DistanceCoins;
         public int PickupCoins;
         public int StuntCoins;

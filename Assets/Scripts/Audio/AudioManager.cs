@@ -87,6 +87,7 @@ namespace LaunchYourCar.Audio
                 runEvents.PhaseChanged += HandlePhaseChanged;
                 runEvents.PauseStateChanged += HandlePauseStateChanged;
                 runEvents.ChargeUpdated += HandleChargeUpdated;
+                runEvents.ChargeSegmentFilled += HandleChargeSegmentFilled;
                 runEvents.LaunchExecuted += HandleLaunchExecuted;
                 runEvents.FuelChanged += HandleFuelChanged;
                 runEvents.NitroStateChanged += HandleNitroStateChanged;
@@ -99,6 +100,7 @@ namespace LaunchYourCar.Audio
                 runEvents.ObstacleHit += HandleObstacleHit;
                 runEvents.BoostActivated += HandleBoostActivated;
                 runEvents.StuntRingPassed += HandleStuntRingPassed;
+                runEvents.ClutchSaveTriggered += HandleClutchSaveTriggered;
                 runEvents.RunEnded += HandleRunEnded;
             }
 
@@ -124,6 +126,7 @@ namespace LaunchYourCar.Audio
                 runEvents.PhaseChanged -= HandlePhaseChanged;
                 runEvents.PauseStateChanged -= HandlePauseStateChanged;
                 runEvents.ChargeUpdated -= HandleChargeUpdated;
+                runEvents.ChargeSegmentFilled -= HandleChargeSegmentFilled;
                 runEvents.LaunchExecuted -= HandleLaunchExecuted;
                 runEvents.FuelChanged -= HandleFuelChanged;
                 runEvents.NitroStateChanged -= HandleNitroStateChanged;
@@ -136,6 +139,7 @@ namespace LaunchYourCar.Audio
                 runEvents.ObstacleHit -= HandleObstacleHit;
                 runEvents.BoostActivated -= HandleBoostActivated;
                 runEvents.StuntRingPassed -= HandleStuntRingPassed;
+                runEvents.ClutchSaveTriggered -= HandleClutchSaveTriggered;
                 runEvents.RunEnded -= HandleRunEnded;
             }
 
@@ -482,6 +486,21 @@ namespace LaunchYourCar.Audio
                     Play("sfx.wall.hit");
                     break;
             }
+        }
+
+        private void HandleChargeSegmentFilled(int segmentIndex, float _)
+        {
+            // Escalating pentatonic chime across the 3 multiplier segments (GameFeel Spec §3.1).
+            Play(segmentIndex >= 3 ? "stg.launch.perfect" : "sfx.coin.sparkle", segmentIndex * 2f);
+        }
+
+        private void HandleClutchSaveTriggered()
+        {
+            // Immediately clear RollOut music LPF and re-ignite engine sound (GameFeel Spec §3.5).
+            SetParam("MusicLPF", 22000f);
+            Play("sfx.fuel.pickup");
+            Play("veh.nitro.start");
+            Play("veh.engine.loop");
         }
 
         private void HandleStuntRingPassed()

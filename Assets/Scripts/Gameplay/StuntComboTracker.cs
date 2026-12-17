@@ -241,6 +241,11 @@ namespace LaunchYourCar.Gameplay
                 runEvents?.RaiseStuntComboUpdated(true, _activeMultiplier, 1f, _chainCount);
             }
 
+            if (type == StuntActionType.NearMiss)
+            {
+                runEvents?.RaiseNearMissOccurred();
+            }
+
             if (showPop && !string.IsNullOrEmpty(reward.popLabel))
             {
                 runEvents?.RaiseStuntPopRequested(reward.popLabel, reward.baseCoins);

@@ -1,0 +1,90 @@
+using System;
+using UnityEngine;
+
+namespace LaunchYourCar.Data
+{
+    [Serializable]
+    public struct UIPaletteTheme
+    {
+        [Header("Charge Gauge Tiers")]
+        public Color chargeWeak;
+        public Color chargeSeg1Good;
+        public Color chargeSeg2Great;
+        public Color chargeSeg3Perfect;
+
+        [Header("Fuel Bar")]
+        public Color fuelHigh;
+        public Color fuelMid;
+        public Color fuelLow;
+
+        [Header("Skill Tree Branches & Feedback")]
+        public Color branchEconomy;
+        public Color branchSpeed;
+        public Color branchAir;
+        public Color branchSmash;
+        public Color deniedFlashTint;
+
+        [Header("Garage Stars")]
+        public Color tuneStarFilled;
+        public Color tuneStarEmpty;
+
+        public static UIPaletteTheme Standard => new UIPaletteTheme
+        {
+            chargeWeak = Color.white,
+            chargeSeg1Good = new Color(0.224f, 0.827f, 0.325f, 1f),   // #39D353
+            chargeSeg2Great = new Color(1.000f, 0.839f, 0.000f, 1f),  // #FFD600
+            chargeSeg3Perfect = new Color(1.000f, 0.541f, 0.118f, 1f),// #FF8A1E
+            fuelHigh = new Color(0.224f, 0.827f, 0.325f, 1f),
+            fuelMid = new Color(1.000f, 0.839f, 0.000f, 1f),
+            fuelLow = new Color(0.898f, 0.224f, 0.208f, 1f),
+            branchEconomy = new Color(1.00f, 0.84f, 0.15f, 1f),
+            branchSpeed = new Color(1.00f, 0.48f, 0.14f, 1f),
+            branchAir = new Color(0.24f, 0.84f, 1.00f, 1f),
+            branchSmash = new Color(0.95f, 0.28f, 0.34f, 1f),
+            deniedFlashTint = new Color(1.00f, 0.30f, 0.30f, 1f),
+            tuneStarFilled = new Color(1.00f, 0.84f, 0.00f, 1f),
+            tuneStarEmpty = new Color(0.35f, 0.40f, 0.48f, 0.60f)
+        };
+
+        // Okabe-Ito inspired deuteranopia/protanopia-safe palette (high luminance & hue separation).
+        public static UIPaletteTheme Colorblind => new UIPaletteTheme
+        {
+            chargeWeak = Color.white,
+            chargeSeg1Good = new Color(0.337f, 0.706f, 0.914f, 1f),   // Sky Blue #56B4E9
+            chargeSeg2Great = new Color(0.941f, 0.894f, 0.259f, 1f),  // Yellow #F0E442
+            chargeSeg3Perfect = new Color(0.835f, 0.369f, 0.000f, 1f),// Vermilion #D55E00
+            fuelHigh = new Color(0.337f, 0.706f, 0.914f, 1f),
+            fuelMid = new Color(0.941f, 0.894f, 0.259f, 1f),
+            fuelLow = new Color(0.835f, 0.369f, 0.000f, 1f),
+            branchEconomy = new Color(0.941f, 0.894f, 0.259f, 1f),
+            branchSpeed = new Color(0.835f, 0.369f, 0.000f, 1f),
+            branchAir = new Color(0.337f, 0.706f, 0.914f, 1f),
+            branchSmash = new Color(0.800f, 0.475f, 0.655f, 1f),      // Reddish Purple #CC79A7
+            deniedFlashTint = new Color(0.835f, 0.369f, 0.000f, 1f),
+            tuneStarFilled = new Color(0.941f, 0.894f, 0.259f, 1f),
+            tuneStarEmpty = new Color(0.35f, 0.40f, 0.48f, 0.60f)
+        };
+    }
+
+    [CreateAssetMenu(fileName = "UIPalette", menuName = "LaunchYourCar/Config/UI Palette")]
+    public class UIPaletteSO : ScriptableObject
+    {
+        [SerializeField] private UIPaletteTheme standardTheme = UIPaletteTheme.Standard;
+        [SerializeField] private UIPaletteTheme colorblindTheme = UIPaletteTheme.Colorblind;
+
+        public UIPaletteTheme GetTheme(bool colorblind) => colorblind ? colorblindTheme : standardTheme;
+
+        public Color GetBranchColor(SkillBranch branch, bool colorblind)
+        {
+            UIPaletteTheme t = GetTheme(colorblind);
+            return branch switch
+            {
+                SkillBranch.Economy => t.branchEconomy,
+                SkillBranch.Speed => t.branchSpeed,
+                SkillBranch.Air => t.branchAir,
+                SkillBranch.Smash => t.branchSmash,
+                _ => Color.white
+            };
+        }
+    }
+}

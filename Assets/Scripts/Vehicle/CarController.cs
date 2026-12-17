@@ -752,6 +752,7 @@ namespace LaunchYourCar.Vehicle
             if (wasRollOut && _fuelRemaining > 0f)
             {
                 stateMachine?.ResumeDrivingFromRollOut();
+                runEvents?.RaiseClutchSaveTriggered();
 
                 // MegaTank perk: Clutch Save from Roll-Out grants free 2s boost (GDD v1.0 §4.2).
                 if (_stats.PerkType == VehiclePerkType.MegaTank)

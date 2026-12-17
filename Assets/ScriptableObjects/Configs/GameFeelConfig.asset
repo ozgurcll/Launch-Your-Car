@@ -1,0 +1,162 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0444bba71d467458db6fe4a8f6bbd2e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Data.GameFeelConfigSO
+  defaultScreenShakeStrength: 1
+  defaultReduceFlashing: 0
+  maxFlashesPerSecond: 3
+  traumaDecayPerSec: 1.6
+  traumaExponent: 2
+  maxOffsetMeters: {x: 0.35, y: 0.25}
+  maxRollDegrees: 3.2
+  frequencyHz: 18
+  baseFov: 60
+  maxSpeedFov: 74
+  nitroFovBonus: 10
+  launchStationFovBonus: 14
+  speedLineStartSpeed: 42
+  lateralFollowLagSec: 0.1
+  chargeZoomInPerSec: 0.45
+  launchKickbackLagSec: 0.12
+  bigRampSlowMoSec: 0.2
+  bigRampSlowMoScale: 0.65
+  bigRampCamLift: 2.2
+  maxHitStopDurationSec: 0.075
+  ignoreIfAlreadyActive: 1
+  chargeSeg1:
+    trauma: 0.08
+    hitStopSec: 0
+    hitStopScale: 1
+    fovKick: 0
+    fovKickSec: 0
+    haptic: 1
+  chargeSeg2:
+    trauma: 0.14
+    hitStopSec: 0
+    hitStopScale: 1
+    fovKick: 0
+    fovKickSec: 0
+    haptic: 2
+  chargeSeg3:
+    trauma: 0.24
+    hitStopSec: 0
+    hitStopScale: 1
+    fovKick: 0
+    fovKickSec: 0
+    haptic: 4
+  launchPerfect:
+    trauma: 0.58
+    hitStopSec: 0.05
+    hitStopScale: 0.15
+    fovKick: 12
+    fovKickSec: 0.35
+    haptic: 4
+  launchGreat:
+    trauma: 0.34
+    hitStopSec: 0
+    hitStopScale: 1
+    fovKick: 8
+    fovKickSec: 0.3
+    haptic: 2
+  launchGood:
+    trauma: 0.15
+    hitStopSec: 0
+    hitStopScale: 1
+    fovKick: 4
+    fovKickSec: 0.25
+    haptic: 1
+  rampBig:
+    trauma: 0.3
+    hitStopSec: 0
+    hitStopScale: 1
+    fovKick: 0
+    fovKickSec: 0
+    haptic: 2
+  landingHard:
+    trauma: 0.4
+    hitStopSec: 0
+    hitStopScale: 1
+    fovKick: 0
+    fovKickSec: 0
+    haptic: 2
+  hitCone:
+    trauma: 0.12
+    hitStopSec: 0
+    hitStopScale: 1
+    fovKick: 0
+    fovKickSec: 0
+    haptic: 1
+  hitCrate:
+    trauma: 0.32
+    hitStopSec: 0.035
+    hitStopScale: 0.15
+    fovKick: 0
+    fovKickSec: 0
+    haptic: 2
+  hitWallLow:
+    trauma: 0.62
+    hitStopSec: 0.055
+    hitStopScale: 0.08
+    fovKick: 0
+    fovKickSec: 0
+    haptic: 3
+  nearMiss:
+    trauma: 0.06
+    hitStopSec: 0
+    hitStopScale: 1
+    fovKick: 3
+    fovKickSec: 0.08
+    haptic: 1
+  nitroActivate:
+    trauma: 0.35
+    hitStopSec: 0
+    hitStopScale: 1
+    fovKick: 10
+    fovKickSec: 0.3
+    haptic: 2
+  launchStation:
+    trauma: 0.78
+    hitStopSec: 0.06
+    hitStopScale: 0.08
+    fovKick: 14
+    fovKickSec: 0.45
+    haptic: 4
+  clutchSave:
+    trauma: 0.3
+    hitStopSec: 0
+    hitStopScale: 1
+    fovKick: 5
+    fovKickSec: 0.25
+    haptic: 4
+  skillTreeJuice:
+    openFocusDurationSec: 0.28
+    nodeStaggerSec: 0.02
+    panInertiaSec: 0.22
+    minZoom: 0.65
+    maxZoom: 1.45
+    selectedNodeScale: 1.08
+    badgeHopIntervalSec: 2.5
+    maxNodeShineIntervalSec: 4
+    buyPressScale: 0.9
+    buyPopScale: 1.28
+    buyPopDurationSec: 0.18
+    buyPipPitchStep: 0.06
+    edgeUnlockFillSec: 0.28
+    childWakePopScale: 1.15
+    floatingTextDurationSec: 0.65
+    lockRattleDeg: 8
+    lockRattleSec: 0.22
+    deniedShakePx: 10
+    deniedShakeSec: 0.18
+    prestigeHoldSec: 1
+    prestigeLockBreakSequenceSec: 1.2

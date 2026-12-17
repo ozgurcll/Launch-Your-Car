@@ -13,22 +13,46 @@ MonoBehaviour:
   m_Name: ChargeConfig
   m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Data.ChargeConfigSO
   durationSeconds: 3.75
+  targetGreenSeconds: 2.4
+  decayWhenOutsideGreen: 0
   needleRiseRate: 0.55
   needleFallRate: 0.8
+  needlePivot: {x: 0.5, y: 0.16}
+  segmentAnglesDeg:
+  - 22
+  - 0
+  - -22
   greenZoneMin: 0.55
   greenZoneBaseWidth: 0.2
   greenZoneMaxWidth: 0.35
+  appliesCoinMultToMilestones: 0
   hintRunCount: 3
   tiers:
   - tier: 0
+    segmentsFilled: 0
     minQuality: 0
     speedMultiplier: 0.85
+    coinMultiplier: 1
+    badgeText: x1.0
+    color: {r: 1, g: 1, b: 1, a: 1}
   - tier: 1
-    minQuality: 0.25
+    segmentsFilled: 1
+    minQuality: 0.333
     speedMultiplier: 1
+    coinMultiplier: 1.25
+    badgeText: x1.25
+    color: {r: 0.224, g: 0.827, b: 0.325, a: 1}
   - tier: 2
-    minQuality: 0.6
+    segmentsFilled: 2
+    minQuality: 0.666
     speedMultiplier: 1.15
+    coinMultiplier: 1.5
+    badgeText: x1.5
+    color: {r: 1, g: 0.839, b: 0, a: 1}
   - tier: 3
-    minQuality: 0.9
+    segmentsFilled: 3
+    minQuality: 1
     speedMultiplier: 1.3
+    coinMultiplier: 2
+    badgeText: x2.0!
+    color: {r: 1, g: 0.541, b: 0.118, a: 1}

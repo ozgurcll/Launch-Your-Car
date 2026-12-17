@@ -67,7 +67,7 @@ MonoBehaviour:
       m_Calls: []
   m_text: BIG AIR!
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 5a5935b2ed53c49c98fc3ef97f84c044, type: 2}
   m_sharedMaterial: {fileID: 2100000, guid: 681a81810f8584b36909ec18d4e80f5e, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}

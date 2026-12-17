@@ -12,6 +12,7 @@ namespace LaunchYourCar.UI
         [Header("Dependencies")]
         [SerializeField] private UpgradeManager upgradeManager;
         [SerializeField] private CarController carController;
+        [SerializeField] private LaunchYourCar.Data.UIPaletteSO uiPalette;
 
         [Header("Events")]
         [SerializeField] private RunEventsSO runEvents;
@@ -258,10 +259,15 @@ namespace LaunchYourCar.UI
             _fuel01 = Mathf.Clamp01(normalized01);
             if (fuelFillImage == null) return;
 
+            bool cb = upgradeManager != null && upgradeManager.SaveData != null && upgradeManager.SaveData.colorblindMode;
+            LaunchYourCar.Data.UIPaletteTheme theme = uiPalette != null
+                ? uiPalette.GetTheme(cb)
+                : (cb ? LaunchYourCar.Data.UIPaletteTheme.Colorblind : LaunchYourCar.Data.UIPaletteTheme.Standard);
+
             fuelFillImage.fillAmount = _fuel01;
-            if (_fuel01 > 0.35f) fuelFillImage.color = fuelHighColor;
-            else if (_fuel01 > 0.15f) fuelFillImage.color = fuelMidColor;
-            else fuelFillImage.color = fuelLowColor;
+            if (_fuel01 > 0.35f) fuelFillImage.color = theme.fuelHigh;
+            else if (_fuel01 > 0.15f) fuelFillImage.color = theme.fuelMid;
+            else fuelFillImage.color = theme.fuelLow;
         }
 
         private void HandleNitroStateChanged(int charges, int maxCharges, bool isActive)

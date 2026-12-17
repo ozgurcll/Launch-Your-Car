@@ -14,6 +14,7 @@ namespace LaunchYourCar.UI
         [Header("Dependencies")]
         [SerializeField] private UpgradeManager upgradeManager;
         [SerializeField] private VehicleVisualHost vehicleVisualHost;
+        [SerializeField] private UIPaletteSO uiPalette;
 
         [Header("Events")]
         [SerializeField] private EconomyEventsSO economyEvents;
@@ -134,13 +135,15 @@ namespace LaunchYourCar.UI
             if (tuneStarsRow != null) tuneStarsRow.SetActive(tuneEnabled);
             if (tuneEnabled && tuneStarImages != null)
             {
+                bool cb = upgradeManager.SaveData != null && upgradeManager.SaveData.colorblindMode;
+                UIPaletteTheme theme = uiPalette != null
+                    ? uiPalette.GetTheme(cb)
+                    : (cb ? UIPaletteTheme.Colorblind : UIPaletteTheme.Standard);
                 for (int i = 0; i < tuneStarImages.Length; i++)
                 {
                     if (tuneStarImages[i] != null)
                     {
-                        tuneStarImages[i].color = i < tuneLvl
-                            ? new Color(1f, 0.84f, 0f, 1f)
-                            : new Color(0.35f, 0.4f, 0.48f, 0.6f);
+                        tuneStarImages[i].color = i < tuneLvl ? theme.tuneStarFilled : theme.tuneStarEmpty;
                     }
                 }
             }

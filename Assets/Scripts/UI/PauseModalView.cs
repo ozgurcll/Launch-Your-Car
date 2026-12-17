@@ -24,6 +24,13 @@ namespace LaunchYourCar.UI
         [SerializeField] private Toggle soundToggle;
         [SerializeField] private Toggle hapticsToggle;
 
+        [Header("Accessibility & Performance Controls (Optional UI Prefab Slots)")]
+        [SerializeField] private Slider screenShakeSlider;
+        [SerializeField] private Toggle reduceMotionToggle;
+        [SerializeField] private Toggle reduceFlashingToggle;
+        [SerializeField] private Toggle colorblindToggle;
+        [SerializeField] private Toggle batterySaverToggle;
+
         public void ConfigureMode(bool settingsOnly)
         {
             if (titleText != null) titleText.SetText(settingsOnly ? "SETTINGS" : "PAUSED");
@@ -43,6 +50,11 @@ namespace LaunchYourCar.UI
 
             if (soundToggle != null) soundToggle.onValueChanged.AddListener(HandleSoundChanged);
             if (hapticsToggle != null) hapticsToggle.onValueChanged.AddListener(HandleHapticsChanged);
+            if (screenShakeSlider != null) screenShakeSlider.onValueChanged.AddListener(HandleShakeChanged);
+            if (reduceMotionToggle != null) reduceMotionToggle.onValueChanged.AddListener(HandleReduceMotionChanged);
+            if (reduceFlashingToggle != null) reduceFlashingToggle.onValueChanged.AddListener(HandleReduceFlashingChanged);
+            if (colorblindToggle != null) colorblindToggle.onValueChanged.AddListener(HandleColorblindChanged);
+            if (batterySaverToggle != null) batterySaverToggle.onValueChanged.AddListener(HandleBatterySaverChanged);
         }
 
         private void OnDisable()
@@ -53,14 +65,25 @@ namespace LaunchYourCar.UI
             if (dimmerButton != null) dimmerButton.onClick.RemoveListener(HandleResume);
             if (soundToggle != null) soundToggle.onValueChanged.RemoveListener(HandleSoundChanged);
             if (hapticsToggle != null) hapticsToggle.onValueChanged.RemoveListener(HandleHapticsChanged);
+            if (screenShakeSlider != null) screenShakeSlider.onValueChanged.RemoveListener(HandleShakeChanged);
+            if (reduceMotionToggle != null) reduceMotionToggle.onValueChanged.RemoveListener(HandleReduceMotionChanged);
+            if (reduceFlashingToggle != null) reduceFlashingToggle.onValueChanged.RemoveListener(HandleReduceFlashingChanged);
+            if (colorblindToggle != null) colorblindToggle.onValueChanged.RemoveListener(HandleColorblindChanged);
+            if (batterySaverToggle != null) batterySaverToggle.onValueChanged.RemoveListener(HandleBatterySaverChanged);
         }
 
         private void SyncTogglesFromSave()
         {
             if (upgradeManager == null || upgradeManager.SaveData == null) return;
 
-            if (soundToggle != null) soundToggle.SetIsOnWithoutNotify(upgradeManager.SaveData.soundEnabled);
-            if (hapticsToggle != null) hapticsToggle.SetIsOnWithoutNotify(upgradeManager.SaveData.hapticsEnabled);
+            var save = upgradeManager.SaveData;
+            if (soundToggle != null) soundToggle.SetIsOnWithoutNotify(save.soundEnabled);
+            if (hapticsToggle != null) hapticsToggle.SetIsOnWithoutNotify(save.hapticsEnabled);
+            if (screenShakeSlider != null) screenShakeSlider.SetValueWithoutNotify(save.screenShakeStrength);
+            if (reduceMotionToggle != null) reduceMotionToggle.SetIsOnWithoutNotify(save.reduceMotion);
+            if (reduceFlashingToggle != null) reduceFlashingToggle.SetIsOnWithoutNotify(save.reduceFlashing);
+            if (colorblindToggle != null) colorblindToggle.SetIsOnWithoutNotify(save.colorblindMode);
+            if (batterySaverToggle != null) batterySaverToggle.SetIsOnWithoutNotify(save.targetFrameRate <= 30);
         }
 
         private void HandleResume() => uiRequests?.RaiseResume();
@@ -68,5 +91,10 @@ namespace LaunchYourCar.UI
         private void HandleGarage() => uiRequests?.RaiseReturnToGarage();
         private void HandleSoundChanged(bool on) => uiRequests?.RaiseSoundToggle(on);
         private void HandleHapticsChanged(bool on) => uiRequests?.RaiseHapticsToggle(on);
+        private void HandleShakeChanged(float strength01) => uiRequests?.RaiseScreenShakeStrength(strength01);
+        private void HandleReduceMotionChanged(bool on) => uiRequests?.RaiseReduceMotion(on);
+        private void HandleReduceFlashingChanged(bool on) => uiRequests?.RaiseReduceFlashing(on);
+        private void HandleColorblindChanged(bool on) => uiRequests?.RaiseColorblindMode(on);
+        private void HandleBatterySaverChanged(bool on) => uiRequests?.RaiseTargetFps(on ? 30 : 60);
     }
 }

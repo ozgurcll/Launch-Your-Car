@@ -67,24 +67,35 @@ SONUÇ (Mesafe + Coin + Stunt Bonus + 2x Ad + Hızlı Yükseltme)
 
 ## 3. Çekirdek Mekanikler & Yeni Sistem Akışları
 
-### 3.1 Şarj Mekaniği (Launch Charge — 3.75 sn)
+### 3.1 Şarj Mekaniği — Revize v3.0 Kadran & 3 Kademeli Para Çarpanı (`3.75 sn`)
+
+> **Konsept Referansı:** `Assets/Concepts/ConceptV3_ChargeGauge_Supercell.png` · **Sprite'lar:** `Assets/Art/UI/Gauge/` (`UI_Gauge_Bg`, `UI_Gauge_ArcFill`, `UI_Gauge_Needle` pivot `0.5, 0.16`, `UI_Gauge_MultSeg_Bg`, `UI_Gauge_MultSeg_Fill`).
+
+**Temel Kural (Neden `targetGreenSeconds = 2.40 sn`?):**
+- Toplam şarj süresi `3.75 sn`'dir. İbrenin `0`'dan yeşil bölge başlangıcına (`0.55`) çıkması `1.00 sn` sürer (`riseRate = 0.55/sn`), dolayısıyla geriye en fazla `2.75 sn` kalır.
+- Üstteki 3 kademeli barın `%100` dolma hedefi **`targetGreenSeconds = 2.40 sn`** olarak tanımlanır (`0.35 sn` insani tepki payı bırakır — böylece usta oyuncu gerçekten `3/3 MAX PERFECT! x2.0!` yapabilir).
+- **Birikimli (Non-Decaying) Dolum:** İbre yeşil bölgeden çıktığında (altına düştüğünde veya kırmızıya taştığında) dolmuş barlar **geri boşalmaz**; yalnızca ibre yeşil bölgedeyken dolmaya devam eder.
+- **Ekranda Kritik Bilgi:** Üstte yay boyunca dizilmiş 3 kademe barı (`+22°` Sol / `0°` Orta / `−22°` Sağ), ortada kadran + ibre + yeşil/kırmızı bölge, altta canlı **Coin Çarpan Rozeti** (`x1.0` → `x1.25` → `x1.5` → `x2.0!`) ve üstte geri sayım (`03.750`).
 
 | Oyuncu Aksiyonu | Sistem Tepkisi | Görsel / İşitsel / Haptic Geri Bildirim |
 |---|---|---|
-| Arabaya dokun ve basılı tut | Sayaç (`3.750s`) başlar. İbre `+0.55/sn` yükselir | Motor devri pitch ↑ (`veh.charge.rev`), egzoz dumanı, araba titremesi |
+| Arabaya dokun ve basılı tut | Sayaç (`3.750s`) başlar. İbre `+0.55/sn` yükselir | Motor devri pitch ↑ (`veh.charge.rev`), egzoz dumanı, araba mikro titrer, kamera yaklaşır |
 | Parmağı kaldır | İbre `−0.80/sn` düşer (sayaç **durmaz**) | Devir düşüşü (`veh.charge.release`), duman azalır |
-| İbre Yeşil Bölgede | `greenTime` birikir | Yeşil kadran parlaması, ritmik hafif haptic, arka lastik patinaj kıvılcımı, `veh.charge.green` |
-| İbre Kırmızı Bölgede | `greenTime` birikmez | Kırmızı uyarı glow, egzoz geri tepmesi + `veh.charge.limiter` |
-| Süre = `0.000` | `q = greenTime / 3.75` → Tier hesaplanır, araç fırlar | `0.08 sn` sıkışma → `0.12 sn` patlama, FOV +8, hız çizgileri, Overlay `TierPopup` (0.85 sn) + Tier stinger |
+| İbre Yeşil Bölgede | `greenTime` birikir; üstteki 3 bar sırayla dolar (`fill01 = clamp01(greenTime / 2.40)`) | Kadran içi yeşil glow, ritmik hafif haptic, `veh.charge.green` |
+| **Bar 1 Dolar (`≥ 0.80 s`)** | Kademe `1` kilitlenir: `launchCoinMult = x1.25` (`Good`) | Sol bar parlak **Yeşil (`#39D353`)**, alt rozet `x1.25` pop-scale, chime + `Light` haptic |
+| **Bar 2 Dolar (`≥ 1.60 s`)** | Kademe `2` kilitlenir: `launchCoinMult = x1.50` (`Great`) | Orta bar parlak **Altın (`#FFD600`)**, alt rozet `x1.5` pop-scale, yüksek chime + `Medium` haptic |
+| **Bar 3 Dolar (`≥ 2.40 s`)** | Kademe `3` kilitlenir: `launchCoinMult = x2.00` (`MAX PERFECT!`) | Sağ bar **Turuncu-Altın (`#FF8A1E`)**, alt rozet `x2.0!`, kadran arkasında `UI_Glow_Starburst` + iki `ICON_Star` parlar, `Success` haptic |
+| İbre Kırmızı Bölgede | `greenTime` artmaz (mevcut barlar korunur) | Kırmızı uyarı glow, egzoz geri tepmesi + `veh.charge.limiter` |
+| Süre = `0.000` | Kilitlenen kademeye göre `launchMult` (hız) ve `launchCoinMult` (tur para çarpanı) uygulanır, araç fırlar | `0.08 sn` sıkışma → `0.12 sn` patlama, FOV artışı, hız çizgileri, Overlay `TierPopup` (0.85 sn) + Tier stinger |
 
-| Tier | `q` Aralığı | `launchMult` | Hissiyat Notu |
-|---|---|---|---|
-| **Weak** | `< 0.25` | `0.85` | Cezalandırıcı değil, sönük/yumuşak başlangıç |
-| **Good** | `0.25 – 0.59` | `1.00` | Temiz, dengeli çıkış |
-| **Great** | `0.60 – 0.89` | `1.15` | Belirgin kamera geri çekilmesi + parlak patlama |
-| **Perfect** | `≥ 0.90` | `1.30` | Altın starburst, konfeti kıvılcımı, tok bas vuruşu + Success haptic |
+| Kademe (Tier) | Dolum Eşiği (`greenTime`) | Dolu Bar | Hız Çarpanı (`launchMult`) | Tur Para Çarpanı (`launchCoinMult`) |
+|---|---|---|---|---|
+| **Weak** *(0/3)* | `< 0.80 sn` (`< 33.3%`) | `0 / 3` | `×0.85` | **`×1.00`** |
+| **Good** *(1/3)* | `0.80 – 1.59 sn` (`33.3–66.5%`) | `1 / 3` (Yeşil) | `×1.00` | **`×1.25`** |
+| **Great** *(2/3)* | `1.60 – 2.39 sn` (`66.6–99.9%`) | `2 / 3` (Altın) | `×1.15` | **`×1.50`** |
+| **MAX PERFECT!** *(3/3)* | `≥ 2.40 sn` (`100%`) | `3 / 3` (Turuncu-Altın) | `×1.30` | **`×2.00`** |
 
-> *İlk dokunuş yapılmadan sayaç başlamaz. İpucu metni yalnızca ilk 3 turda gösterilir.*
+> **Ödül Uygulama Kuralı:** `launchCoinMult`, tur sonunda kazanılan **Mesafe + Toplanan + Stunt** coinlerine çarpılır (Kilometre Taşı / Milestone ödüllerine çarpılmaz). İlk dokunuş yapılmadan sayaç başlamaz. İpucu metni yalnızca ilk 3 turda gösterilir.
 
 ### 3.2 Sürüş, Kontrol ve Ekipman Akışı (Portrait, Tek El)
 
@@ -291,10 +302,10 @@ bounceCoeff   = min(0.85, (0.05 × bigTiresLvl) + car.bounceBonus)
 landingLoss   = max(0.05, 0.25 × (1 - 0.04 × bigTiresLvl) × car.landingLossMult)
 obstacleLoss  = obj.speedLossPct × car.obstacleLossMult
 
-distanceCoins = floor(distance × 0.20 × (1 + 0.10 × incomeLvl) × (1 + car.coinBonus) × overdriveCoinMult)
-pickupCoins   = floor(pickedCoins × (1 + 0.10 × incomeLvl) × (1 + car.coinBonus))
-stuntCoins    = floor(rawStuntPoints × comboMult × (1 + 0.10 × incomeLvl))
-totalRunCoins = distanceCoins + pickupCoins + stuntCoins + milestoneRewards
+distanceCoins = floor(distance × 0.20 × (1 + 0.10 × incomeLvl) × (1 + car.coinBonus) × overdriveCoinMult × launchCoinMult)
+pickupCoins   = floor(pickedCoins × (1 + 0.10 × incomeLvl) × (1 + car.coinBonus) × launchCoinMult)
+stuntCoins    = floor(rawStuntPoints × comboMult × (1 + 0.10 × incomeLvl) × launchCoinMult)
+totalRunCoins = distanceCoins + pickupCoins + stuntCoins + milestoneRewards   // Milestone ödülleri launchCoinMult ile çarpılmaz!
 ```
 
 ### 7.2 Kilometre Taşları (9 Aşama — Tek Ödül Kaynağı)
@@ -381,6 +392,22 @@ Mevcut `ScriptableObjects/Configs/` yapısının genişletilmiş tam sürümüd�
     "orientation": "portrait",
     "oneHanded": true,
     "nitroTriggers": ["button", "doubleTap", "swipeUp"]
+  },
+  "chargeGaugeV3": {
+    "durationSeconds": 3.75,
+    "targetGreenSeconds": 2.40,
+    "decayWhenOutsideGreen": false,
+    "needleRiseRate": 0.55,
+    "needleFallRate": 0.80,
+    "needlePivot": [0.5, 0.16],
+    "segmentAnglesDeg": [22, 0, -22],
+    "tiers": [
+      { "id": "weak",    "segmentsFilled": 0, "minFill01": 0.000, "speedMult": 0.85, "coinMult": 1.00, "badgeText": "x1.0",  "colorHex": "#FFFFFF" },
+      { "id": "good",    "segmentsFilled": 1, "minFill01": 0.333, "speedMult": 1.00, "coinMult": 1.25, "badgeText": "x1.25", "colorHex": "#39D353" },
+      { "id": "great",   "segmentsFilled": 2, "minFill01": 0.666, "speedMult": 1.15, "coinMult": 1.50, "badgeText": "x1.5",  "colorHex": "#FFD600" },
+      { "id": "perfect", "segmentsFilled": 3, "minFill01": 1.000, "speedMult": 1.30, "coinMult": 2.00, "badgeText": "x2.0!", "colorHex": "#FF8A1E" }
+    ],
+    "appliesCoinMultToMilestones": false
   },
   "vehicleProgression": {
     "upgradesAreGlobal": true,

@@ -11,9 +11,14 @@ namespace LaunchYourCar.Events
         public event Action<bool> PauseStateChanged;
         public event Action<bool> SettingsModalStateChanged;
         public event Action<float, float> SlowMoRequested;
+        public event Action<float, float> HitStopRequested;
 
         // (needle01, timeRemaining, isInGreenZone, isInRedZone, isHolding)
         public event Action<float, float, bool, bool, bool> ChargeUpdated;
+        // (fill01, segmentsFilled 0..3, coinMultiplier)
+        public event Action<float, int, float> ChargeProgressUpdated;
+        // (segmentIndex 1..3, coinMultiplier)
+        public event Action<int, float> ChargeSegmentFilled;
         public event Action<LaunchOutcome> LaunchExecuted;
 
         public event Action<int> DistanceChanged;
@@ -35,6 +40,10 @@ namespace LaunchYourCar.Events
         public event Action StuntRingPassed;
         public event Action<bool, float, float, int> StuntComboUpdated;
         public event Action<string, int> StuntPopRequested;
+        public event Action NearMissOccurred;
+        public event Action ClutchSaveTriggered;
+        public event Action<HapticTier> HapticRequested;
+        public event Action<Color, float> ScreenFlashRequested;
 
         public event Action<RunResult> RunEnded;
 
@@ -42,8 +51,13 @@ namespace LaunchYourCar.Events
         public void RaisePauseStateChanged(bool isPaused) => PauseStateChanged?.Invoke(isPaused);
         public void RaiseSettingsModalStateChanged(bool isOpen) => SettingsModalStateChanged?.Invoke(isOpen);
         public void RaiseSlowMoRequested(float scale, float durationSeconds) => SlowMoRequested?.Invoke(scale, durationSeconds);
+        public void RaiseHitStopRequested(float scale, float durationSeconds) => HitStopRequested?.Invoke(scale, durationSeconds);
         public void RaiseChargeUpdated(float needle01, float timeLeft, bool inGreen, bool inRed, bool holding)
             => ChargeUpdated?.Invoke(needle01, timeLeft, inGreen, inRed, holding);
+        public void RaiseChargeProgressUpdated(float fill01, int segmentsFilled, float coinMultiplier)
+            => ChargeProgressUpdated?.Invoke(fill01, segmentsFilled, coinMultiplier);
+        public void RaiseChargeSegmentFilled(int segmentIndex, float coinMultiplier)
+            => ChargeSegmentFilled?.Invoke(segmentIndex, coinMultiplier);
         public void RaiseLaunchExecuted(LaunchOutcome outcome) => LaunchExecuted?.Invoke(outcome);
         public void RaiseDistanceChanged(int meters) => DistanceChanged?.Invoke(meters);
         public void RaiseFuelChanged(float normalized01, float secondsRemaining) => FuelChanged?.Invoke(normalized01, secondsRemaining);
@@ -64,6 +78,10 @@ namespace LaunchYourCar.Events
         public void RaiseStuntComboUpdated(bool active, float multiplier, float decay01, int chainCount)
             => StuntComboUpdated?.Invoke(active, multiplier, decay01, chainCount);
         public void RaiseStuntPopRequested(string label, int bonusCoins) => StuntPopRequested?.Invoke(label, bonusCoins);
+        public void RaiseNearMissOccurred() => NearMissOccurred?.Invoke();
+        public void RaiseClutchSaveTriggered() => ClutchSaveTriggered?.Invoke();
+        public void RaiseHapticRequested(HapticTier tier) => HapticRequested?.Invoke(tier);
+        public void RaiseScreenFlashRequested(Color color, float durationSeconds) => ScreenFlashRequested?.Invoke(color, durationSeconds);
         public void RaiseRunEnded(RunResult result) => RunEnded?.Invoke(result);
     }
 }

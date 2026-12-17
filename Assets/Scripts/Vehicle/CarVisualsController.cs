@@ -58,6 +58,12 @@ namespace LaunchYourCar.Vehicle
         private float _activeRollAngle = 9f;
         private float _activeLandingSquash = 0.9f;
 
+        // Launch anticipation -> stretch, Clutch Save pop, and Garage drop-bounce visual states.
+        private float _launchAnimTimer;
+        private float _clutchPopTimer;
+        private float _garageDropTimer;
+        private Vector3 _targetSquashScale = Vector3.one;
+
         private void Awake()
         {
             if (carController == null) carController = GetComponent<CarController>();
@@ -125,8 +131,10 @@ namespace LaunchYourCar.Vehicle
             {
                 runEvents.PhaseChanged += HandlePhaseChanged;
                 runEvents.ChargeUpdated += HandleChargeUpdated;
+                runEvents.LaunchExecuted += HandleLaunchExecuted;
                 runEvents.NitroStateChanged += HandleNitroStateChanged;
                 runEvents.CarLanded += HandleCarLanded;
+                runEvents.ClutchSaveTriggered += HandleClutchSaveTriggered;
             }
 
             if (economyEvents != null)
@@ -141,8 +149,10 @@ namespace LaunchYourCar.Vehicle
             {
                 runEvents.PhaseChanged -= HandlePhaseChanged;
                 runEvents.ChargeUpdated -= HandleChargeUpdated;
+                runEvents.LaunchExecuted -= HandleLaunchExecuted;
                 runEvents.NitroStateChanged -= HandleNitroStateChanged;
                 runEvents.CarLanded -= HandleCarLanded;
+                runEvents.ClutchSaveTriggered -= HandleClutchSaveTriggered;
             }
 
             if (economyEvents != null)
@@ -185,7 +195,27 @@ namespace LaunchYourCar.Vehicle
                 SetParticlePlaying(nitroFlameLeftVfx, false);
                 SetParticlePlaying(nitroFlameRightVfx, false);
                 _squashTimer = 0f;
+                _launchAnimTimer = 0f;
+                _clutchPopTimer = 0f;
             }
+        }
+
+        public void PlayGarageDropBounce()
+        {
+            _garageDropTimer = 0.38f;
+            _squashTimer = 0f;
+        }
+
+        private void HandleLaunchExecuted(LaunchOutcome _)
+        {
+            // 0.08s anticipation squash + 0.22s launch stretch (GameFeel Spec §3.1).
+            _launchAnimTimer = 0.30f;
+            _squashTimer = 0f;
+        }
+
+        private void HandleClutchSaveTriggered()
+        {
+            _clutchPopTimer = 0.24f;
         }
 
         private void HandleChargeUpdated(float needle01, float _, bool __, bool ___, bool holding)
@@ -283,41 +313,92 @@ namespace LaunchYourCar.Vehicle
             {
                 targetPitch = Mathf.Clamp(-carController.VerticalVelocity * 1.4f, -maxAirPitchAngle, maxAirPitchAngle);
             }
+            else if (_launchAnimTimer > 0.22f)
+            {
+                // First 0.08s anticipation pitch back (-6 deg) before launch explosion.
+                targetPitch = -6f;
+            }
 
             _currentRoll = Mathf.Lerp(_currentRoll, targetRoll, Mathf.Clamp01(dt * 10f));
             _currentPitch = Mathf.Lerp(_currentPitch, targetPitch, Mathf.Clamp01(dt * 8f));
             bodyTransform.localRotation = Quaternion.Euler(_currentPitch, 0f, _currentRoll);
 
-            if (_squashTimer > 0f)
+            Vector3 scaleMult = Vector3.one;
+            Vector3 posOffset = Vector3.zero;
+
+            if (_launchAnimTimer > 0f)
+            {
+                _launchAnimTimer = Mathf.Max(0f, _launchAnimTimer - Time.unscaledDeltaTime);
+                if (_launchAnimTimer > 0.22f)
+                {
+                    // Anticipation squash (0.00 - 0.08s): (1.14, 0.84, 0.90)
+                    float t = 1f - ((_launchAnimTimer - 0.22f) / 0.08f);
+                    scaleMult = Vector3.Lerp(Vector3.one, new Vector3(1.14f, 0.84f, 0.90f), t);
+                }
+                else
+                {
+                    // Launch stretch (0.08 - 0.30s): (0.90, 1.08, 1.18) -> (1, 1, 1) with EaseOutBack
+                    float t = 1f - (_launchAnimTimer / 0.22f);
+                    scaleMult = Vector3.LerpUnclamped(new Vector3(0.90f, 1.08f, 1.18f), Vector3.one, EaseOutBack(t));
+                }
+            }
+            else if (_squashTimer > 0f)
             {
                 _squashTimer = Mathf.Max(0f, _squashTimer - dt);
                 float t = 1f - (_squashTimer / landingSquashDuration);
                 float wave = Mathf.Sin(t * Mathf.PI);
                 float yScale = Mathf.Lerp(1f, _activeLandingSquash, wave);
-                float xzScale = Mathf.Lerp(1f, 1f + (1f - _activeLandingSquash) * 0.6f, wave);
-                bodyTransform.localScale = new Vector3(
-                    _bodyRestLocalScale.x * xzScale,
-                    _bodyRestLocalScale.y * yScale,
-                    _bodyRestLocalScale.z * xzScale);
+                float xzScale = Mathf.Lerp(1f, 1f + (1f - _activeLandingSquash) * 0.65f, wave);
+                scaleMult = new Vector3(xzScale, yScale, xzScale);
             }
-            else if (bodyTransform.localScale != _bodyRestLocalScale)
+            else if (_clutchPopTimer > 0f)
             {
-                bodyTransform.localScale = _bodyRestLocalScale;
+                _clutchPopTimer = Mathf.Max(0f, _clutchPopTimer - Time.unscaledDeltaTime);
+                float t = 1f - (_clutchPopTimer / 0.24f);
+                float s = Mathf.LerpUnclamped(1.12f, 1f, EaseOutBack(t));
+                scaleMult = new Vector3(s, s, s);
             }
+            else if (_garageDropTimer > 0f && _phase == GamePhase.Garage)
+            {
+                _garageDropTimer = Mathf.Max(0f, _garageDropTimer - Time.unscaledDeltaTime);
+                float t = 1f - (_garageDropTimer / 0.38f);
+                if (t < 0.55f)
+                {
+                    float fallT = t / 0.55f;
+                    posOffset.y = Mathf.Lerp(1.2f, 0f, fallT * fallT);
+                }
+                else
+                {
+                    float bounceT = (t - 0.55f) / 0.45f;
+                    float wave = Mathf.Sin(bounceT * Mathf.PI);
+                    scaleMult = new Vector3(1f + wave * 0.14f, 1f - wave * 0.18f, 1f + wave * 0.10f);
+                }
+            }
+
+            bodyTransform.localScale = new Vector3(
+                _bodyRestLocalScale.x * scaleMult.x,
+                _bodyRestLocalScale.y * scaleMult.y,
+                _bodyRestLocalScale.z * scaleMult.z);
 
             if (_phase == GamePhase.Charging && _isHoldingCharge)
             {
                 float shake = chargeShakeAmplitude * (0.3f + _chargeNeedle01 * 0.7f);
                 float t = Time.time * 48f;
-                bodyTransform.localPosition = _bodyRestLocalPos + new Vector3(
+                posOffset += new Vector3(
                     Mathf.Sin(t) * shake,
                     Mathf.Cos(t * 1.3f) * shake * 0.6f,
                     0f);
             }
-            else
-            {
-                bodyTransform.localPosition = _bodyRestLocalPos;
-            }
+
+            bodyTransform.localPosition = _bodyRestLocalPos + posOffset;
+        }
+
+        private static float EaseOutBack(float t)
+        {
+            const float c1 = 1.70158f;
+            const float c3 = c1 + 1f;
+            float x = Mathf.Clamp01(t) - 1f;
+            return 1f + c3 * x * x * x + c1 * x * x;
         }
 
         private void UpdateWheelSpin(float dt)

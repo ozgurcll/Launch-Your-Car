@@ -61,6 +61,7 @@ namespace LaunchYourCar.Economy
             _saveService = saveService;
             _saveData = _saveService.Load();
             _saveData.EnsureInitialized();
+            ApplyTargetFrameRate(_saveData.targetFrameRate);
             RecalculateStats(notify: false);
         }
 
@@ -74,6 +75,11 @@ namespace LaunchYourCar.Economy
                 uiRequests.VehicleTuneRequested += HandleVehicleTuneRequested;
                 uiRequests.SoundToggleChanged += HandleSoundToggleChanged;
                 uiRequests.HapticsToggleChanged += HandleHapticsToggleChanged;
+                uiRequests.ScreenShakeStrengthChanged += HandleScreenShakeStrengthChanged;
+                uiRequests.ReduceFlashingChanged += HandleReduceFlashingChanged;
+                uiRequests.ReduceMotionChanged += HandleReduceMotionChanged;
+                uiRequests.ColorblindModeChanged += HandleColorblindModeChanged;
+                uiRequests.TargetFpsChanged += HandleTargetFpsChanged;
             }
         }
 
@@ -87,6 +93,11 @@ namespace LaunchYourCar.Economy
                 uiRequests.VehicleTuneRequested -= HandleVehicleTuneRequested;
                 uiRequests.SoundToggleChanged -= HandleSoundToggleChanged;
                 uiRequests.HapticsToggleChanged -= HandleHapticsToggleChanged;
+                uiRequests.ScreenShakeStrengthChanged -= HandleScreenShakeStrengthChanged;
+                uiRequests.ReduceFlashingChanged -= HandleReduceFlashingChanged;
+                uiRequests.ReduceMotionChanged -= HandleReduceMotionChanged;
+                uiRequests.ColorblindModeChanged -= HandleColorblindModeChanged;
+                uiRequests.TargetFpsChanged -= HandleTargetFpsChanged;
             }
         }
 
@@ -523,6 +534,49 @@ namespace LaunchYourCar.Economy
             if (_saveData == null) return;
             _saveData.hapticsEnabled = enabled;
             SaveNow();
+        }
+
+        private void HandleScreenShakeStrengthChanged(float strength01)
+        {
+            if (_saveData == null) return;
+            _saveData.screenShakeStrength = Mathf.Clamp01(strength01);
+            SaveNow();
+        }
+
+        private void HandleReduceFlashingChanged(bool enabled)
+        {
+            if (_saveData == null) return;
+            _saveData.reduceFlashing = enabled;
+            SaveNow();
+        }
+
+        private void HandleReduceMotionChanged(bool enabled)
+        {
+            if (_saveData == null) return;
+            _saveData.reduceMotion = enabled;
+            SaveNow();
+        }
+
+        private void HandleColorblindModeChanged(bool enabled)
+        {
+            if (_saveData == null) return;
+            _saveData.colorblindMode = enabled;
+            SaveNow();
+        }
+
+        private void HandleTargetFpsChanged(int fps)
+        {
+            if (_saveData == null) return;
+            int validFps = (fps == 30 || fps == 60 || fps == 120) ? fps : 60;
+            _saveData.targetFrameRate = validFps;
+            ApplyTargetFrameRate(validFps);
+            SaveNow();
+        }
+
+        private static void ApplyTargetFrameRate(int fps)
+        {
+            int valid = (fps == 30 || fps == 60 || fps == 120) ? fps : 60;
+            Application.targetFrameRate = valid;
         }
     }
 }

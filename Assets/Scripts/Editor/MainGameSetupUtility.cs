@@ -52,6 +52,10 @@ namespace LaunchYourCar.Editor
 
             CarConfigSO carConfig = GetOrCreateAsset<CarConfigSO>($"{ConfigsDir}/CarConfig.asset");
             ChargeConfigSO chargeConfig = GetOrCreateAsset<ChargeConfigSO>($"{ConfigsDir}/ChargeConfig.asset");
+            chargeConfig.ApplyV3Defaults();
+            EditorUtility.SetDirty(chargeConfig);
+            GameFeelConfigSO gameFeelConfig = RecreateOrLoadFreshV1<GameFeelConfigSO>($"{ConfigsDir}/GameFeelConfig.asset");
+            UIPaletteSO uiPalette = RecreateOrLoadFreshV1<UIPaletteSO>($"{ConfigsDir}/UIPalette.asset");
             EconomyConfigSO economyConfig = RecreateOrLoadFreshV1<EconomyConfigSO>($"{ConfigsDir}/EconomyConfig.asset");
             UpgradeCatalogSO upgradeCatalog = RecreateOrLoadFreshV1<UpgradeCatalogSO>($"{ConfigsDir}/UpgradeCatalog.asset");
             ZoneCatalogSO zoneCatalog = RecreateOrLoadFreshV1<ZoneCatalogSO>($"{ConfigsDir}/ZoneCatalog.asset");
@@ -247,8 +251,12 @@ namespace LaunchYourCar.Editor
             SetField(carController, "economyEvents", economyEvents);
             SetField(carController, "uiRequests", uiRequests);
 
+            SetField(stateMachine, "upgradeManager", upgradeManager);
+            SetField(stateMachine, "gameFeelConfig", gameFeelConfig);
             SetField(followCam, "carController", carController);
             SetField(followCam, "targetCamera", cam);
+            SetField(followCam, "upgradeManager", upgradeManager);
+            SetField(followCam, "feelConfig", gameFeelConfig);
             SetField(followCam, "runEvents", runEvents);
 
             SetField(zoneTracker, "zoneCatalog", zoneCatalog);
@@ -775,19 +783,30 @@ namespace LaunchYourCar.Editor
             SetField(garageView, "launchButton", FindComp<Button>(garageGo, "SafeArea/BTN_Launch"));
             SetField(garageView, "settingsButton", FindComp<Button>(garageGo, "SafeArea/TopBar/BTN_Settings"));
 
+            // ActionDock (v2.0 Garage layout: BTN_OpenSkills / BTN_OpenCars / BTN_OpenMissions + separate Panels).
+            Transform actionDock = garageGo.transform.Find("SafeArea/ActionDock");
             Transform panelUpgrades = garageGo.transform.Find("SafeArea/Panel_Upgrades");
-            if (panelUpgrades != null)
+            Transform panelCars = garageGo.transform.Find("SafeArea/Panel_Cars");
+            Transform panelMissions = garageGo.transform.Find("SafeArea/Panel_Missions");
+
+            if (actionDock != null)
+            {
+                SetField(garageView, "tabUpgradesButton", FindComp<Button>(actionDock.gameObject, "BTN_OpenSkills"));
+                SetField(garageView, "tabCarsButton", FindComp<Button>(actionDock.gameObject, "BTN_OpenCars"));
+                SetField(garageView, "tabMissionsButton", FindComp<Button>(actionDock.gameObject, "BTN_OpenMissions"));
+
+                Transform upgDot = actionDock.Find("BTN_OpenSkills/IMG_NotifyDot");
+                Transform carsDot = actionDock.Find("BTN_OpenCars/IMG_NotifyDot");
+                Transform missionsDot = actionDock.Find("BTN_OpenMissions/IMG_NotifyDot");
+                if (upgDot != null) SetField(garageView, "upgradesNotifyDot", upgDot.gameObject);
+                if (carsDot != null) SetField(garageView, "carsNotifyDot", carsDot.gameObject);
+                if (missionsDot != null) SetField(garageView, "missionsNotifyDot", missionsDot.gameObject);
+            }
+            else if (panelUpgrades != null)
             {
                 SetField(garageView, "tabUpgradesButton", FindComp<Button>(panelUpgrades.gameObject, "TabBar/BTN_Tab_Upgrades"));
                 SetField(garageView, "tabCarsButton", FindComp<Button>(panelUpgrades.gameObject, "TabBar/BTN_Tab_Cars"));
                 SetField(garageView, "tabMissionsButton", FindComp<Button>(panelUpgrades.gameObject, "TabBar/BTN_Tab_Missions"));
-
-                Transform upgradesScroll = panelUpgrades.Find("ScrollView_Upgrades");
-                Transform tabCars = panelUpgrades.Find("TabContent_Cars");
-                Transform tabMissions = panelUpgrades.Find("TabContent_Missions");
-                if (upgradesScroll != null) SetField(garageView, "tabUpgradesContent", upgradesScroll.gameObject);
-                if (tabCars != null) SetField(garageView, "tabCarsContent", tabCars.gameObject);
-                if (tabMissions != null) SetField(garageView, "tabMissionsContent", tabMissions.gameObject);
 
                 Transform upgDot = panelUpgrades.Find("TabBar/BTN_Tab_Upgrades/IMG_NotifyDot");
                 Transform carsDot = panelUpgrades.Find("TabBar/BTN_Tab_Cars/IMG_NotifyDot");
@@ -795,14 +814,58 @@ namespace LaunchYourCar.Editor
                 if (upgDot != null) SetField(garageView, "upgradesNotifyDot", upgDot.gameObject);
                 if (carsDot != null) SetField(garageView, "carsNotifyDot", carsDot.gameObject);
                 if (missionsDot != null) SetField(garageView, "missionsNotifyDot", missionsDot.gameObject);
+            }
 
-                if (tabCars != null) WireCarShopView(tabCars.gameObject, upgradeManager, visualHost, economyEvents, uiRequests);
-                if (tabMissions != null) WireMissionsView(tabMissions.gameObject, missionManager, economyEvents, uiRequests);
+            if (panelUpgrades != null)
+            {
+                Transform upgradesScroll = panelUpgrades.Find("ScrollView_Upgrades");
+                if (upgradesScroll != null) SetField(garageView, "tabUpgradesContent", upgradesScroll.gameObject);
+            }
+
+            if (panelCars != null)
+            {
+                SetField(garageView, "tabCarsContent", panelCars.gameObject);
+                SetField(garageView, "closeCarsButton", FindDeepComp<Button>(panelCars, "BTN_CloseCars"));
+                Transform tabCars = panelCars.Find("TabContent_Cars");
+                WireCarShopView(tabCars != null ? tabCars.gameObject : panelCars.gameObject, upgradeManager, visualHost, economyEvents, uiRequests);
+            }
+            else if (panelUpgrades != null)
+            {
+                Transform tabCars = panelUpgrades.Find("TabContent_Cars");
+                if (tabCars != null)
+                {
+                    SetField(garageView, "tabCarsContent", tabCars.gameObject);
+                    WireCarShopView(tabCars.gameObject, upgradeManager, visualHost, economyEvents, uiRequests);
+                }
+            }
+
+            if (panelMissions != null)
+            {
+                SetField(garageView, "tabMissionsContent", panelMissions.gameObject);
+                SetField(garageView, "closeMissionsButton", FindDeepComp<Button>(panelMissions, "BTN_CloseMissions"));
+                Transform missionsDimmerTr = panelMissions.Find("IMG_Dimmer");
+                if (missionsDimmerTr != null)
+                {
+                    Button missionsDimmerBtn = GetOrAdd<Button>(missionsDimmerTr.gameObject);
+                    missionsDimmerBtn.transition = Selectable.Transition.None;
+                    SetField(garageView, "missionsDimmerButton", missionsDimmerBtn);
+                }
+                Transform tabMissions = FindDeepTransform(panelMissions, "TabContent_Missions");
+                WireMissionsView(tabMissions != null ? tabMissions.gameObject : panelMissions.gameObject, missionManager, economyEvents, uiRequests);
+            }
+            else if (panelUpgrades != null)
+            {
+                Transform tabMissions = panelUpgrades.Find("TabContent_Missions");
+                if (tabMissions != null)
+                {
+                    SetField(garageView, "tabMissionsContent", tabMissions.gameObject);
+                    WireMissionsView(tabMissions.gameObject, missionManager, economyEvents, uiRequests);
+                }
             }
 
             // --- SkillTreeView & PrestigeModalView ---
-            WireSkillTreeView(skillTreeGo, upgradeManager, skillTreeManager, prestigeManager, economyEvents, uiRequests);
-            WirePrestigeModalView(prestigeModalGo, prestigeManager, upgradeManager, uiRequests);
+            WireSkillTreeView(skillTreeGo, upgradeManager, skillTreeManager, prestigeManager, runEvents, economyEvents, uiRequests);
+            WirePrestigeModalView(prestigeModalGo, prestigeManager, upgradeManager, runEvents, uiRequests);
 
             var cardMap = new (string cardName, string upgradeId)[]
             {
@@ -833,9 +896,14 @@ namespace LaunchYourCar.Editor
             }
             SetObjectArrayField(garageView, "upgradeCards", cardViews.ToArray());
 
-            // --- ChargeHUDView ---
+            // --- ChargeHUDView (v3.0 3-Segment Multiplier Gauge) ---
             ChargeHUDView chargeView = GetOrAdd<ChargeHUDView>(chargeGo);
+            ChargeConfigSO chargeConfigAsset = AssetDatabase.LoadAssetAtPath<ChargeConfigSO>($"{ConfigsDir}/ChargeConfig.asset");
+            UIPaletteSO uiPaletteAsset = AssetDatabase.LoadAssetAtPath<UIPaletteSO>($"{ConfigsDir}/UIPalette.asset");
+            GameFeelConfigSO feelConfigAsset = AssetDatabase.LoadAssetAtPath<GameFeelConfigSO>($"{ConfigsDir}/GameFeelConfig.asset");
             SetField(chargeView, "upgradeManager", upgradeManager);
+            SetField(chargeView, "chargeConfig", chargeConfigAsset);
+            SetField(chargeView, "uiPalette", uiPaletteAsset);
             SetField(chargeView, "runEvents", runEvents);
             SetField(chargeView, "uiRequests", uiRequests);
             RectTransform imgNeedle = FindComp<RectTransform>(chargeGo, "Dynamic_SubCanvas/Needle_Root/IMG_Needle");
@@ -847,6 +915,21 @@ namespace LaunchYourCar.Editor
             Transform hintTr = chargeGo.transform.Find("Static_Layer/TXT_ChargeHint");
             if (hintTr != null) SetField(chargeView, "chargeHintObject", hintTr.gameObject);
             SetField(chargeView, "pauseButton", FindDeepComp<Button>(chargeGo.transform, "BTN_Pause"));
+            Transform seg1Tr = FindDeepTransform(chargeGo.transform, "MultSeg_1");
+            Transform seg2Tr = FindDeepTransform(chargeGo.transform, "MultSeg_2");
+            Transform seg3Tr = FindDeepTransform(chargeGo.transform, "MultSeg_3");
+            Image[] segFills =
+            {
+                seg1Tr != null ? FindDeepComp<Image>(seg1Tr, "IMG_Fill") : null,
+                seg2Tr != null ? FindDeepComp<Image>(seg2Tr, "IMG_Fill") : null,
+                seg3Tr != null ? FindDeepComp<Image>(seg3Tr, "IMG_Fill") : null
+            };
+            SetObjectArrayField(chargeView, "segmentFillImages", segFills);
+            Transform badgeTr = FindDeepTransform(chargeGo.transform, "CoinMultBadge");
+            if (badgeTr != null) SetField(chargeView, "coinMultBadgeTransform", badgeTr.GetComponent<RectTransform>());
+            SetField(chargeView, "coinMultText", FindDeepComp<TMP_Text>(chargeGo.transform, "TXT_CoinMult"));
+            Transform chargeSbTr = FindDeepTransform(chargeGo.transform, "VFX_Starburst");
+            if (chargeSbTr != null) SetField(chargeView, "starburstTransform", chargeSbTr.GetComponent<RectTransform>());
             Transform chargeTierTr = chargeGo.transform.Find("Dynamic_SubCanvas/TierPopup");
             if (chargeTierTr != null) chargeTierTr.gameObject.SetActive(false);
 
@@ -854,6 +937,7 @@ namespace LaunchYourCar.Editor
             DrivingHUDView drivingView = GetOrAdd<DrivingHUDView>(drivingGo);
             SetField(drivingView, "upgradeManager", upgradeManager);
             SetField(drivingView, "carController", carController);
+            SetField(drivingView, "uiPalette", uiPaletteAsset);
             SetField(drivingView, "runEvents", runEvents);
             SetField(drivingView, "economyEvents", economyEvents);
             SetField(drivingView, "uiRequests", uiRequests);
@@ -966,7 +1050,10 @@ namespace LaunchYourCar.Editor
             SetField(rootCtrl, "runEvents", runEvents);
             SetField(rootCtrl, "economyEvents", economyEvents);
             SetField(rootCtrl, "uiRequests", uiRequests);
+            SetField(rootCtrl, "upgradeManager", upgradeManager);
+            SetField(rootCtrl, "feelConfig", feelConfigAsset);
             SetField(rootCtrl, "garageScreen", garageGo);
+            SetField(rootCtrl, "garageView", garageView);
             SetField(rootCtrl, "skillTreeScreen", skillTreeGo);
             SetField(rootCtrl, "prestigeModal", prestigeModalGo);
             SetField(rootCtrl, "chargeHud", chargeGo);
@@ -1023,15 +1110,24 @@ namespace LaunchYourCar.Editor
             UpgradeManager upgradeManager,
             SkillTreeManager skillTreeManager,
             PrestigeManager prestigeManager,
+            RunEventsSO runEvents,
             EconomyEventsSO economyEvents,
             UIRequestEventsSO uiRequests)
         {
             if (skillTreeGo == null) return;
 
+            GameFeelConfigSO feelConfig = AssetDatabase.LoadAssetAtPath<GameFeelConfigSO>($"{ConfigsDir}/GameFeelConfig.asset");
+            UIPaletteSO uiPalette = AssetDatabase.LoadAssetAtPath<UIPaletteSO>($"{ConfigsDir}/UIPalette.asset");
+            AudioManager audioMgr = Object.FindAnyObjectByType<AudioManager>();
+
             SkillTreeView view = GetOrAdd<SkillTreeView>(skillTreeGo);
             SetField(view, "upgradeManager", upgradeManager);
             SetField(view, "skillTreeManager", skillTreeManager);
             SetField(view, "prestigeManager", prestigeManager);
+            SetField(view, "feelConfig", feelConfig);
+            SetField(view, "uiPalette", uiPalette);
+            if (audioMgr != null) SetField(view, "audioServiceComponent", audioMgr);
+            SetField(view, "runEvents", runEvents);
             SetField(view, "economyEvents", economyEvents);
             SetField(view, "uiRequests", uiRequests);
 
@@ -1041,10 +1137,12 @@ namespace LaunchYourCar.Editor
             {
                 SkillTreeMapPanZoom panZoom = GetOrAdd<SkillTreeMapPanZoom>(mapViewport.gameObject);
                 SetField(panZoom, "mapContent", mapContent.GetComponent<RectTransform>());
+                SetField(panZoom, "feelConfig", feelConfig);
                 SetField(view, "mapPanZoom", panZoom);
             }
 
             SetField(view, "coinsText", FindDeepComp<TMP_Text>(skillTreeGo.transform, "TXT_Coins"));
+            SetField(view, "coinBadgeImage", FindDeepComp<Image>(skillTreeGo.transform, "CoinBadge"));
             SetField(view, "ppText", FindDeepComp<TMP_Text>(skillTreeGo.transform, "TXT_PP"));
             SetField(view, "prestigeLevelText", FindDeepComp<TMP_Text>(skillTreeGo.transform, "TXT_PrestigeLevel"));
             SetField(view, "openPrestigeButton", FindDeepComp<Button>(skillTreeGo.transform, "BTN_OpenPrestige"));
@@ -1067,7 +1165,7 @@ namespace LaunchYourCar.Editor
             SetField(view, "buyNodeButton", FindDeepComp<Button>(skillTreeGo.transform, "BTN_BuyNode"));
             SetField(view, "buyNodeLabelText", FindDeepComp<TMP_Text>(skillTreeGo.transform, "TXT_BuyLabel"));
 
-            // Bind all 26 HexNodeViews (Node_<nodeId>)
+            // Bind all HexNodeViews (Node_<nodeId>) + §3.7 Juice VFX layers
             var nodeViews = new List<Object>();
             Transform nodesLayer = FindDeepTransform(skillTreeGo.transform, "Nodes_Layer");
             if (nodesLayer != null)
@@ -1094,12 +1192,41 @@ namespace LaunchYourCar.Editor
                     if (lck != null) SetField(hnv, "lockIcon", lck.gameObject);
                     if (gate != null) SetField(hnv, "prestigeGatePill", gate.gameObject);
                     SetField(hnv, "gateText", FindDeepComp<TMP_Text>(ch, "TXT_Gate"));
+
+                    SetField(hnv, "pulseGlowImage", FindDeepComp<Image>(ch, "VFX_PulseGlow"));
+                    Transform burstTr = FindDeepTransform(ch, "VFX_BurstStarburst");
+                    if (burstTr != null) SetField(hnv, "burstStarburstRect", burstTr.GetComponent<RectTransform>());
+                    Transform shineRoot = FindDeepTransform(ch, "VFX_MaxShineSweep");
+                    if (shineRoot != null) SetField(hnv, "maxShineRoot", shineRoot.gameObject);
+                    Transform shineBar = FindDeepTransform(ch, "IMG_ShineBar");
+                    if (shineBar != null) SetField(hnv, "maxShineBarRect", shineBar.GetComponent<RectTransform>());
+
                     nodeViews.Add(hnv);
                 }
             }
             SetObjectArrayField(view, "hexNodes", nodeViews.ToArray());
 
-            // Bind all 6 PrestigePerkCardViews (Perk_<perkId>)
+            // Bind all HexLineViews (Lines_Layer/Line_<childNodeId> + IMG_LineEnergy)
+            var lineViews = new List<Object>();
+            Transform linesLayer = FindDeepTransform(skillTreeGo.transform, "Lines_Layer");
+            if (linesLayer != null)
+            {
+                for (int i = 0; i < linesLayer.childCount; i++)
+                {
+                    Transform ch = linesLayer.GetChild(i);
+                    if (!ch.name.StartsWith("Line_")) continue;
+                    string childId = ch.name.Substring("Line_".Length);
+
+                    HexLineView hlv = GetOrAdd<HexLineView>(ch.gameObject);
+                    SetStringField(hlv, "childNodeId", childId);
+                    Image lineEnergyImg = FindDeepComp<Image>(ch, "IMG_LineEnergy");
+                    SetField(hlv, "energyFillImage", lineEnergyImg != null ? lineEnergyImg : ch.GetComponent<Image>());
+                    lineViews.Add(hlv);
+                }
+            }
+            SetObjectArrayField(view, "hexLines", lineViews.ToArray());
+
+            // Bind all 6 PrestigePerkCardViews (Perk_<perkId>) + VFX_CosmicWave
             var perkViews = new List<Object>();
             Transform[] allTr = skillTreeGo.GetComponentsInChildren<Transform>(true);
             for (int i = 0; i < allTr.Length; i++)
@@ -1113,15 +1240,50 @@ namespace LaunchYourCar.Editor
                 SetField(card, "descText", FindDeepComp<TMP_Text>(allTr[i], "TXT_PerkDesc"));
                 SetField(card, "buyButton", FindDeepComp<Button>(allTr[i], "BTN_BuyPP"));
                 SetField(card, "costPPText", FindDeepComp<TMP_Text>(allTr[i], "TXT_CostPP"));
+                SetField(card, "cosmicWaveImage", FindDeepComp<Image>(allTr[i], "VFX_CosmicWave"));
                 perkViews.Add(card);
             }
             SetObjectArrayField(view, "perkCards", perkViews.ToArray());
+
+            // Bind §3.7 Juice Pools (FloatingStatPop_Pool, VFX_SparkBurst_Pool, VFX_RebirthFlash, RebirthCelebration_Banner)
+            Transform statPoolTr = FindDeepTransform(skillTreeGo.transform, "FloatingStatPop_Pool");
+            if (statPoolTr != null)
+            {
+                var pops = new List<Object>();
+                for (int i = 0; i < statPoolTr.childCount; i++)
+                {
+                    TMP_Text txt = statPoolTr.GetChild(i).GetComponent<TMP_Text>();
+                    if (txt != null) pops.Add(txt);
+                }
+                SetObjectArrayField(view, "floatingStatPopPool", pops.ToArray());
+            }
+
+            Transform sparkPoolTr = FindDeepTransform(skillTreeGo.transform, "VFX_SparkBurst_Pool");
+            if (sparkPoolTr != null)
+            {
+                var sparks = new List<Object>();
+                for (int i = 0; i < sparkPoolTr.childCount; i++)
+                {
+                    Image img = sparkPoolTr.GetChild(i).GetComponent<Image>();
+                    if (img != null) sparks.Add(img);
+                }
+                SetObjectArrayField(view, "sparkBurstPool", sparks.ToArray());
+            }
+
+            SetField(view, "rebirthFlashImage", FindDeepComp<Image>(skillTreeGo.transform, "VFX_RebirthFlash"));
+            Transform rebirthBanner = FindDeepTransform(skillTreeGo.transform, "RebirthCelebration_Banner");
+            if (rebirthBanner != null)
+            {
+                SetField(view, "rebirthBannerRoot", rebirthBanner.gameObject);
+                SetField(view, "rebirthBannerText", FindDeepComp<TMP_Text>(rebirthBanner, "TXT_RebirthReward"));
+            }
         }
 
         private static void WirePrestigeModalView(
             GameObject modalGo,
             PrestigeManager prestigeManager,
             UpgradeManager upgradeManager,
+            RunEventsSO runEvents,
             UIRequestEventsSO uiRequests)
         {
             if (modalGo == null) return;
@@ -1129,6 +1291,7 @@ namespace LaunchYourCar.Editor
             PrestigeModalView view = GetOrAdd<PrestigeModalView>(modalGo);
             SetField(view, "prestigeManager", prestigeManager);
             SetField(view, "upgradeManager", upgradeManager);
+            SetField(view, "runEvents", runEvents);
             SetField(view, "uiRequests", uiRequests);
 
             SetField(view, "modalTitleText", FindDeepComp<TMP_Text>(modalGo.transform, "TXT_ModalTitle"));
@@ -1143,6 +1306,8 @@ namespace LaunchYourCar.Editor
             SetField(view, "resetDescText", FindDeepComp<TMP_Text>(modalGo.transform, "TXT_ResetDesc"));
             SetField(view, "holdLabelText", FindDeepComp<TMP_Text>(modalGo.transform, "TXT_HoldLabel"));
             SetField(view, "starburstTransform", FindDeepTransform(modalGo.transform, "VFX_Starburst"));
+            Transform vortexTr = FindDeepTransform(modalGo.transform, "VFX_HoldVortex");
+            if (vortexTr != null) SetField(view, "holdVortexRect", vortexTr.GetComponent<RectTransform>());
 
             Button confirmBtn = FindDeepComp<Button>(modalGo.transform, "BTN_ConfirmHold");
             SetField(view, "confirmHoldButton", confirmBtn);
@@ -1175,6 +1340,7 @@ namespace LaunchYourCar.Editor
             GarageCarShopView shop = GetOrAdd<GarageCarShopView>(tabCarsGo);
             SetField(shop, "upgradeManager", upgradeManager);
             SetField(shop, "vehicleVisualHost", visualHost);
+            SetField(shop, "uiPalette", AssetDatabase.LoadAssetAtPath<UIPaletteSO>($"{ConfigsDir}/UIPalette.asset"));
             SetField(shop, "economyEvents", economyEvents);
             SetField(shop, "uiRequests", uiRequests);
 

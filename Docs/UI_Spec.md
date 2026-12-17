@@ -148,9 +148,11 @@ Screen_Garage
    │  ├─ BTN_OpenCars     (UI_Btn_Blue,     ICON_CarGarage + "ARAÇLAR" + NotifyDot) ✔ → Ayrı Panel_Cars
    │  └─ BTN_OpenMissions (UI_Btn_Primary,  ICON_Gift + "GÖREVLER" + NotifyDot) ✔    → Ayrı Panel_Missions
    ├─ BTN_Launch (UI_Btn_Success, anchor 0.5,0  y=28  size 760×148) ✔
-   ├─ Panel_Cars (PF_Panel_Cars — varsayılan KAPALI [OFF]; alt %54 çekmece, üstte 3D araba görünür kalır!)
+   ├─ Panel_Cars (PF_Panel_Cars — varsayılan KAPALI [OFF]; alt %60 çekmece, üstte 3D araba vitrini görünür kalır)
    │  ├─ TXT_PanelTitle ("ARAÇLAR") + BTN_CloseCars (UI_Btn_Danger, 96×96, ICON_Close) ✔
-   │  └─ TabContent_Cars (CarHeader + 5 Tune Yıldızı + 3 Stat Barı + PerkBanner + 11 Araçlık Yatay Şerit + Locked/Buy/Select/Tune CTA)
+   │  └─ TabContent_Cars (CarHeader + 5 Tune Yıldızı + 3 Stat Barı + PerkBanner + 3 Sütunlu Dikey Araç Grid'i [11 gerçek 3D thumbnail: THUMB_Car_00..10] + Locked/Buy/Select/Tune CTA)
+   ├─ Modal_CarPreview (PF_Modal_CarPreview — kilitli Prestij aracı vitrini: altın kurdele, mor REBIRTH X rozeti, podyum, Legendary Perk, yeşil +delta stat barları, BTN_Close X)
+   ├─ Modal_StarTune (PF_Modal_StarTune — yıldız geliştirme modalı: 5★ starburst, podyum, +8% Hız / +8% Yakıt / +10% Perk listesi, yeşil UPGRADE CTA, BTN_Close X)
    └─ Panel_Missions (PF_Panel_Missions — varsayılan KAPALI [OFF]; ortalanmış modal)
       ├─ IMG_Dimmer (dışa tık = kapat) ✔
       └─ Panel_MissionsBox (UI_Panel_Dark, 920×740): TXT_PanelTitle ("GÖREVLER") + BTN_CloseMissions (96×96) ✔ + 3× MissionSlot
@@ -275,25 +277,18 @@ Screen_SkillTree
    │  ├─ PPBadge   (UI_Pill_Prestige, 220×78, ICON_PrestigePoint + TXT_PP)
    │  ├─ PrestigeLevelBadge (UI_Pill_Badge, 128×78, TXT_PrestigeLevel "P1")
    │  └─ BTN_Close (UI_Btn_Danger, 96×96, ICON_Close) ✔
-   ├─ TabBar (HorizontalLayoutGroup, anchor 0,1–1,1  y=-128  h=92, L/R 24)
-   │  ├─ BTN_Tab_Tree (UI_Tab_Active, "YETENEK AĞACI") ✔
-   │  └─ BTN_Tab_Core (UI_Tab_Inactive, "PRESTİJ GÜÇLERİ") ✔
-   ├─ TabContent_SkillTree (stretch L/R 0, B 0, T 232)
-   │  ├─ MapViewport (RectMask2D, stretch L/R 0, B 356, T 0; ayrı nested Canvas: pan/zoom üst-alt HUD'ı kirletmez!)
-   │  │  └─ MapContent (Pan & Pinch-Zoom 0.55×–1.35×; LayoutGroup YOK)
-   │  │     ├─ Lines_Layer (tüm UI_Hex_Line bağlantı çizgileri, raycast ✘ — tek batch)
-   │  │     └─ Nodes_Layer (25× PF_UI_HexNode: UI_Hex_Base [dal rengi] + Icon + TXT_Level "3/5" + UI_Hex_Frame_Max + UI_Hex_Frame_Selected + UI_Badge_Alert [!] + LockOverlay + UI_Pill_Prestige "Doğuş X")
-   │  ├─ BTN_OpenPrestige (UI_Btn_Prestige, anchor 1,1  x=-24 y=-16  size 300×96, ICON_Rebirth + "PRESTİJ YAP") ✔
-   │  ├─ BTN_CenterMap (UI_Btn_Square_Blue, anchor 0,1  x=24 y=-16  size 96×96, ICON_Launch) ✔
-   │  └─ NodeDetailPanel (UI_Panel_Dark, anchor 0,0–1,0  L/R 24 B 20  h=332 — Başparmak Easy Zone!)
-   │     ├─ NodeInfoCard (UI_Panel_Card, üst h=172):
-   │     │  ├─ PreviewHex (UI_Hex_Base 112×112 + Icon)
-   │     │  ├─ TXT_NodeName (TMP 36) + TXT_NodeMeta (TMP 28 "Seviye 2/5 • Hız Dalı") + TXT_NodeEffect (TMP 30 #39D353)
-   │     └─ BTN_BuyNode (UI_Btn_Success / Dark, alt h=112, 720×112): ICON_Coin + TXT_BuyLabel ("SATIN AL — 380" / "MAKS" / "YENİDEN DOĞUŞ X GEREKLİ") ✔
-   └─ TabContent_PrestigeCore (stretch L/R 24, B 20, T 232; varsayılan kapalı)
-      ├─ HeaderPill (UI_Pill_Prestige, h=72, "KALICI GÜÇLER — PRESTİJDE ASLA SIFIRLANMAZ")
-      └─ ScrollView_Core (ScrollRect Vertical, RectMask2D)
-         └─ Content (VerticalLayoutGroup spacing 14): 6× PF_UI_PrestigePerkCard (UI_Panel_Card, h=148; Icon + Ad + Seviye + Etki + BTN_BuyPP [UI_Btn_Prestige / Dark, 224×104, ICON_PrestigePoint + "5 PP"])
+   ├─ TabBar (HorizontalLayoutGroup, tek satır 3 buton, anchor 0,1–1,1  y=-126  h=92, L/R 24)
+   │  ├─ BTN_Tab_Tree (UI_Tab_Active, "SKILL TREE") ✔
+   │  ├─ BTN_Tab_Core (UI_Tab_Inactive, "PRESTIGE") ✔
+   │  └─ BTN_OpenPrestige (UI_Btn_Prestige, "REBIRTH") ✔  ← Harita alanını kapatmaz (+110px dikey nefes alanı)
+   ├─ TabContent_SkillTree (stretch L/R 0, B 0, T 226)
+   │  ├─ MapViewport (RectMask2D, stretch L/R 0, B 368, T 0; ayrı nested Canvas)
+   │  │  └─ MapContent (Pan & Pinch-Zoom 0.55×–1.35×; LayoutGroup YOK): Lines_Layer + Nodes_Layer (PF_UI_HexNode)
+   │  ├─ BTN_CenterMap (UI_Btn_Square_Blue, 96×96) ✔
+   │  └─ NodeDetailPanel (UI_Panel_Dark, alt başparmak bölgesi, h=340): NodeInfoCard + BTN_BuyNode
+   └─ TabContent_PrestigeCore (stretch L/R 24, B 20, T 226; varsayılan kapalı)
+      ├─ HeaderPill (UI_Pill_Prestige, h=74, "KALICI GÜÇLER — PRESTİJDE ASLA SIFIRLANMAZ")
+      └─ PrestigeCore_Grid (Statik 2×3 GridLayoutGroup — sıfır kaydırma, 6× PF_UI_PrestigePerkCard dikey kart)
 ```
 
 ### 3.9 Yeniden Doğuş Onay Modalı (`PF_Modal_Prestige` — 1.0 sn Basılı Tut, `Canvas_Menu` içinde)

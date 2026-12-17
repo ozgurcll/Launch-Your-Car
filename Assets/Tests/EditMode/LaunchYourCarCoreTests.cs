@@ -39,21 +39,82 @@ namespace LaunchYourCar.Tests.EditMode
             ChargeConfigSO cfg = ScriptableObject.CreateInstance<ChargeConfigSO>();
             try
             {
-                Assert.That(cfg.EvaluateOutcome(0.10f).Tier, Is.EqualTo(LaunchTier.Weak));
-                Assert.That(cfg.EvaluateOutcome(0.10f).SpeedMultiplier, Is.EqualTo(0.85f).Within(0.001f));
+                Assert.That(cfg.TargetGreenSeconds, Is.EqualTo(2.40f).Within(0.001f));
+                Assert.That(cfg.DecayWhenOutsideGreen, Is.False);
+                Assert.That(cfg.AppliesCoinMultToMilestones, Is.False);
 
-                Assert.That(cfg.EvaluateOutcome(0.25f).Tier, Is.EqualTo(LaunchTier.Good));
-                Assert.That(cfg.EvaluateOutcome(0.59f).SpeedMultiplier, Is.EqualTo(1.00f).Within(0.001f));
+                LaunchOutcome weak = cfg.EvaluateByGreenTime(0.79f);
+                Assert.That(weak.Tier, Is.EqualTo(LaunchTier.Weak));
+                Assert.That(weak.SegmentsFilled, Is.EqualTo(0));
+                Assert.That(weak.SpeedMultiplier, Is.EqualTo(0.85f).Within(0.001f));
+                Assert.That(weak.CoinMultiplier, Is.EqualTo(1.00f).Within(0.001f));
 
-                Assert.That(cfg.EvaluateOutcome(0.60f).Tier, Is.EqualTo(LaunchTier.Great));
-                Assert.That(cfg.EvaluateOutcome(0.89f).SpeedMultiplier, Is.EqualTo(1.15f).Within(0.001f));
+                LaunchOutcome good = cfg.EvaluateByGreenTime(0.80f);
+                Assert.That(good.Tier, Is.EqualTo(LaunchTier.Good));
+                Assert.That(good.SegmentsFilled, Is.EqualTo(1));
+                Assert.That(good.SpeedMultiplier, Is.EqualTo(1.00f).Within(0.001f));
+                Assert.That(good.CoinMultiplier, Is.EqualTo(1.25f).Within(0.001f));
 
-                Assert.That(cfg.EvaluateOutcome(0.90f).Tier, Is.EqualTo(LaunchTier.Perfect));
-                Assert.That(cfg.EvaluateOutcome(1.00f).SpeedMultiplier, Is.EqualTo(1.30f).Within(0.001f));
+                LaunchOutcome great = cfg.EvaluateByGreenTime(1.60f);
+                Assert.That(great.Tier, Is.EqualTo(LaunchTier.Great));
+                Assert.That(great.SegmentsFilled, Is.EqualTo(2));
+                Assert.That(great.SpeedMultiplier, Is.EqualTo(1.15f).Within(0.001f));
+                Assert.That(great.CoinMultiplier, Is.EqualTo(1.50f).Within(0.001f));
+
+                LaunchOutcome perfect = cfg.EvaluateByGreenTime(2.40f);
+                Assert.That(perfect.Tier, Is.EqualTo(LaunchTier.Perfect));
+                Assert.That(perfect.SegmentsFilled, Is.EqualTo(3));
+                Assert.That(perfect.SpeedMultiplier, Is.EqualTo(1.30f).Within(0.001f));
+                Assert.That(perfect.CoinMultiplier, Is.EqualTo(2.00f).Within(0.001f));
             }
             finally
             {
                 Object.DestroyImmediate(cfg);
+            }
+        }
+
+        [Test]
+        public void GameFeelConfig_AndSaveDataV4_MatchSpecDefaults()
+        {
+            GameFeelConfigSO feel = ScriptableObject.CreateInstance<GameFeelConfigSO>();
+            try
+            {
+                Assert.That(feel.MaxHitStopDurationSec, Is.LessThanOrEqualTo(0.075f));
+                Assert.That(feel.TraumaDecayPerSec, Is.EqualTo(1.6f).Within(0.001f));
+                Assert.That(feel.BaseFov, Is.EqualTo(60f).Within(0.001f));
+                Assert.That(feel.MaxSpeedFov, Is.EqualTo(74f).Within(0.001f));
+                Assert.That(feel.MaxFlashesPerSecond, Is.LessThanOrEqualTo(3));
+
+                Assert.That(feel.SkillTreeJuice.openFocusDurationSec, Is.EqualTo(0.28f).Within(0.001f));
+                Assert.That(feel.SkillTreeJuice.edgeUnlockFillSec, Is.EqualTo(0.28f).Within(0.001f));
+                Assert.That(feel.SkillTreeJuice.buyPopScale, Is.EqualTo(1.28f).Within(0.001f));
+                Assert.That(feel.SkillTreeJuice.prestigeHoldSec, Is.EqualTo(1.00f).Within(0.001f));
+
+                // Verify v3 -> v5 SaveData migration sets screenShakeStrength = 1.0 and targetFrameRate = 60.
+                SaveData legacy = new SaveData { version = 3, screenShakeStrength = 0f, targetFrameRate = 0 };
+                legacy.EnsureInitialized();
+                Assert.That(legacy.version, Is.EqualTo(5));
+                Assert.That(legacy.screenShakeStrength, Is.EqualTo(1.0f).Within(0.001f));
+                Assert.That(legacy.targetFrameRate, Is.EqualTo(60));
+                Assert.That(legacy.reduceFlashing, Is.False);
+                Assert.That(legacy.reduceMotion, Is.False);
+                Assert.That(legacy.colorblindMode, Is.False);
+
+                // Verify UIPaletteSO separates standard vs colorblind fuel/charge colors.
+                UIPaletteSO palette = ScriptableObject.CreateInstance<UIPaletteSO>();
+                try
+                {
+                    Assert.That(palette.GetTheme(false).fuelHigh, Is.Not.EqualTo(palette.GetTheme(true).fuelHigh));
+                    Assert.That(palette.GetTheme(false).chargeSeg1Good, Is.Not.EqualTo(palette.GetTheme(true).chargeSeg1Good));
+                }
+                finally
+                {
+                    Object.DestroyImmediate(palette);
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(feel);
             }
         }
 

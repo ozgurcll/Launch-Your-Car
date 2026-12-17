@@ -13,9 +13,12 @@ namespace LaunchYourCar.UI
         [SerializeField] private RunEventsSO runEvents;
         [SerializeField] private EconomyEventsSO economyEvents;
         [SerializeField] private UIRequestEventsSO uiRequests;
+        [SerializeField] private LaunchYourCar.Economy.UpgradeManager upgradeManager;
+        [SerializeField] private LaunchYourCar.Data.GameFeelConfigSO feelConfig;
 
         [Header("Screens")]
         [SerializeField] private GameObject garageScreen;
+        [SerializeField] private GarageView garageView;
         [SerializeField] private GameObject skillTreeScreen;
         [SerializeField] private GameObject prestigeModal;
         [SerializeField] private GameObject chargeHud;
@@ -52,6 +55,8 @@ namespace LaunchYourCar.UI
         private float _tierPopupTimer;
         private float _fadeAlpha;
         private bool _fading;
+        private float _fadeSpeed = 2.6f;
+        private float _lastFlashTime = -10f;
 
         private void OnEnable()
         {
@@ -62,6 +67,7 @@ namespace LaunchYourCar.UI
                 runEvents.SettingsModalStateChanged += HandleSettingsModalChanged;
                 runEvents.LaunchExecuted += HandleLaunchExecuted;
                 runEvents.StuntPopRequested += HandleStuntPopRequested;
+                runEvents.ScreenFlashRequested += HandleScreenFlashRequested;
                 runEvents.RunEnded += HandleRunEnded;
             }
 
@@ -76,6 +82,7 @@ namespace LaunchYourCar.UI
                 uiRequests.CloseSkillTreeRequested += HandleCloseSkillTree;
                 uiRequests.OpenPrestigeModalRequested += HandleOpenPrestigeModal;
                 uiRequests.ClosePrestigeModalRequested += HandleClosePrestigeModal;
+                uiRequests.BackKeyIntercepted += TryHandleBackKey;
             }
         }
 
@@ -88,6 +95,7 @@ namespace LaunchYourCar.UI
                 runEvents.SettingsModalStateChanged -= HandleSettingsModalChanged;
                 runEvents.LaunchExecuted -= HandleLaunchExecuted;
                 runEvents.StuntPopRequested -= HandleStuntPopRequested;
+                runEvents.ScreenFlashRequested -= HandleScreenFlashRequested;
                 runEvents.RunEnded -= HandleRunEnded;
             }
 
@@ -102,6 +110,7 @@ namespace LaunchYourCar.UI
                 uiRequests.CloseSkillTreeRequested -= HandleCloseSkillTree;
                 uiRequests.OpenPrestigeModalRequested -= HandleOpenPrestigeModal;
                 uiRequests.ClosePrestigeModalRequested -= HandleClosePrestigeModal;
+                uiRequests.BackKeyIntercepted -= TryHandleBackKey;
             }
         }
 
@@ -152,9 +161,17 @@ namespace LaunchYourCar.UI
             if (_tierPopupTimer > 0f && tierPopupRoot != null)
             {
                 _tierPopupTimer -= dt;
+                bool reduceMotion = upgradeManager != null && upgradeManager.SaveData != null && upgradeManager.SaveData.reduceMotion;
                 if (tierStarburstTransform != null)
                 {
-                    tierStarburstTransform.Rotate(0f, 0f, 90f * dt);
+                    if (reduceMotion)
+                    {
+                        if (tierStarburstTransform.gameObject.activeSelf) tierStarburstTransform.gameObject.SetActive(false);
+                    }
+                    else
+                    {
+                        tierStarburstTransform.Rotate(0f, 0f, 90f * dt);
+                    }
                 }
 
                 if (_tierPopupTimer <= 0f)
@@ -178,7 +195,7 @@ namespace LaunchYourCar.UI
 
             if (_fading && screenFadeImage != null)
             {
-                _fadeAlpha = Mathf.MoveTowards(_fadeAlpha, 0f, dt * 4f);
+                _fadeAlpha = Mathf.MoveTowards(_fadeAlpha, 0f, dt * _fadeSpeed);
                 Color c = screenFadeImage.color;
                 c.a = _fadeAlpha;
                 screenFadeImage.color = c;
@@ -313,6 +330,29 @@ namespace LaunchYourCar.UI
         private void HandleOpenPrestigeModal() => SetActiveSafe(prestigeModal, true);
         private void HandleClosePrestigeModal() => SetActiveSafe(prestigeModal, false);
 
+        // Android Back / Escape hierarchy: PrestigeModal -> SkillTree -> Garage Sub-Panels (Cars/Missions).
+        private bool TryHandleBackKey()
+        {
+            if (prestigeModal != null && prestigeModal.activeSelf)
+            {
+                HandleClosePrestigeModal();
+                return true;
+            }
+
+            if (skillTreeScreen != null && skillTreeScreen.activeSelf)
+            {
+                HandleCloseSkillTree();
+                return true;
+            }
+
+            if (garageScreen != null && garageScreen.activeSelf && garageView != null && garageView.TryCloseOpenSubPanel())
+            {
+                return true;
+            }
+
+            return false;
+        }
+
         private void HandleRunEnded(RunResult result)
         {
             if (resultsModal != null)
@@ -343,15 +383,36 @@ namespace LaunchYourCar.UI
             _toastTimer = toastDuration;
         }
 
+        private void HandleScreenFlashRequested(Color color, float durationSeconds)
+        {
+            if (screenFadeImage == null) return;
+            if (upgradeManager != null && upgradeManager.SaveData != null && upgradeManager.SaveData.reduceFlashing)
+            {
+                return;
+            }
+
+            // WCAG 2.2 safety: cap flashes dynamically from GameFeelConfigSO.MaxFlashesPerSecond (default <= 3/s).
+            int maxFps = feelConfig != null ? Mathf.Max(1, feelConfig.MaxFlashesPerSecond) : 3;
+            float minInterval = 1f / maxFps;
+            float now = Time.unscaledTime;
+            if (now - _lastFlashTime < minInterval) return;
+            _lastFlashTime = now;
+
+            screenFadeImage.gameObject.SetActive(true);
+            _fadeAlpha = Mathf.Clamp01(color.a);
+            _fadeSpeed = _fadeAlpha / Mathf.Max(0.05f, durationSeconds);
+            _fading = true;
+            screenFadeImage.color = color;
+        }
+
         private void TriggerQuickFadeIn()
         {
             if (screenFadeImage == null) return;
             screenFadeImage.gameObject.SetActive(true);
             _fadeAlpha = 0.65f;
+            _fadeSpeed = 2.6f;
             _fading = true;
-            Color c = screenFadeImage.color;
-            c.a = _fadeAlpha;
-            screenFadeImage.color = c;
+            screenFadeImage.color = new Color(0f, 0f, 0f, _fadeAlpha);
         }
 
         private static void SetActiveSafe(GameObject go, bool active)

@@ -35,7 +35,7 @@ namespace LaunchYourCar.Save
     [Serializable]
     public class SaveData
     {
-        public int version = 3;
+        public int version = 5;
         public int coins;
         public int bestDistanceMeters;
         public int cycleBestDistanceMeters;
@@ -46,6 +46,11 @@ namespace LaunchYourCar.Save
         public bool tutorialDone;
         public bool soundEnabled = true;
         public bool hapticsEnabled = true;
+        public float screenShakeStrength = 1.0f;
+        public bool reduceFlashing;
+        public bool reduceMotion;
+        public bool colorblindMode;
+        public int targetFrameRate = 60;
 
         public string selectedCarId = "starter_truck";
         public List<string> ownedCarIds = new List<string> { "starter_truck" };
@@ -71,6 +76,24 @@ namespace LaunchYourCar.Save
                 if (cycleBestDistanceMeters == 0 && bestDistanceMeters > 0) cycleBestDistanceMeters = bestDistanceMeters;
                 version = 3;
             }
+            if (version < 4)
+            {
+                // Seamless v3 -> v4 migration: ensure existing saves default to 100% shake strength (not 0).
+                screenShakeStrength = 1.0f;
+                reduceFlashing = false;
+                version = 4;
+            }
+            if (version < 5)
+            {
+                // Seamless v4 -> v5 migration: default mobile target FPS to 60 and accessibility toggles to off.
+                if (targetFrameRate <= 0) targetFrameRate = 60;
+                version = 5;
+            }
+            if (targetFrameRate != 30 && targetFrameRate != 60 && targetFrameRate != 120)
+            {
+                targetFrameRate = 60;
+            }
+            screenShakeStrength = Math.Max(0f, Math.Min(1f, screenShakeStrength));
             if (string.IsNullOrEmpty(selectedCarId)) selectedCarId = "starter_truck";
 
             ownedCarIds ??= new List<string>();

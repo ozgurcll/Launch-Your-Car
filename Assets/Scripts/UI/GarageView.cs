@@ -103,6 +103,16 @@ namespace LaunchYourCar.UI
             }
         }
 
+        public bool TryCloseOpenSubPanel()
+        {
+            bool anyOpen = (tabCarsContent != null && tabCarsContent.activeSelf) ||
+                           (tabMissionsContent != null && tabMissionsContent.activeSelf) ||
+                           (tabUpgradesContent != null && tabUpgradesContent.activeSelf);
+            if (!anyOpen) return false;
+            CloseAllSubPanels();
+            return true;
+        }
+
         public void CloseAllSubPanels()
         {
             SelectTab(-1);

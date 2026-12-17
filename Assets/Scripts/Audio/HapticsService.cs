@@ -10,15 +10,16 @@ namespace LaunchYourCar.Audio
         [SerializeField] private UpgradeManager upgradeManager;
         [SerializeField] private RunEventsSO runEvents;
         [SerializeField] private UIRequestEventsSO uiRequests;
+        [SerializeField, Min(0.02f)] private float minIntervalSeconds = 0.06f;
 
         private bool _enabled = true;
+        private float _lastTriggerTime = -10f;
 
         private void OnEnable()
         {
             if (runEvents != null)
             {
-                runEvents.LaunchExecuted += HandleLaunchExecuted;
-                runEvents.ObstacleHit += HandleObstacleHit;
+                runEvents.HapticRequested += HandleHapticRequested;
             }
 
             if (uiRequests != null)
@@ -31,8 +32,7 @@ namespace LaunchYourCar.Audio
         {
             if (runEvents != null)
             {
-                runEvents.LaunchExecuted -= HandleLaunchExecuted;
-                runEvents.ObstacleHit -= HandleObstacleHit;
+                runEvents.HapticRequested -= HandleHapticRequested;
             }
 
             if (uiRequests != null)
@@ -54,12 +54,19 @@ namespace LaunchYourCar.Audio
             _enabled = enabled;
         }
 
-        private void HandleLaunchExecuted(LaunchOutcome _) => TriggerHaptic();
-        private void HandleObstacleHit(string _) => TriggerHaptic();
+        private void HandleHapticRequested(HapticTier tier)
+        {
+            TriggerHaptic(tier);
+        }
 
-        public void TriggerHaptic()
+        public void TriggerHaptic(HapticTier tier = HapticTier.Light)
         {
             if (!_enabled) return;
+
+            float now = Time.unscaledTime;
+            if (now - _lastTriggerTime < minIntervalSeconds) return;
+            _lastTriggerTime = now;
+
 #if (UNITY_IOS || UNITY_ANDROID) && !UNITY_EDITOR
             Handheld.Vibrate();
 #endif

@@ -12,6 +12,11 @@ namespace LaunchYourCar.UI
 
         public event Action Confirmed;
 
+        public bool IsHolding => _holding && !_fired;
+        public float HoldProgress01 => _holding && holdDurationSeconds > 0.001f
+            ? Mathf.Clamp01(_elapsed / holdDurationSeconds)
+            : 0f;
+
         private bool _holding;
         private bool _fired;
         private int _activePointerId = int.MinValue;

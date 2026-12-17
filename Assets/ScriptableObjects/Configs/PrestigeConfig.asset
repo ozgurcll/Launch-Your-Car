@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 269c79287b2b64487be2d5035e22a621, type: 3}
-  m_Name: PrestigeConfig
+  m_Name: 
   m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Data.PrestigeConfigSO
   coinMultLinear: 0.5
   coinMultPower: 0.15

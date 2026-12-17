@@ -77,6 +77,7 @@ namespace LaunchYourCar.Vehicle
         private void HandleVehicleEquipped(string carId)
         {
             ShowVehicle(carId);
+            visualsController?.PlayGarageDropBounce();
         }
 
         private void HandlePhaseChanged(GamePhase phase)

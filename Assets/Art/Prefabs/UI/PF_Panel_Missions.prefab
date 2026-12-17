@@ -132,7 +132,7 @@ MonoBehaviour:
       m_Calls: []
   m_text: "G\xD6REVLER"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 5a5935b2ed53c49c98fc3ef97f84c044, type: 2}
   m_sharedMaterial: {fileID: 2100000, guid: 681a81810f8584b36909ec18d4e80f5e, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
@@ -342,7 +342,7 @@ MonoBehaviour:
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_RaycastPadding: {x: -12, y: -12, z: -12, w: -12}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
@@ -677,6 +677,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7191922898695531569}
     m_Modifications:
+    - target: {fileID: 1551209425142628163, guid: 64ced007a864f409587fea0e76d56f90, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 5a5935b2ed53c49c98fc3ef97f84c044, type: 2}
+    - target: {fileID: 1943207147312132522, guid: 64ced007a864f409587fea0e76d56f90, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 5a5935b2ed53c49c98fc3ef97f84c044, type: 2}
+    - target: {fileID: 1972688790357270206, guid: 64ced007a864f409587fea0e76d56f90, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 5a5935b2ed53c49c98fc3ef97f84c044, type: 2}
+    - target: {fileID: 3179859760834056517, guid: 64ced007a864f409587fea0e76d56f90, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 5a5935b2ed53c49c98fc3ef97f84c044, type: 2}
     - target: {fileID: 3497039142982528208, guid: 64ced007a864f409587fea0e76d56f90, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -761,6 +777,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: MissionSlot_0
       objectReference: {fileID: 0}
+    - target: {fileID: 4487123724473639091, guid: 64ced007a864f409587fea0e76d56f90, type: 3}
+      propertyPath: m_RaycastPadding.w
+      value: -6
+      objectReference: {fileID: 0}
+    - target: {fileID: 4487123724473639091, guid: 64ced007a864f409587fea0e76d56f90, type: 3}
+      propertyPath: m_RaycastPadding.y
+      value: -6
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -783,18 +807,34 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1551209425142628163, guid: 64ced007a864f409587fea0e76d56f90, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 5a5935b2ed53c49c98fc3ef97f84c044, type: 2}
     - target: {fileID: 1943207147312132522, guid: 64ced007a864f409587fea0e76d56f90, type: 3}
       propertyPath: m_text
       value: Collect 150 coins
       objectReference: {fileID: 0}
+    - target: {fileID: 1943207147312132522, guid: 64ced007a864f409587fea0e76d56f90, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 5a5935b2ed53c49c98fc3ef97f84c044, type: 2}
     - target: {fileID: 1972688790357270206, guid: 64ced007a864f409587fea0e76d56f90, type: 3}
       propertyPath: m_text
       value: +180
       objectReference: {fileID: 0}
+    - target: {fileID: 1972688790357270206, guid: 64ced007a864f409587fea0e76d56f90, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 5a5935b2ed53c49c98fc3ef97f84c044, type: 2}
     - target: {fileID: 3179859760834056517, guid: 64ced007a864f409587fea0e76d56f90, type: 3}
       propertyPath: m_text
       value: 150 / 150
       objectReference: {fileID: 0}
+    - target: {fileID: 3179859760834056517, guid: 64ced007a864f409587fea0e76d56f90, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 5a5935b2ed53c49c98fc3ef97f84c044, type: 2}
     - target: {fileID: 3497039142982528208, guid: 64ced007a864f409587fea0e76d56f90, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -883,6 +923,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: MissionSlot_1
       objectReference: {fileID: 0}
+    - target: {fileID: 4487123724473639091, guid: 64ced007a864f409587fea0e76d56f90, type: 3}
+      propertyPath: m_RaycastPadding.w
+      value: -6
+      objectReference: {fileID: 0}
+    - target: {fileID: 4487123724473639091, guid: 64ced007a864f409587fea0e76d56f90, type: 3}
+      propertyPath: m_RaycastPadding.y
+      value: -6
+      objectReference: {fileID: 0}
     - target: {fileID: 6576061131453959363, guid: 64ced007a864f409587fea0e76d56f90, type: 3}
       propertyPath: m_FillAmount
       value: 1
@@ -905,18 +953,34 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7191922898695531569}
     m_Modifications:
+    - target: {fileID: 1551209425142628163, guid: 64ced007a864f409587fea0e76d56f90, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 5a5935b2ed53c49c98fc3ef97f84c044, type: 2}
     - target: {fileID: 1943207147312132522, guid: 64ced007a864f409587fea0e76d56f90, type: 3}
       propertyPath: m_text
       value: Get 3 Near Misses in 1 run
       objectReference: {fileID: 0}
+    - target: {fileID: 1943207147312132522, guid: 64ced007a864f409587fea0e76d56f90, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 5a5935b2ed53c49c98fc3ef97f84c044, type: 2}
     - target: {fileID: 1972688790357270206, guid: 64ced007a864f409587fea0e76d56f90, type: 3}
       propertyPath: m_text
       value: +150
       objectReference: {fileID: 0}
+    - target: {fileID: 1972688790357270206, guid: 64ced007a864f409587fea0e76d56f90, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 5a5935b2ed53c49c98fc3ef97f84c044, type: 2}
     - target: {fileID: 3179859760834056517, guid: 64ced007a864f409587fea0e76d56f90, type: 3}
       propertyPath: m_text
       value: 1 / 3
       objectReference: {fileID: 0}
+    - target: {fileID: 3179859760834056517, guid: 64ced007a864f409587fea0e76d56f90, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 5a5935b2ed53c49c98fc3ef97f84c044, type: 2}
     - target: {fileID: 3497039142982528208, guid: 64ced007a864f409587fea0e76d56f90, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -1000,6 +1064,14 @@ PrefabInstance:
     - target: {fileID: 4186330495085875052, guid: 64ced007a864f409587fea0e76d56f90, type: 3}
       propertyPath: m_Name
       value: MissionSlot_2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4487123724473639091, guid: 64ced007a864f409587fea0e76d56f90, type: 3}
+      propertyPath: m_RaycastPadding.w
+      value: -6
+      objectReference: {fileID: 0}
+    - target: {fileID: 4487123724473639091, guid: 64ced007a864f409587fea0e76d56f90, type: 3}
+      propertyPath: m_RaycastPadding.y
+      value: -6
       objectReference: {fileID: 0}
     - target: {fileID: 6576061131453959363, guid: 64ced007a864f409587fea0e76d56f90, type: 3}
       propertyPath: m_FillAmount

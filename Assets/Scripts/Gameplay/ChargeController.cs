@@ -17,6 +17,9 @@ namespace LaunchYourCar.Gameplay
         [Header("Events")]
         [SerializeField] private RunEventsSO runEvents;
 
+        [Header("Feel Tuning")]
+        [SerializeField, Min(0.05f)] private float greenHapticInterval = 0.22f;
+
         private bool _isChargingPhase;
         private bool _hasStartedCountdown;
         private float _timeRemaining;
@@ -24,9 +27,12 @@ namespace LaunchYourCar.Gameplay
         private float _greenTimeAccumulated;
         private float _greenMin;
         private float _greenMax;
+        private int _lastSegmentsFilled;
+        private float _greenHapticTimer;
 
         public bool IsHolding => _isChargingPhase && inputReader != null && inputReader.IsHolding;
         public float Needle01 => _needle01;
+        public float Fill01 => chargeConfig != null ? Mathf.Clamp01(_greenTimeAccumulated / chargeConfig.TargetGreenSeconds) : 0f;
         public bool IsInGreenZone => _needle01 >= _greenMin && _needle01 <= _greenMax;
         public bool IsInRedZone => _needle01 > _greenMax;
 
@@ -65,6 +71,8 @@ namespace LaunchYourCar.Gameplay
             _hasStartedCountdown = false;
             _needle01 = 0f;
             _greenTimeAccumulated = 0f;
+            _lastSegmentsFilled = 0;
+            _greenHapticTimer = 0f;
 
             float duration = chargeConfig != null ? chargeConfig.DurationSeconds : 3.75f;
             _timeRemaining = duration;
@@ -87,6 +95,7 @@ namespace LaunchYourCar.Gameplay
             }
 
             runEvents?.RaiseChargeUpdated(_needle01, _timeRemaining, false, false, false);
+            runEvents?.RaiseChargeProgressUpdated(0f, 0, 1f);
         }
 
         private void Update()
@@ -102,7 +111,7 @@ namespace LaunchYourCar.Gameplay
 
             bool holding = inputReader != null && inputReader.IsHolding;
 
-            // GDD §2.1: Countdown waits for the player's first hold and never pauses once started.
+            // GDD §3.1: Countdown waits for the player's first hold and never pauses once started.
             if (!_hasStartedCountdown)
             {
                 if (!holding) return;
@@ -117,13 +126,42 @@ namespace LaunchYourCar.Gameplay
             bool inGreen = _needle01 >= _greenMin && _needle01 <= _greenMax;
             bool inRed = _needle01 > _greenMax;
 
+            // GDD v3.0: Cumulative non-decaying fill; advances only while needle is inside green zone.
             if (inGreen)
             {
                 _greenTimeAccumulated += dt;
+                _greenHapticTimer += dt;
+                if (_greenHapticTimer >= greenHapticInterval)
+                {
+                    _greenHapticTimer -= greenHapticInterval;
+                    runEvents?.RaiseHapticRequested(HapticTier.Light);
+                }
+            }
+            else
+            {
+                _greenHapticTimer = 0f;
+                if (chargeConfig.DecayWhenOutsideGreen)
+                {
+                    _greenTimeAccumulated = Mathf.Max(0f, _greenTimeAccumulated - dt * 0.5f);
+                }
+            }
+
+            float fill01 = Mathf.Clamp01(_greenTimeAccumulated / chargeConfig.TargetGreenSeconds);
+            LaunchOutcome liveOutcome = chargeConfig.EvaluateOutcome(fill01);
+
+            if (liveOutcome.SegmentsFilled > _lastSegmentsFilled)
+            {
+                for (int seg = _lastSegmentsFilled + 1; seg <= liveOutcome.SegmentsFilled; seg++)
+                {
+                    ChargeTierDefinition segDef = chargeConfig.GetTierDefinition(seg);
+                    runEvents?.RaiseChargeSegmentFilled(seg, segDef.coinMultiplier);
+                }
+                _lastSegmentsFilled = liveOutcome.SegmentsFilled;
             }
 
             _timeRemaining = Mathf.Max(0f, _timeRemaining - dt);
             runEvents?.RaiseChargeUpdated(_needle01, _timeRemaining, inGreen, inRed, holding);
+            runEvents?.RaiseChargeProgressUpdated(fill01, liveOutcome.SegmentsFilled, liveOutcome.CoinMultiplier);
 
             if (_timeRemaining <= 0f)
             {
@@ -136,10 +174,7 @@ namespace LaunchYourCar.Gameplay
             _isChargingPhase = false;
             _hasStartedCountdown = false;
 
-            float duration = Mathf.Max(0.01f, chargeConfig.DurationSeconds);
-            float quality01 = Mathf.Clamp01(_greenTimeAccumulated / duration);
-            LaunchOutcome outcome = chargeConfig.EvaluateOutcome(quality01);
-
+            LaunchOutcome outcome = chargeConfig.EvaluateByGreenTime(_greenTimeAccumulated);
             runEvents?.RaiseLaunchExecuted(outcome);
         }
     }

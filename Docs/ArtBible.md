@@ -1,7 +1,7 @@
-# Launch Your Car — Art Bible v2.0 (Seçenek A: Toybox Stunt Arcade)
+# Launch Your Car — Art Bible v3.0 (Toybox Stunt Arcade + Supercell Tactile UI)
 
-Kaynak: `Assets/Concepts/ConceptV2_HeroGameplay.png`, `ConceptV2_3Biomes.png`, `ConceptV2_UI_OptionA.png`, `ConceptV2_Cars_Set1-2.png`, `Docs/GDD_MVP.md`.
-Not: Oyun **3D stylized low-poly**; "2D" işi = UI (parlak emaye Toybox stil, damalı Roblox deseni yok), ikon, logo, VFX sprite'ları, yol/palet dokuları, yükleme ekranı.
+Kaynak: `Assets/Concepts/ConceptV2_HeroGameplay.png`, `ConceptV2_3Biomes.png`, `ConceptV3_UI_StyleTarget_Supercell.png`, `ConceptV2_Cars_Set1-2.png`, `Docs/GDD_MVP.md`.
+Not: Oyun **3D stylized low-poly**; "2D" işi = **Supercell / Brawl Stars kalitesinde** hacimli 3D-bevel el boyaması UI (katlı 3D kurdele banner'lar, pahlı/perçinli metalik-arduvaz paneller, parlak emaye butonlar ve el boyaması ikonlar), VFX sprite'ları, yol/palet dokuları.
 
 ## 1. Görsel Kimlik (tek cümle)
 "Pixar-meets-Hot-Wheels *Toybox Stunt Arcade*: yumuşak köşeli temiz low-poly dünya, koyu nötr asfalt stunt pisti (`#3A4354`), parlak güneşli gökyüzü, 3 katmanlı yan çevre, parlak emaye kalın konturlu UI."
@@ -111,29 +111,32 @@ Tüm UI sprite'ları: **Texture Type:** `Sprite (2D and UI)`, **Sprite Mode:** `
 | `UI_Tab_Inactive.png` | 256×96 | 36, 12, 36, 36 | Sliced | Garaj pasif sekme |
 | `UI_Hold_Progress.png` | 256×128 | 32, 24, 32, 24 | Filled (Horizontal) | `END RUN HERE` 0.4 sn basılı-tut beyaz dolgu katmanı |
 | `UI_Radial_Cooldown.png` | 256×256 | – | Filled (Radial 360) | `BTN_Nitro` bekleme karartma maskesi (Color: `#12161D` %60 alfa) |
-| `UI_Panel_Dark.png` | 256×256 | 48, 48, 48, 48 | Sliced | Sonuç ekranı & Garaj ana paneli |
-| `UI_Panel_Card.png` | 256×128 | 32, 32, 32, 32 | Sliced | Upgrade satır kartları / skor satırları |
-| `UI_Pill_Badge.png` | 256×96 | 44, 24, 44, 24 | Sliced | Coin sayacı, Best rozeti, Bölge bandı |
+| `UI_Panel_Dark.png` | 256×256 | **64, 64, 64, 64** | Sliced | Sonuç ekranı, Garaj & Modal ana paneli (köşe perçinleri esnemez!) |
+| `UI_Panel_Card.png` | 256×128 | **36, 36, 36, 36** | Sliced | Pahlı çerçeveli upgrade/skor kartları |
+| `UI_Pill_Badge.png` | 256×96 | **48, 28, 48, 28** | Sliced | Metalik kenarlı coin/rekor rozeti (min yükseklik `≥ 56 px`) |
+| `UI_Pill_Prestige.png` | 256×96 | **48, 28, 48, 28** | Sliced | Altın çerçeveli Kraliyet Moru `"Yeniden Doğuş X"` rozeti |
 | `UI_Bar_Frame.png` | 256×64 | 28, 20, 28, 20 | Sliced | Benzin / yükleme barı çerçevesi |
 | `UI_Bar_Fill.png` | 128×48 | 20, 16, 20, 16 | Sliced / Filled (Horizontal) | Beyaz dolgu — Unity Image Color ile boyanır: Yeşil `#39D353` → Sarı `#FFD600` → Kırmızı `#E53935` |
 
-#### `Assets/Art/UI/Gauge/` (Modüler Şarj Kadranı)
+#### `Assets/Art/UI/Gauge/` (Modüler v3.0 Supercell Şarj Kadranı + 3 Kademeli Para Çarpanı Barı)
 
-| Sprite | Boyut | Pivot | Image Type | Not |
+| Sprite | Boyut | Pivot / Border | Image Type | Not |
 |---|---|---|---|---|
-| `UI_Gauge_Bg.png` | 512×256 | Center (0.5, 0.5) | Simple | Koyu gövde + 11 kademe çizgisi |
-| `UI_Gauge_ArcFill.png` | 512×256 | Center (0.5, 0.5) | Filled → Radial 180 (Bottom) | Beyaz yay; yeşil bölge (`#39D353`) ve kırmızı bölge (`#E53935`) için iki katman olarak renklendirilir |
-| `UI_Gauge_Needle.png` | 64×256 | **Custom (0.5, 0.125)** | Simple | Tabandaki göbek merkezinden döner (−90° .. +90°) |
+| `UI_Gauge_Bg.png` | 512×256 | Center (0.5, 0.5) | Simple | Perçinli 3D metalik-arduvaz kadran çerçevesi + kademe çizgileri |
+| `UI_Gauge_ArcFill.png` | 512×256 | Center (0.5, 0.5) | Filled → Radial 180 (Bottom) | İç yuvaya tam oturan beyaz yay; yeşil (`#39D353`) ve kırmızı (`#FF3838`) bölge için 2 katman |
+| `UI_Gauge_Needle.png` | 64×256 | **Custom (0.5, 0.16)** | Simple | 3D metalik turuncu-altın ibre + çelik göbek perçini (`−90° .. +90°`) |
+| `UI_Gauge_MultSeg_Bg.png` | 256×64 | Border `24, 16, 24, 16` | Sliced | Kadran üstüne yay şeklinde (`+22° / 0° / −22°`) dizilen 3 çarpan barı yuvası |
+| `UI_Gauge_MultSeg_Fill.png` | 256×48 | Center (0.5, 0.5) | Filled → Horizontal | Beyaz-gümüş 3D dolgu; Bar 1 `#39D353`, Bar 2 `#FFD600`, Bar 3 `#FF8A1E` |
 
 #### `Assets/Art/UI/Icons/` (256×256 Şeffaf PNG, Pivot Center, `#12161D` Kontur — Toplam 24 İkon)
 - **HUD & Navigasyon:** `ICON_Coin`, `ICON_FuelCan`, `ICON_NitroFlame`, `ICON_Rocket`, `ICON_Trophy`, `ICON_VideoAd`, `ICON_Gear`, `ICON_Pause`, `ICON_Restart`, `ICON_Garage`, `ICON_CarGarage` (araç seçici), `ICON_Close`
 - **Ayarlar & İlerleme:** `ICON_SoundOn`, `ICON_SoundOff`, `ICON_HapticOn`, `ICON_HapticOff`, `ICON_CheckeredFlag`, `ICON_Gift`, `ICON_Lock`, `ICON_Star`
 - **Upgrade:** `ICON_Speedometer` (`speed`), `ICON_Launch` (`launch`), `ICON_Wings` (`wings`), `ICON_BigTire` (`big_tires`) — ayrıca `fuel` için `ICON_FuelCan`, `income` için `ICON_Coin`, `nitro` için `ICON_NitroFlame`.
 
-#### `Assets/Art/UI/Banners/` (Tier, Rekor & Bölge Kurdeleleri — TMP ile kullanılır)
-- **Tier (`512×128`):** `UI_Banner_Weak`, `UI_Banner_Good`, `UI_Banner_Great`, `UI_Banner_Perfect`, `UI_Banner_NewBest` (altın + 2 yıldız).
-- **Bölge Geçiş (`512×96`):** `UI_Banner_Zone_Valley` (yeşil), `UI_Banner_Zone_Canyon` (kızıl-turuncu), `UI_Banner_Zone_Alpine` (buz mavisi).
-- **Image Type:** `Simple` veya `Sliced` (Border: `128, 24, 128, 24`).
+#### `Assets/Art/UI/Banners/` (Katlı 3D Kurdele Banner'lar — `512×160`, TMP ile kullanılır)
+- **Tier & Rekor (`512×160`):** `UI_Banner_NewBest`, `UI_Banner_Perfect` (altın + yıldız perçinli), `UI_Banner_Great` (zümrüt yeşil), `UI_Banner_Good` (gök mavisi), `UI_Banner_Weak`.
+- **Bölge Geçiş (`512×160`):** `UI_Banner_Zone_Valley` (zümrüt yeşil), `UI_Banner_Zone_Canyon` (sıcak terakota), `UI_Banner_Zone_Alpine` (gök mavisi).
+- **Image Type:** `Simple` (`Preserve Aspect: On` — katlı 3D kurdele kıvrımları bozulmaz).
 
 #### `Assets/Art/UI/VFX/` (Beyaz Renklendirilebilir UI Efektleri)
 - `UI_Glow_Soft.png` (`256×256`, yumuşak dairesel parlama — yeşil bölge `#39D353`, altın `#FFD600`, nitro `#18F2FF` ile boyanır; Compression: `None` veya `ASTC 4×4` önerilir).

@@ -9,6 +9,8 @@ namespace LaunchYourCar.Core
     {
         [Header("Dependencies")]
         [SerializeField] private RunEconomyTracker economyTracker;
+        [SerializeField] private UpgradeManager upgradeManager;
+        [SerializeField] private LaunchYourCar.Data.GameFeelConfigSO gameFeelConfig;
 
         [Header("Events")]
         [SerializeField] private RunEventsSO runEvents;
@@ -23,6 +25,9 @@ namespace LaunchYourCar.Core
         private bool _isSettingsOpen;
         private float _slowMoTimer;
         private float _slowMoScale = 1f;
+        private float _hitStopTimer;
+        private float _hitStopScale = 1f;
+        private int _hitStopToken;
 
         public GamePhase CurrentPhase => _currentPhase;
         public bool IsPaused => _isUserPaused || _isAdPaused;
@@ -31,6 +36,11 @@ namespace LaunchYourCar.Core
         private void Awake()
         {
             Screen.orientation = ScreenOrientation.Portrait;
+            // Ensure smooth 60 fps on mobile (Unity defaults to 30 fps when vSyncCount == 0).
+            if (Application.targetFrameRate <= 0)
+            {
+                Application.targetFrameRate = 60;
+            }
         }
 
         private void OnEnable()
@@ -51,6 +61,7 @@ namespace LaunchYourCar.Core
             {
                 runEvents.LaunchExecuted += HandleLaunchExecuted;
                 runEvents.SlowMoRequested += HandleSlowMoRequested;
+                runEvents.HitStopRequested += HandleHitStopRequested;
             }
         }
 
@@ -72,12 +83,14 @@ namespace LaunchYourCar.Core
             {
                 runEvents.LaunchExecuted -= HandleLaunchExecuted;
                 runEvents.SlowMoRequested -= HandleSlowMoRequested;
+                runEvents.HitStopRequested -= HandleHitStopRequested;
             }
 
             _isUserPaused = false;
             _isAdPaused = false;
             _isSettingsOpen = false;
             _slowMoTimer = 0f;
+            _hitStopTimer = 0f;
             Time.timeScale = 1f;
         }
 
@@ -90,13 +103,35 @@ namespace LaunchYourCar.Core
         {
             HandleBackKey();
 
-            if (_slowMoTimer > 0f && !IsPaused)
+            if (!IsPaused)
             {
-                _slowMoTimer -= Time.unscaledDeltaTime;
-                if (_slowMoTimer <= 0f)
+                bool timeScaleDirty = false;
+                float unscaledDt = Time.unscaledDeltaTime;
+
+                if (_hitStopTimer > 0f)
                 {
-                    _slowMoTimer = 0f;
-                    _slowMoScale = 1f;
+                    _hitStopTimer -= unscaledDt;
+                    if (_hitStopTimer <= 0f)
+                    {
+                        _hitStopTimer = 0f;
+                        _hitStopScale = 1f;
+                        timeScaleDirty = true;
+                    }
+                }
+
+                if (_slowMoTimer > 0f)
+                {
+                    _slowMoTimer -= unscaledDt;
+                    if (_slowMoTimer <= 0f)
+                    {
+                        _slowMoTimer = 0f;
+                        _slowMoScale = 1f;
+                        timeScaleDirty = true;
+                    }
+                }
+
+                if (timeScaleDirty)
+                {
                     ApplyTimeScale();
                 }
             }
@@ -109,6 +144,8 @@ namespace LaunchYourCar.Core
             _isSettingsOpen = false;
             _slowMoTimer = 0f;
             _slowMoScale = 1f;
+            _hitStopTimer = 0f;
+            _hitStopScale = 1f;
             ApplyTimeScale();
 
             _currentPhase = nextPhase;
@@ -181,17 +218,38 @@ namespace LaunchYourCar.Core
         private void HandleSlowMoRequested(float scale, float durationSeconds)
         {
             if (_currentPhase != GamePhase.Driving && _currentPhase != GamePhase.RollOut) return;
+            if (upgradeManager != null && upgradeManager.SaveData != null && upgradeManager.SaveData.reduceMotion) return;
             _slowMoScale = Mathf.Clamp(scale, 0.1f, 1f);
             _slowMoTimer = Mathf.Max(_slowMoTimer, durationSeconds);
             ApplyTimeScale();
         }
 
-        // Single authoritative owner of Time.timeScale across pause, ads, and ramp slow-mo (QA O-3).
+        private void HandleHitStopRequested(float scale, float durationSeconds)
+        {
+            if (_currentPhase != GamePhase.Driving && _currentPhase != GamePhase.RollOut) return;
+            if (upgradeManager != null && upgradeManager.SaveData != null && upgradeManager.SaveData.reduceMotion) return;
+            if (durationSeconds <= 0.001f) return;
+
+            bool ignoreOverlap = gameFeelConfig == null || gameFeelConfig.IgnoreIfAlreadyActive;
+            if (ignoreOverlap && _hitStopTimer > 0f) return;
+
+            float maxDur = gameFeelConfig != null ? gameFeelConfig.MaxHitStopDurationSec : 0.075f;
+            _hitStopToken++;
+            _hitStopScale = Mathf.Clamp(scale, 0.05f, 1f);
+            _hitStopTimer = Mathf.Min(durationSeconds, maxDur);
+            ApplyTimeScale();
+        }
+
+        // Single authoritative owner of Time.timeScale across pause, ads, hit-stop, and ramp slow-mo (QA O-3).
         private void ApplyTimeScale()
         {
             if (_isUserPaused || _isAdPaused)
             {
                 Time.timeScale = 0f;
+            }
+            else if (_hitStopTimer > 0f)
+            {
+                Time.timeScale = _hitStopScale;
             }
             else if (_slowMoTimer > 0f)
             {
@@ -211,10 +269,18 @@ namespace LaunchYourCar.Core
             if (_isUserPaused || _isSettingsOpen)
             {
                 SetPaused(false);
+                return;
             }
-            else if (_currentPhase == GamePhase.Charging ||
-                     _currentPhase == GamePhase.Driving ||
-                     _currentPhase == GamePhase.RollOut)
+
+            // Let open UI modals/screens (Prestige -> SkillTree -> Cars/Missions) consume Back first.
+            if (uiRequests != null && uiRequests.TryInterceptBackKey())
+            {
+                return;
+            }
+
+            if (_currentPhase == GamePhase.Charging ||
+                _currentPhase == GamePhase.Driving ||
+                _currentPhase == GamePhase.RollOut)
             {
                 SetPaused(true);
             }
