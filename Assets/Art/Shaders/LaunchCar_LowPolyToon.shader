@@ -48,24 +48,24 @@ Shader "LaunchCar/LowPolyToon"
 
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST;
-            half4 _BaseColor;
-            half4 _ShadowColor;
-            half _ShadowThreshold;
-            half _ShadowSmooth;
-            half4 _RimColor;
-            half _RimPower;
-            half _HitFlash;
-            half4 _HitFlashColor;
-            half _ChargeGlow;
-            half4 _ChargeColor;
-            half _DissolveAmount;
-            half _DissolveScale;
-            half4 _DissolveEdgeColor;
-            half _WindSpeed;
-            half _WindStrength;
+            float4 _BaseColor;
+            float4 _ShadowColor;
+            float _ShadowThreshold;
+            float _ShadowSmooth;
+            float4 _RimColor;
+            float _RimPower;
+            float _HitFlash;
+            float4 _HitFlashColor;
+            float _ChargeGlow;
+            float4 _ChargeColor;
+            float _DissolveAmount;
+            float _DissolveScale;
+            float4 _DissolveEdgeColor;
+            float _WindSpeed;
+            float _WindStrength;
         CBUFFER_END
 
-        half Hash21(float2 p)
+        float Hash21(float2 p)
         {
             p = frac(p * float2(123.34, 456.21));
             p += dot(p, p + 45.32);
@@ -75,8 +75,8 @@ Shader "LaunchCar/LowPolyToon"
         float3 ApplyWind(float3 positionOS, float3 positionWS)
         {
         #if defined(_WIND_ON)
-            half heightMask = saturate(positionOS.y);
-            half sway = sin(_Time.y * _WindSpeed + positionWS.x * 0.5 + positionWS.z * 0.5);
+            float heightMask = saturate(positionOS.y);
+            float sway = sin(_Time.y * _WindSpeed + positionWS.x * 0.5 + positionWS.z * 0.5);
             positionOS.x += sway * _WindStrength * heightMask;
         #endif
             return positionOS;
@@ -89,6 +89,7 @@ Shader "LaunchCar/LowPolyToon"
             Tags { "LightMode" = "UniversalForward" }
 
             HLSLPROGRAM
+            #pragma target 3.0
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
@@ -103,7 +104,7 @@ Shader "LaunchCar/LowPolyToon"
                 float4 positionOS : POSITION;
                 float3 normalOS   : NORMAL;
                 float2 uv         : TEXCOORD0;
-                half4  color      : COLOR;
+                float4 color      : COLOR;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -111,10 +112,10 @@ Shader "LaunchCar/LowPolyToon"
             {
                 float4 positionCS : SV_POSITION;
                 float2 uv         : TEXCOORD0;
-                half3  normalWS   : TEXCOORD1;
+                float3 normalWS   : TEXCOORD1;
                 float3 positionWS : TEXCOORD2;
-                half4  color      : COLOR;
-                half   fogFactor  : TEXCOORD3;
+                float4 color      : COLOR;
+                float  fogFactor  : TEXCOORD3;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -139,41 +140,41 @@ Shader "LaunchCar/LowPolyToon"
                 return OUT;
             }
 
-            half4 frag(Varyings IN) : SV_Target
+            float4 frag(Varyings IN) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(IN);
 
-                half dissolveEdge = 0.0h;
-                if (_DissolveAmount > 0.001h)
+                float dissolveEdge = 0.0;
+                if (_DissolveAmount > 0.001)
                 {
-                    half noise = Hash21(floor(IN.positionWS.xz * _DissolveScale));
+                    float noise = Hash21(floor(IN.positionWS.xz * _DissolveScale));
                     clip(noise - _DissolveAmount);
-                    dissolveEdge = step(noise - _DissolveAmount, 0.08h);
+                    dissolveEdge = step(noise - _DissolveAmount, 0.08);
                 }
 
-                half4 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.uv) * _BaseColor * IN.color;
-                half3 normalWS = normalize(IN.normalWS);
-                half3 viewDirWS = normalize(GetWorldSpaceViewDir(IN.positionWS));
+                float4 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.uv) * _BaseColor * IN.color;
+                float3 normalWS = normalize(IN.normalWS);
+                float3 viewDirWS = normalize(GetWorldSpaceViewDir(IN.positionWS));
 
                 float4 shadowCoord = TransformWorldToShadowCoord(IN.positionWS);
                 Light mainLight = GetMainLight(shadowCoord);
 
-                half ndl = dot(normalWS, mainLight.direction) * 0.5h + 0.5h;
-                half cel = smoothstep(_ShadowThreshold - _ShadowSmooth, _ShadowThreshold + _ShadowSmooth, ndl * mainLight.shadowAttenuation);
+                float ndl = dot(normalWS, mainLight.direction) * 0.5 + 0.5;
+                float cel = smoothstep(_ShadowThreshold - _ShadowSmooth, _ShadowThreshold + _ShadowSmooth, ndl * mainLight.shadowAttenuation);
 
-                half3 ambient = SampleSH(normalWS) * 0.45h;
-                half3 lighting = lerp(_ShadowColor.rgb, mainLight.color, cel) + ambient;
-                half3 finalColor = albedo.rgb * lighting;
+                float3 ambient = SampleSH(normalWS) * 0.45;
+                float3 lighting = lerp(_ShadowColor.rgb, mainLight.color, cel) + ambient;
+                float3 finalColor = albedo.rgb * lighting;
 
-                half fresnel = pow(1.0h - saturate(dot(normalWS, viewDirWS)), _RimPower);
+                float fresnel = pow(1.0 - saturate(dot(normalWS, viewDirWS)), _RimPower);
                 finalColor += _RimColor.rgb * (fresnel * _RimColor.a);
 
-                finalColor += _ChargeColor.rgb * (_ChargeGlow * (0.35h + fresnel));
+                finalColor += _ChargeColor.rgb * (_ChargeGlow * (0.35 + fresnel));
                 finalColor = lerp(finalColor, _DissolveEdgeColor.rgb, dissolveEdge);
                 finalColor = lerp(finalColor, _HitFlashColor.rgb, _HitFlash);
 
                 finalColor = MixFog(finalColor, IN.fogFactor);
-                return half4(finalColor, 1.0h);
+                return float4(finalColor, 1.0);
             }
             ENDHLSL
         }
@@ -188,6 +189,7 @@ Shader "LaunchCar/LowPolyToon"
             ColorMask 0
 
             HLSLPROGRAM
+            #pragma target 3.0
             #pragma vertex ShadowVert
             #pragma fragment ShadowFrag
             #pragma multi_compile_instancing
@@ -223,11 +225,11 @@ Shader "LaunchCar/LowPolyToon"
                 return OUT;
             }
 
-            half4 ShadowFrag(Varyings IN) : SV_Target
+            float4 ShadowFrag(Varyings IN) : SV_Target
             {
-                if (_DissolveAmount > 0.001h)
+                if (_DissolveAmount > 0.001)
                 {
-                    half noise = Hash21(floor(IN.positionWS.xz * _DissolveScale));
+                    float noise = Hash21(floor(IN.positionWS.xz * _DissolveScale));
                     clip(noise - _DissolveAmount);
                 }
                 return 0;

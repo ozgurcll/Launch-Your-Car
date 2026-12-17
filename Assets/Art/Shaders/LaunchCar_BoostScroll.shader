@@ -17,6 +17,7 @@ Shader "LaunchCar/BoostScroll"
             Tags { "LightMode" = "UniversalForward" }
 
             HLSLPROGRAM
+            #pragma target 3.0
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_fog
@@ -29,7 +30,7 @@ Shader "LaunchCar/BoostScroll"
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseMap_ST;
-                half4 _EmissionColor;
+                float4 _EmissionColor;
                 float4 _ScrollSpeed;
             CBUFFER_END
 
@@ -44,7 +45,7 @@ Shader "LaunchCar/BoostScroll"
             {
                 float4 positionCS : SV_POSITION;
                 float2 uv         : TEXCOORD0;
-                half   fogFactor  : TEXCOORD1;
+                float  fogFactor  : TEXCOORD1;
             };
 
             Varyings vert(Attributes IN)
@@ -58,12 +59,12 @@ Shader "LaunchCar/BoostScroll"
                 return OUT;
             }
 
-            half4 frag(Varyings IN) : SV_Target
+            float4 frag(Varyings IN) : SV_Target
             {
-                half3 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.uv).rgb;
-                half3 col = tex * _EmissionColor.rgb;
+                float3 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.uv).rgb;
+                float3 col = tex * _EmissionColor.rgb;
                 col = MixFog(col, IN.fogFactor);
-                return half4(col, 1.0h);
+                return float4(col, 1.0);
             }
             ENDHLSL
         }

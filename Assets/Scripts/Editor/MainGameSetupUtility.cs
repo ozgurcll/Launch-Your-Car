@@ -258,6 +258,7 @@ namespace LaunchYourCar.Editor
             SetField(followCam, "upgradeManager", upgradeManager);
             SetField(followCam, "feelConfig", gameFeelConfig);
             SetField(followCam, "runEvents", runEvents);
+            SetField(followCam, "uiRequests", uiRequests);
 
             SetField(zoneTracker, "zoneCatalog", zoneCatalog);
             SetField(zoneTracker, "carController", carController);
@@ -747,6 +748,8 @@ namespace LaunchYourCar.Editor
             CarController carController,
             VehicleVisualHost visualHost)
         {
+            RemoveLegacyPanelUpgradesFromGaragePrefab();
+
             GameObject rootPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Prefabs/UI/PF_UI_CanvasRoot.prefab");
             GameObject uiRootGo = (GameObject)PrefabUtility.InstantiatePrefab(rootPrefab);
             uiRootGo.name = "PF_UI_CanvasRoot";
@@ -785,7 +788,6 @@ namespace LaunchYourCar.Editor
 
             // ActionDock (v2.0 Garage layout: BTN_OpenSkills / BTN_OpenCars / BTN_OpenMissions + separate Panels).
             Transform actionDock = garageGo.transform.Find("SafeArea/ActionDock");
-            Transform panelUpgrades = garageGo.transform.Find("SafeArea/Panel_Upgrades");
             Transform panelCars = garageGo.transform.Find("SafeArea/Panel_Cars");
             Transform panelMissions = garageGo.transform.Find("SafeArea/Panel_Missions");
 
@@ -802,25 +804,6 @@ namespace LaunchYourCar.Editor
                 if (carsDot != null) SetField(garageView, "carsNotifyDot", carsDot.gameObject);
                 if (missionsDot != null) SetField(garageView, "missionsNotifyDot", missionsDot.gameObject);
             }
-            else if (panelUpgrades != null)
-            {
-                SetField(garageView, "tabUpgradesButton", FindComp<Button>(panelUpgrades.gameObject, "TabBar/BTN_Tab_Upgrades"));
-                SetField(garageView, "tabCarsButton", FindComp<Button>(panelUpgrades.gameObject, "TabBar/BTN_Tab_Cars"));
-                SetField(garageView, "tabMissionsButton", FindComp<Button>(panelUpgrades.gameObject, "TabBar/BTN_Tab_Missions"));
-
-                Transform upgDot = panelUpgrades.Find("TabBar/BTN_Tab_Upgrades/IMG_NotifyDot");
-                Transform carsDot = panelUpgrades.Find("TabBar/BTN_Tab_Cars/IMG_NotifyDot");
-                Transform missionsDot = panelUpgrades.Find("TabBar/BTN_Tab_Missions/IMG_NotifyDot");
-                if (upgDot != null) SetField(garageView, "upgradesNotifyDot", upgDot.gameObject);
-                if (carsDot != null) SetField(garageView, "carsNotifyDot", carsDot.gameObject);
-                if (missionsDot != null) SetField(garageView, "missionsNotifyDot", missionsDot.gameObject);
-            }
-
-            if (panelUpgrades != null)
-            {
-                Transform upgradesScroll = panelUpgrades.Find("ScrollView_Upgrades");
-                if (upgradesScroll != null) SetField(garageView, "tabUpgradesContent", upgradesScroll.gameObject);
-            }
 
             if (panelCars != null)
             {
@@ -828,15 +811,6 @@ namespace LaunchYourCar.Editor
                 SetField(garageView, "closeCarsButton", FindDeepComp<Button>(panelCars, "BTN_CloseCars"));
                 Transform tabCars = panelCars.Find("TabContent_Cars");
                 WireCarShopView(tabCars != null ? tabCars.gameObject : panelCars.gameObject, upgradeManager, visualHost, economyEvents, uiRequests);
-            }
-            else if (panelUpgrades != null)
-            {
-                Transform tabCars = panelUpgrades.Find("TabContent_Cars");
-                if (tabCars != null)
-                {
-                    SetField(garageView, "tabCarsContent", tabCars.gameObject);
-                    WireCarShopView(tabCars.gameObject, upgradeManager, visualHost, economyEvents, uiRequests);
-                }
             }
 
             if (panelMissions != null)
@@ -853,48 +827,10 @@ namespace LaunchYourCar.Editor
                 Transform tabMissions = FindDeepTransform(panelMissions, "TabContent_Missions");
                 WireMissionsView(tabMissions != null ? tabMissions.gameObject : panelMissions.gameObject, missionManager, economyEvents, uiRequests);
             }
-            else if (panelUpgrades != null)
-            {
-                Transform tabMissions = panelUpgrades.Find("TabContent_Missions");
-                if (tabMissions != null)
-                {
-                    SetField(garageView, "tabMissionsContent", tabMissions.gameObject);
-                    WireMissionsView(tabMissions.gameObject, missionManager, economyEvents, uiRequests);
-                }
-            }
 
             // --- SkillTreeView & PrestigeModalView ---
             WireSkillTreeView(skillTreeGo, upgradeManager, skillTreeManager, prestigeManager, runEvents, economyEvents, uiRequests);
             WirePrestigeModalView(prestigeModalGo, prestigeManager, upgradeManager, runEvents, uiRequests);
-
-            var cardMap = new (string cardName, string upgradeId)[]
-            {
-                ("Card_Fuel", "fuel"), ("Card_Speed", "speed"), ("Card_Income", "income"),
-                ("Card_Launch", "launch"), ("Card_Wings", "wings"), ("Card_BigTires", "big_tires"), ("Card_Nitro", "nitro")
-            };
-
-            var cardViews = new List<Object>();
-            Transform content = garageGo.transform.Find("SafeArea/Panel_Upgrades/ScrollView_Upgrades/Viewport/Content");
-            if (content != null)
-            {
-                for (int i = 0; i < cardMap.Length; i++)
-                {
-                    Transform cardTr = content.Find(cardMap[i].cardName);
-                    if (cardTr == null) continue;
-
-                    UpgradeCardView cv = GetOrAdd<UpgradeCardView>(cardTr.gameObject);
-                    SetStringField(cv, "upgradeId", cardMap[i].upgradeId);
-                    SetField(cv, "iconImage", FindComp<Image>(cardTr.gameObject, "IMG_Icon"));
-                    SetField(cv, "nameText", FindComp<TMP_Text>(cardTr.gameObject, "TXT_Name"));
-                    SetField(cv, "descText", FindComp<TMP_Text>(cardTr.gameObject, "TXT_Desc"));
-                    SetField(cv, "buyButton", FindComp<Button>(cardTr.gameObject, "BTN_Buy"));
-                    SetField(cv, "costText", FindComp<TMP_Text>(cardTr.gameObject, "BTN_Buy/TXT_Cost"));
-                    Transform coinIcon = cardTr.Find("BTN_Buy/IMG_Coin");
-                    if (coinIcon != null) SetField(cv, "coinIconObject", coinIcon.gameObject);
-                    cardViews.Add(cv);
-                }
-            }
-            SetObjectArrayField(garageView, "upgradeCards", cardViews.ToArray());
 
             // --- ChargeHUDView (v3.0 3-Segment Multiplier Gauge) ---
             ChargeHUDView chargeView = GetOrAdd<ChargeHUDView>(chargeGo);
@@ -1002,6 +938,7 @@ namespace LaunchYourCar.Editor
             ResultsModalView resultsView = GetOrAdd<ResultsModalView>(resultsGo);
             SetField(resultsView, "upgradeManager", upgradeManager);
             SetField(resultsView, "missionManager", missionManager);
+            SetField(resultsView, "skillTreeManager", skillTreeManager);
             SetField(resultsView, "economyEvents", economyEvents);
             SetField(resultsView, "uiRequests", uiRequests);
             SetField(resultsView, "tierBannerImage", FindComp<Image>(resultsGo, "SafeArea/Panel_Results/IMG_TierBanner"));
@@ -1103,6 +1040,28 @@ namespace LaunchYourCar.Editor
             SetPrefabInstanceActive(drivingGo, false);
             SetPrefabInstanceActive(pauseGo, false);
             SetPrefabInstanceActive(resultsGo, false);
+        }
+
+        private static void RemoveLegacyPanelUpgradesFromGaragePrefab()
+        {
+            const string prefabPath = "Assets/Art/Prefabs/UI/PF_Screen_Garage.prefab";
+            GameObject contents = PrefabUtility.LoadPrefabContents(prefabPath);
+            if (contents == null) return;
+
+            bool dirty = false;
+            Transform legacy = contents.transform.Find("SafeArea/Panel_Upgrades");
+            if (legacy != null)
+            {
+                Object.DestroyImmediate(legacy.gameObject);
+                dirty = true;
+            }
+
+            if (dirty)
+            {
+                PrefabUtility.SaveAsPrefabAsset(contents, prefabPath);
+                Debug.Log("[MainGameSetupUtility] Removed legacy SafeArea/Panel_Upgrades from PF_Screen_Garage.prefab.");
+            }
+            PrefabUtility.UnloadPrefabContents(contents);
         }
 
         private static void WireSkillTreeView(

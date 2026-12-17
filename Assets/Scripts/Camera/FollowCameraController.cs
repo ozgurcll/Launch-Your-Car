@@ -17,10 +17,14 @@ namespace LaunchYourCar.Camera
 
         [Header("Events")]
         [SerializeField] private RunEventsSO runEvents;
+        [SerializeField] private UIRequestEventsSO uiRequests;
 
         [Header("Phase Offsets")]
         [SerializeField] private Vector3 garageOffset = new Vector3(4.8f, 4.2f, -9.2f);
         [SerializeField] private Vector3 garageLookOffset = new Vector3(0f, -0.35f, 1.5f);
+        [SerializeField] private Vector3 garageShopOffset = new Vector3(5.6f, 3.6f, -10.8f);
+        [SerializeField] private Vector3 garageShopLookOffset = new Vector3(0f, -2.65f, 0.2f);
+        [SerializeField] private float garageShopFov = 54f;
         [SerializeField] private Vector3 chargeOffset = new Vector3(0f, 3.6f, -7.2f);
         [SerializeField] private Vector3 driveOffset = new Vector3(0f, 5.2f, -9.8f);
         [SerializeField] private Vector3 driveLookOffset = new Vector3(0f, 1.4f, 8f);
@@ -45,6 +49,9 @@ namespace LaunchYourCar.Camera
         private float _bigRampLiftTimer;
         private float _smoothedCarX;
         private float _garageOrbitAngle;
+        private bool _isCarShopOpen;
+        private Vector3 _smoothedLookTarget;
+        private bool _hasLookTarget;
         private bool _snapNextFrame = true;
 
         private static readonly Color WallImpactFlashColor = new Color(0.95f, 0.12f, 0.12f, 0.32f);
@@ -72,6 +79,11 @@ namespace LaunchYourCar.Camera
                 runEvents.NearMissOccurred += HandleNearMiss;
                 runEvents.ClutchSaveTriggered += HandleClutchSave;
             }
+
+            if (uiRequests != null)
+            {
+                uiRequests.CarShopOpenStateChanged += HandleCarShopOpenStateChanged;
+            }
         }
 
         private void OnDisable()
@@ -91,6 +103,11 @@ namespace LaunchYourCar.Camera
                 runEvents.NitroStateChanged -= HandleNitroStateChanged;
                 runEvents.NearMissOccurred -= HandleNearMiss;
                 runEvents.ClutchSaveTriggered -= HandleClutchSave;
+            }
+
+            if (uiRequests != null)
+            {
+                uiRequests.CarShopOpenStateChanged -= HandleCarShopOpenStateChanged;
             }
         }
 
@@ -115,8 +132,12 @@ namespace LaunchYourCar.Camera
             {
                 _garageOrbitAngle = Mathf.Sin(Time.unscaledTime * 0.45f) * 22f;
                 Quaternion orbit = Quaternion.Euler(0f, _garageOrbitAngle, 0f);
-                desiredPos = targetPos + orbit * garageOffset;
-                lookTarget = targetPos + garageLookOffset;
+                // When Car Shop panel is open, pitch down below the car so the vehicle sits cleanly in the upper showcase window.
+                Vector3 activeOffset = _isCarShopOpen ? garageShopOffset : garageOffset;
+                Vector3 activeLookOffset = _isCarShopOpen ? garageShopLookOffset : garageLookOffset;
+                desiredPos = targetPos + orbit * activeOffset;
+                lookTarget = targetPos + activeLookOffset;
+                if (_isCarShopOpen) desiredFov = garageShopFov;
                 SetSpeedLines(false);
             }
             else if (_phase == GamePhase.Charging)
@@ -193,6 +214,8 @@ namespace LaunchYourCar.Camera
             {
                 _snapNextFrame = false;
                 _smoothedCarX = targetPos.x;
+                _smoothedLookTarget = lookTarget;
+                _hasLookTarget = true;
                 transform.position = desiredPos + shakeOffset;
                 if (targetCamera != null) targetCamera.fieldOfView = desiredFov;
             }
@@ -205,6 +228,7 @@ namespace LaunchYourCar.Camera
                 pos.x = Mathf.Lerp(pos.x, desiredPos.x, xyLerp);
                 pos.y = Mathf.Lerp(pos.y, desiredPos.y, xyLerp);
                 transform.position = pos + shakeOffset;
+                _smoothedLookTarget = lookTarget;
                 if (targetCamera != null)
                 {
                     float fovLerp = 1f - Mathf.Exp(-fovSmoothSpeed * dt);
@@ -215,6 +239,15 @@ namespace LaunchYourCar.Camera
             {
                 float lerpFactor = 1f - Mathf.Exp(-followSmoothSpeed * dt);
                 transform.position = Vector3.Lerp(transform.position, desiredPos + shakeOffset, lerpFactor);
+                if (_phase == GamePhase.Garage && _hasLookTarget)
+                {
+                    _smoothedLookTarget = Vector3.Lerp(_smoothedLookTarget, lookTarget, lerpFactor);
+                }
+                else
+                {
+                    _smoothedLookTarget = lookTarget;
+                    _hasLookTarget = true;
+                }
                 if (targetCamera != null)
                 {
                     float fovLerp = 1f - Mathf.Exp(-fovSmoothSpeed * dt);
@@ -222,7 +255,7 @@ namespace LaunchYourCar.Camera
                 }
             }
 
-            transform.LookAt(lookTarget);
+            transform.LookAt(_smoothedLookTarget);
             if (Mathf.Abs(shakeRollDeg) > 0.001f)
             {
                 transform.Rotate(0f, 0f, shakeRollDeg, Space.Self);
@@ -296,6 +329,10 @@ namespace LaunchYourCar.Camera
         {
             bool wasInRun = _phase == GamePhase.Driving || _phase == GamePhase.RollOut || _phase == GamePhase.Results;
             _phase = phase;
+            if (phase != GamePhase.Garage)
+            {
+                _isCarShopOpen = false;
+            }
             if (phase == GamePhase.Garage || phase == GamePhase.Charging)
             {
                 _fovKickTimer = 0f;
@@ -313,6 +350,7 @@ namespace LaunchYourCar.Camera
         }
 
         private void HandlePauseChanged(bool paused) => _isPaused = paused;
+        private void HandleCarShopOpenStateChanged(bool isOpen) => _isCarShopOpen = isOpen;
 
         private void HandleChargeUpdated(float _, float __, bool ___, bool inRed, bool holding)
         {

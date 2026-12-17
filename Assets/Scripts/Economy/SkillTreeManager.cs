@@ -143,6 +143,42 @@ namespace LaunchYourCar.Economy
             return true;
         }
 
+        public string FindCheapestSuggestedNodeId()
+        {
+            if (catalog == null) return null;
+
+            string bestAffordableId = null;
+            int bestAffordableCost = int.MaxValue;
+            string bestAvailableId = null;
+            int bestAvailableCost = int.MaxValue;
+
+            for (int i = 0; i < catalog.NodeCount; i++)
+            {
+                SkillNodeDefinition def = catalog.GetNodeAt(i);
+                if (def == null || def.id == "root_launch") continue;
+
+                SkillNodeState state = GetNodeState(def.id);
+                if (state != SkillNodeState.Available && state != SkillNodeState.Owned) continue;
+
+                int cost = GetNodeCost(def.id);
+                if (cost <= 0) continue;
+
+                if (CanBuyNode(def.id) && cost < bestAffordableCost)
+                {
+                    bestAffordableCost = cost;
+                    bestAffordableId = def.id;
+                }
+
+                if (cost < bestAvailableCost)
+                {
+                    bestAvailableCost = cost;
+                    bestAvailableId = def.id;
+                }
+            }
+
+            return !string.IsNullOrEmpty(bestAffordableId) ? bestAffordableId : bestAvailableId;
+        }
+
         public bool HasAnyAffordableNode()
         {
             if (catalog == null) return false;

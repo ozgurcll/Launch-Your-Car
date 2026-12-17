@@ -19,18 +19,19 @@ Shader "LaunchCar/SkyGradient"
         Pass
         {
             HLSLPROGRAM
+            #pragma target 3.0
             #pragma vertex vert
             #pragma fragment frag
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
-                half4 _TopColor;
-                half4 _MidColor;
-                half4 _HorizonColor;
-                half4 _SunColor;
+                float4 _TopColor;
+                float4 _MidColor;
+                float4 _HorizonColor;
+                float4 _SunColor;
                 float4 _SunDir;
-                half _SunSize;
+                float _SunSize;
             CBUFFER_END
 
             struct Attributes
@@ -52,17 +53,17 @@ Shader "LaunchCar/SkyGradient"
                 return OUT;
             }
 
-            half4 frag(Varyings IN) : SV_Target
+            float4 frag(Varyings IN) : SV_Target
             {
-                half3 dir = normalize((half3)IN.dirWS);
-                half h = saturate(dir.y);
-                half3 sky = lerp(_HorizonColor.rgb, _MidColor.rgb, smoothstep(0.0h, 0.28h, h));
-                sky = lerp(sky, _TopColor.rgb, smoothstep(0.22h, 0.85h, h));
+                float3 dir = normalize(IN.dirWS);
+                float h = saturate(dir.y);
+                float3 sky = lerp(_HorizonColor.rgb, _MidColor.rgb, smoothstep(0.0, 0.28, h));
+                sky = lerp(sky, _TopColor.rgb, smoothstep(0.22, 0.85, h));
 
-                half sunDot = saturate(dot(dir, normalize((half3)_SunDir.xyz)));
-                half sunHalo = pow(sunDot, _SunSize) * 0.45h + smoothstep(0.996h, 0.999h, sunDot);
+                float sunDot = saturate(dot(dir, normalize(_SunDir.xyz)));
+                float sunHalo = pow(sunDot, _SunSize) * 0.45 + smoothstep(0.996, 0.999, sunDot);
                 sky = lerp(sky, _SunColor.rgb, saturate(sunHalo));
-                return half4(sky, 1.0h);
+                return float4(sky, 1.0);
             }
             ENDHLSL
         }

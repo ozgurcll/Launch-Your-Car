@@ -32,15 +32,11 @@ namespace LaunchYourCar.UI
         [SerializeField] private Button closeCarsButton;
         [SerializeField] private Button closeMissionsButton;
         [SerializeField] private Button missionsDimmerButton;
-        [SerializeField] private GameObject tabUpgradesContent;
         [SerializeField] private GameObject tabCarsContent;
         [SerializeField] private GameObject tabMissionsContent;
         [SerializeField] private GameObject upgradesNotifyDot;
         [SerializeField] private GameObject carsNotifyDot;
         [SerializeField] private GameObject missionsNotifyDot;
-
-        [Header("Upgrade Cards")]
-        [SerializeField] private UpgradeCardView[] upgradeCards;
 
         private int _lastCoins = -1;
         private int _lastBest = -1;
@@ -56,22 +52,10 @@ namespace LaunchYourCar.UI
             if (closeMissionsButton != null) closeMissionsButton.onClick.AddListener(CloseAllSubPanels);
             if (missionsDimmerButton != null) missionsDimmerButton.onClick.AddListener(CloseAllSubPanels);
 
-            if (upgradeCards != null)
-            {
-                for (int i = 0; i < upgradeCards.Length; i++)
-                {
-                    if (upgradeCards[i] != null)
-                    {
-                        upgradeCards[i].Bind(upgradeCards[i].UpgradeId, HandleCardBuyClicked);
-                    }
-                }
-            }
-
             if (economyEvents != null)
             {
                 economyEvents.CoinsChanged += HandleCoinsChanged;
                 economyEvents.BestDistanceChanged += HandleBestDistanceChanged;
-                economyEvents.UpgradePurchased += HandleUpgradePurchased;
                 economyEvents.MissionsChanged += RefreshNotifyDots;
                 economyEvents.VehiclePurchased += HandleVehicleUpdated;
                 economyEvents.PrestigeCompleted += HandlePrestigeUpdated;
@@ -96,18 +80,18 @@ namespace LaunchYourCar.UI
             {
                 economyEvents.CoinsChanged -= HandleCoinsChanged;
                 economyEvents.BestDistanceChanged -= HandleBestDistanceChanged;
-                economyEvents.UpgradePurchased -= HandleUpgradePurchased;
                 economyEvents.MissionsChanged -= RefreshNotifyDots;
                 economyEvents.VehiclePurchased -= HandleVehicleUpdated;
                 economyEvents.PrestigeCompleted -= HandlePrestigeUpdated;
             }
+
+            uiRequests?.RaiseCarShopOpenStateChanged(false);
         }
 
         public bool TryCloseOpenSubPanel()
         {
             bool anyOpen = (tabCarsContent != null && tabCarsContent.activeSelf) ||
-                           (tabMissionsContent != null && tabMissionsContent.activeSelf) ||
-                           (tabUpgradesContent != null && tabUpgradesContent.activeSelf);
+                           (tabMissionsContent != null && tabMissionsContent.activeSelf);
             if (!anyOpen) return false;
             CloseAllSubPanels();
             return true;
@@ -120,11 +104,13 @@ namespace LaunchYourCar.UI
 
         public void SelectTab(int tabIndex)
         {
-            if (tabUpgradesContent != null) tabUpgradesContent.SetActive(tabIndex == 0);
-            if (tabCarsContent != null) tabCarsContent.SetActive(tabIndex == 1);
+            bool carsOpen = tabIndex == 1;
+            if (tabCarsContent != null) tabCarsContent.SetActive(carsOpen);
             if (tabMissionsContent != null) tabMissionsContent.SetActive(tabIndex == 2);
 
-            if (tabIndex != 1)
+            uiRequests?.RaiseCarShopOpenStateChanged(carsOpen);
+
+            if (!carsOpen)
             {
                 vehicleVisualHost?.RestoreEquippedVehicle();
             }
@@ -136,7 +122,6 @@ namespace LaunchYourCar.UI
 
             UpdateCoinsDisplay(upgradeManager.Coins);
             HandleBestDistanceChanged(upgradeManager.BestDistanceMeters);
-            RefreshCards();
             RefreshNotifyDots();
         }
 
@@ -165,30 +150,10 @@ namespace LaunchYourCar.UI
             CloseAllSubPanels();
             uiRequests?.RaiseOpenSkillTree();
         }
+
         private void HandlePrestigeUpdated(int _, int __) => RefreshAll();
         private void HandleVehicleUpdated(string _) => RefreshNotifyDots();
-
-        private void RefreshCards()
-        {
-            if (upgradeManager == null || upgradeCards == null) return;
-
-            for (int i = 0; i < upgradeCards.Length; i++)
-            {
-                UpgradeCardView card = upgradeCards[i];
-                if (card == null) continue;
-
-                if (upgradeManager.TryGetDisplayInfo(card.UpgradeId, out UpgradeDisplayInfo info))
-                {
-                    card.SetDisplay(info);
-                }
-            }
-        }
-
-        private void HandleCoinsChanged(int coins)
-        {
-            UpdateCoinsDisplay(coins);
-            RefreshCards();
-        }
+        private void HandleCoinsChanged(int coins) => UpdateCoinsDisplay(coins);
 
         private void UpdateCoinsDisplay(int coins)
         {
@@ -204,34 +169,7 @@ namespace LaunchYourCar.UI
             if (bestDistanceText != null) bestDistanceText.SetText("{0} m", bestMeters);
         }
 
-        private void HandleUpgradePurchased(string upgradeId, int _)
-        {
-            RefreshCards();
-            if (upgradeCards == null) return;
-
-            for (int i = 0; i < upgradeCards.Length; i++)
-            {
-                if (upgradeCards[i] != null && upgradeCards[i].UpgradeId == upgradeId)
-                {
-                    upgradeCards[i].PlayPurchasePunch();
-                    break;
-                }
-            }
-        }
-
-        private void HandleCardBuyClicked(string upgradeId)
-        {
-            uiRequests?.RaiseUpgradeBuy(upgradeId);
-        }
-
-        private void HandleLaunchClicked()
-        {
-            uiRequests?.RaiseLaunchFromGarage();
-        }
-
-        private void HandleSettingsClicked()
-        {
-            uiRequests?.RaiseSettings();
-        }
+        private void HandleLaunchClicked() => uiRequests?.RaiseLaunchFromGarage();
+        private void HandleSettingsClicked() => uiRequests?.RaiseSettings();
     }
 }

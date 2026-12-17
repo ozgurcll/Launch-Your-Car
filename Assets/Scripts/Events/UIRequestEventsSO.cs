@@ -25,6 +25,7 @@ namespace LaunchYourCar.Events
         public event Action ResultsDoubleCoinsAdRequested;
         public event Action OpenSkillTreeRequested;
         public event Action CloseSkillTreeRequested;
+        public event Action<bool> CarShopOpenStateChanged;
         public event Action<string> SkillNodeBuyRequested;
         public event Action<string> PermanentPerkBuyRequested;
         public event Action OpenPrestigeModalRequested;
@@ -58,6 +59,7 @@ namespace LaunchYourCar.Events
         public void RaiseResultsDoubleCoinsAd() => ResultsDoubleCoinsAdRequested?.Invoke();
         public void RaiseOpenSkillTree() => OpenSkillTreeRequested?.Invoke();
         public void RaiseCloseSkillTree() => CloseSkillTreeRequested?.Invoke();
+        public void RaiseCarShopOpenStateChanged(bool isOpen) => CarShopOpenStateChanged?.Invoke(isOpen);
         public void RaiseSkillNodeBuy(string nodeId) => SkillNodeBuyRequested?.Invoke(nodeId);
         public void RaisePermanentPerkBuy(string perkId) => PermanentPerkBuyRequested?.Invoke(perkId);
         public void RaiseOpenPrestigeModal() => OpenPrestigeModalRequested?.Invoke();

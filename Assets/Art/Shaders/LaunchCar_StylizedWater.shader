@@ -18,6 +18,7 @@ Shader "LaunchCar/StylizedWater"
             Tags { "LightMode" = "UniversalForward" }
 
             HLSLPROGRAM
+            #pragma target 3.0
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_fog
@@ -25,10 +26,10 @@ Shader "LaunchCar/StylizedWater"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
-                half4 _ShallowColor;
-                half4 _DeepColor;
-                half _WaveScale;
-                half _WaveSpeed;
+                float4 _ShallowColor;
+                float4 _DeepColor;
+                float _WaveScale;
+                float _WaveSpeed;
             CBUFFER_END
 
             struct Attributes
@@ -40,7 +41,7 @@ Shader "LaunchCar/StylizedWater"
             {
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
-                half   fogFactor  : TEXCOORD1;
+                float  fogFactor  : TEXCOORD1;
             };
 
             Varyings vert(Attributes IN)
@@ -49,18 +50,18 @@ Shader "LaunchCar/StylizedWater"
                 VertexPositionInputs posInputs = GetVertexPositionInputs(IN.positionOS.xyz);
                 OUT.positionCS = posInputs.positionCS;
                 OUT.positionWS = posInputs.positionWS;
-                OUT.fogFactor = ComputeFogFactor(posInputs.positionCS.z);
+                OUT.fogFactor  = ComputeFogFactor(posInputs.positionCS.z);
                 return OUT;
             }
 
-            half4 frag(Varyings IN) : SV_Target
+            float4 frag(Varyings IN) : SV_Target
             {
                 float w1 = sin(IN.positionWS.x * _WaveScale + _Time.y * _WaveSpeed);
                 float w2 = cos(IN.positionWS.z * _WaveScale * 0.7 - _Time.y * _WaveSpeed * 0.8);
-                half band = step(0.25h, (w1 + w2) * 0.5h);
-                half3 col = lerp(_DeepColor.rgb, _ShallowColor.rgb, band);
+                float band = step(0.25, (w1 + w2) * 0.5);
+                float3 col = lerp(_DeepColor.rgb, _ShallowColor.rgb, band);
                 col = MixFog(col, IN.fogFactor);
-                return half4(col, 1.0h);
+                return float4(col, 1.0);
             }
             ENDHLSL
         }

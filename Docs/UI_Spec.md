@@ -148,9 +148,9 @@ Screen_Garage
    │  ├─ BTN_OpenCars     (UI_Btn_Blue,     ICON_CarGarage + "ARAÇLAR" + NotifyDot) ✔ → Ayrı Panel_Cars
    │  └─ BTN_OpenMissions (UI_Btn_Primary,  ICON_Gift + "GÖREVLER" + NotifyDot) ✔    → Ayrı Panel_Missions
    ├─ BTN_Launch (UI_Btn_Success, anchor 0.5,0  y=28  size 760×148) ✔
-   ├─ Panel_Cars (PF_Panel_Cars — varsayılan KAPALI [OFF]; alt %60 çekmece, üstte 3D araba vitrini görünür kalır)
-   │  ├─ TXT_PanelTitle ("ARAÇLAR") + BTN_CloseCars (UI_Btn_Danger, 96×96, ICON_Close) ✔
-   │  └─ TabContent_Cars (CarHeader + 5 Tune Yıldızı + 3 Stat Barı + PerkBanner + 3 Sütunlu Dikey Araç Grid'i [11 gerçek 3D thumbnail: THUMB_Car_00..10] + Locked/Buy/Select/Tune CTA)
+   ├─ Panel_Cars (PF_Panel_Cars — varsayılan KAPALI [OFF]; alttan açılan kompakt yatay katalog çekmecesi, ekranın alt ~%37.5'i — üst %62.5 3D araba vitrini tamamen açık!)
+   │  ├─ BTN_CloseCars (UI_Btn_Danger, 76×76 görsel + 120×120 raycastPadding, sağ üst) ✔
+   │  └─ TabContent_Cars (CarHeader + 5 Tune Yıldızı + 3 Kompakt Stat Barı + Tek Satır PerkBanner + Tek Satır Yana Kaydırmalı Yatay Araç Kataloğu [11 gerçek 3D thumbnail: THUMB_Car_00..10, ~4.3 kart görünür] + Locked/Buy/Select/Tune CTA)
    ├─ Modal_CarPreview (PF_Modal_CarPreview — kilitli Prestij aracı vitrini: altın kurdele, mor REBIRTH X rozeti, podyum, Legendary Perk, yeşil +delta stat barları, BTN_Close X)
    ├─ Modal_StarTune (PF_Modal_StarTune — yıldız geliştirme modalı: 5★ starburst, podyum, +8% Hız / +8% Yakıt / +10% Perk listesi, yeşil UPGRADE CTA, BTN_Close X)
    └─ Panel_Missions (PF_Panel_Missions — varsayılan KAPALI [OFF]; ortalanmış modal)

@@ -185,6 +185,63 @@ namespace LaunchYourCar.UI
                     }
                 }
             }
+
+            RefreshThumbCards(catalog);
+        }
+
+        private void RefreshThumbCards(VehicleCatalogSO catalog)
+        {
+            if (carThumbButtons == null || catalog == null) return;
+
+            int count = Mathf.Min(carThumbButtons.Length, catalog.Count);
+            for (int i = 0; i < count; i++)
+            {
+                Button btn = carThumbButtons[i];
+                VehicleDefinition cardDef = catalog.GetAt(i);
+                if (btn == null || cardDef == null) continue;
+
+                VehicleUnlockState cardState = upgradeManager.GetVehicleState(cardDef.id);
+                bool isSelected = cardDef.id == _selectedPreviewCarId;
+                bool isEquipped = cardState == VehicleUnlockState.Equipped;
+                bool isOwned = cardState == VehicleUnlockState.Owned;
+                bool isUnlocked = cardState == VehicleUnlockState.Unlocked;
+                bool isLocked = cardState == VehicleUnlockState.Locked;
+
+                Transform root = btn.transform;
+
+                Transform highlight = root.Find("IMG_SelectedHighlight");
+                if (highlight != null) highlight.gameObject.SetActive(isSelected || isEquipped);
+
+                Transform glow = root.Find("VFX_CardGlow");
+                if (glow != null) glow.gameObject.SetActive(isEquipped);
+
+                Transform lockBadge = root.Find("IMG_LockBadge");
+                if (lockBadge != null) lockBadge.gameObject.SetActive(isLocked);
+
+                Transform badge = root.Find("Badge_Status");
+                if (badge != null)
+                {
+                    Image badgeImg = badge.GetComponent<Image>();
+                    if (badgeImg != null)
+                    {
+                        if (isEquipped) badgeImg.color = new Color(0.18f, 0.78f, 0.34f, 1f);
+                        else if (isOwned || isUnlocked) badgeImg.color = new Color(0.18f, 0.56f, 0.92f, 1f);
+                        else badgeImg.color = new Color(0.32f, 0.36f, 0.46f, 1f);
+                    }
+
+                    Transform coinIcon = badge.Find("IMG_Coin");
+                    if (coinIcon != null) coinIcon.gameObject.SetActive(isUnlocked);
+
+                    TMP_Text statusTxt = badge.GetComponentInChildren<TMP_Text>(true);
+                    if (statusTxt != null)
+                    {
+                        if (isEquipped) statusTxt.text = "EQUIPPED";
+                        else if (isOwned) statusTxt.text = "OWNED";
+                        else if (isUnlocked) statusTxt.SetText("{0:N0}", cardDef.unlockCost);
+                        else statusTxt.SetText("{0}m", cardDef.unlockDistanceMeters);
+                    }
+                }
+            }
         }
 
         private void HandleEconomyUpdated(int _) => RefreshDisplay();

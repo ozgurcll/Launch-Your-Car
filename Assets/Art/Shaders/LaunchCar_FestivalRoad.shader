@@ -29,6 +29,7 @@ Shader "LaunchCar/FestivalRoad"
             Tags { "LightMode" = "UniversalForward" }
 
             HLSLPROGRAM
+            #pragma target 3.0
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_fog
@@ -38,16 +39,16 @@ Shader "LaunchCar/FestivalRoad"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
-                half4 _RoadColor;
-                half4 _RoadEdgeColor;
-                half4 _TerrainColor;
-                half4 _CliffColor;
-                half4 _StripeColor;
-                half4 _CurbColorA;
-                half4 _CurbColorB;
-                half _RoadHalfWidth;
-                half _CurbWidth;
-                half4 _ShadowColor;
+                float4 _RoadColor;
+                float4 _RoadEdgeColor;
+                float4 _TerrainColor;
+                float4 _CliffColor;
+                float4 _StripeColor;
+                float4 _CurbColorA;
+                float4 _CurbColorB;
+                float _RoadHalfWidth;
+                float _CurbWidth;
+                float4 _ShadowColor;
             CBUFFER_END
 
             struct Attributes
@@ -60,9 +61,9 @@ Shader "LaunchCar/FestivalRoad"
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
-                half3  normalWS   : TEXCOORD0;
+                float3 normalWS   : TEXCOORD0;
                 float3 positionWS : TEXCOORD1;
-                half   fogFactor  : TEXCOORD2;
+                float  fogFactor  : TEXCOORD2;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -80,49 +81,44 @@ Shader "LaunchCar/FestivalRoad"
                 return OUT;
             }
 
-            half4 frag(Varyings IN) : SV_Target
+            float4 frag(Varyings IN) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(IN);
-                half3 n = normalize(IN.normalWS);
-                half isTop = step(0.65h, n.y);
+                float3 n = normalize(IN.normalWS);
+                float isTop = step(0.65, n.y);
 
                 float ax = abs(IN.positionWS.x);
                 float z = IN.positionWS.z;
 
-                // Subtle road asphalt/dirt band + subtle tire-track shading
-                half trackShade = smoothstep(2.0h, 6.5h, (half)ax);
-                half3 roadCol = lerp(_RoadColor.rgb, _RoadEdgeColor.rgb, trackShade * 0.5h);
+                float trackShade = smoothstep(2.0, 6.5, ax);
+                float3 roadCol = lerp(_RoadColor.rgb, _RoadEdgeColor.rgb, trackShade * 0.5);
 
-                // Dashed center & dual lane speed lines (strong leading lines!)
-                half dash = step(0.45h, frac(z * 0.08));
-                half centerLine = step((half)ax, 0.22h) * dash;
-                half sideLane = step(abs((half)ax - (_RoadHalfWidth - 0.55h)), 0.16h);
-                roadCol = lerp(roadCol, _StripeColor.rgb, saturate(centerLine + sideLane * 0.85h));
+                float dash = step(0.45, frac(z * 0.08));
+                float centerLine = step(ax, 0.22) * dash;
+                float sideLane = step(abs(ax - (_RoadHalfWidth - 0.55)), 0.16);
+                roadCol = lerp(roadCol, _StripeColor.rgb, saturate(centerLine + sideLane * 0.85));
 
-                // Red-white (or biome) racing curbs along road edges
-                half isCurb = step(_RoadHalfWidth, (half)ax) * step((half)ax, _RoadHalfWidth + _CurbWidth);
-                half curbAlt = step(0.5h, frac(z * 0.25));
-                half3 curbCol = lerp(_CurbColorA.rgb, _CurbColorB.rgb, curbAlt);
+                float isCurb = step(_RoadHalfWidth, ax) * step(ax, _RoadHalfWidth + _CurbWidth);
+                float curbAlt = step(0.5, frac(z * 0.25));
+                float3 curbCol = lerp(_CurbColorA.rgb, _CurbColorB.rgb, curbAlt);
 
-                // Side terrain with subtle world-space low-poly color variation
-                half checker = step(0.5h, frac((floor(IN.positionWS.x * 0.12) + floor(z * 0.12)) * 0.5));
-                half3 terrCol = _TerrainColor.rgb * lerp(0.95h, 1.03h, checker);
+                float checker = step(0.5, frac((floor(IN.positionWS.x * 0.12) + floor(z * 0.12)) * 0.5));
+                float3 terrCol = _TerrainColor.rgb * lerp(0.95, 1.03, checker);
 
-                half isRoad = step((half)ax, _RoadHalfWidth);
-                half3 topCol = lerp(terrCol, roadCol, isRoad);
+                float isRoad = step(ax, _RoadHalfWidth);
+                float3 topCol = lerp(terrCol, roadCol, isRoad);
                 topCol = lerp(topCol, curbCol, isCurb);
 
-                half3 baseCol = lerp(_CliffColor.rgb, topCol, isTop);
+                float3 baseCol = lerp(_CliffColor.rgb, topCol, isTop);
 
-                // Crisp stylized cel lighting (no shadow map needed on mobile)
                 Light mainLight = GetMainLight();
-                half ndl = dot(n, mainLight.direction) * 0.5h + 0.5h;
-                half cel = smoothstep(0.38h, 0.48h, ndl);
-                half3 ambient = SampleSH(n) * 0.42h;
-                half3 col = baseCol * (lerp(_ShadowColor.rgb, mainLight.color, cel) + ambient);
+                float ndl = dot(n, mainLight.direction) * 0.5 + 0.5;
+                float cel = smoothstep(0.38, 0.48, ndl);
+                float3 ambient = SampleSH(n) * 0.42;
+                float3 col = baseCol * (lerp(_ShadowColor.rgb, mainLight.color, cel) + ambient);
 
                 col = MixFog(col, IN.fogFactor);
-                return half4(col, 1.0h);
+                return float4(col, 1.0);
             }
             ENDHLSL
         }

@@ -13,6 +13,7 @@ namespace LaunchYourCar.UI
         [Header("Dependencies")]
         [SerializeField] private UpgradeManager upgradeManager;
         [SerializeField] private MissionManager missionManager;
+        [SerializeField] private SkillTreeManager skillTreeManager;
 
         [Header("Events")]
         [SerializeField] private EconomyEventsSO economyEvents;
@@ -76,7 +77,7 @@ namespace LaunchYourCar.UI
             if (economyEvents != null)
             {
                 economyEvents.CoinsChanged += HandleEconomyChanged;
-                economyEvents.UpgradePurchased += HandleUpgradePurchased;
+                economyEvents.SkillNodePurchased += HandleSkillNodePurchased;
                 economyEvents.DoubleCoinsGranted += HandleDoubleCoinsGranted;
             }
         }
@@ -91,7 +92,7 @@ namespace LaunchYourCar.UI
             if (economyEvents != null)
             {
                 economyEvents.CoinsChanged -= HandleEconomyChanged;
-                economyEvents.UpgradePurchased -= HandleUpgradePurchased;
+                economyEvents.SkillNodePurchased -= HandleSkillNodePurchased;
                 economyEvents.DoubleCoinsGranted -= HandleDoubleCoinsGranted;
             }
 
@@ -229,34 +230,41 @@ namespace LaunchYourCar.UI
 
         private void RefreshSuggestedUpgrade()
         {
-            if (suggestedCardRoot == null || upgradeManager == null) return;
-
-            if (string.IsNullOrEmpty(_suggestedUpgradeId))
+            if (suggestedCardRoot == null || skillTreeManager == null || skillTreeManager.Catalog == null)
             {
-                _suggestedUpgradeId = upgradeManager.GetCheapestUpgradeId();
+                if (suggestedCardRoot != null) suggestedCardRoot.SetActive(false);
+                return;
             }
 
-            if (string.IsNullOrEmpty(_suggestedUpgradeId) ||
-                !upgradeManager.TryGetDisplayInfo(_suggestedUpgradeId, out UpgradeDisplayInfo info) ||
-                info.IsMaxed)
+            _suggestedUpgradeId = skillTreeManager.FindCheapestSuggestedNodeId();
+            if (string.IsNullOrEmpty(_suggestedUpgradeId))
             {
                 suggestedCardRoot.SetActive(false);
                 return;
             }
 
+            LaunchYourCar.Data.SkillNodeDefinition def = skillTreeManager.Catalog.FindNode(_suggestedUpgradeId);
+            if (def == null)
+            {
+                suggestedCardRoot.SetActive(false);
+                return;
+            }
+
+            int lvl = skillTreeManager.GetNodeLevel(def.id);
+            int cost = skillTreeManager.GetNodeCost(def.id);
+            bool canAfford = skillTreeManager.CanBuyNode(def.id);
+
             suggestedCardRoot.SetActive(true);
-            if (suggestedIconImage != null && info.Icon != null) suggestedIconImage.sprite = info.Icon;
-            if (suggestedNameText != null) suggestedNameText.text = $"{info.DisplayName}  Lv.{info.Level + 1}";
-            if (suggestedDescText != null) suggestedDescText.SetText("Lv. {0}/{1}", info.Level, info.MaxLevel);
-            if (quickUpgradeCostText != null) quickUpgradeCostText.SetText("{0}", info.NextCost);
-            if (quickUpgradeButton != null) quickUpgradeButton.interactable = info.CanAfford;
+            if (suggestedNameText != null) suggestedNameText.text = $"{def.displayName}  Lv.{lvl + 1}";
+            if (suggestedDescText != null) suggestedDescText.SetText("Lv. {0}/{1}", lvl, def.maxLevel);
+            if (quickUpgradeCostText != null) quickUpgradeCostText.SetText("{0}", cost);
+            if (quickUpgradeButton != null) quickUpgradeButton.interactable = canAfford;
         }
 
         private void HandleEconomyChanged(int _) => RefreshSuggestedUpgrade();
 
-        private void HandleUpgradePurchased(string _, int __)
+        private void HandleSkillNodePurchased(string _, int __)
         {
-            _suggestedUpgradeId = upgradeManager != null ? upgradeManager.GetCheapestUpgradeId() : null;
             RefreshSuggestedUpgrade();
         }
 
@@ -264,7 +272,7 @@ namespace LaunchYourCar.UI
         {
             if (!string.IsNullOrEmpty(_suggestedUpgradeId))
             {
-                uiRequests?.RaiseUpgradeBuy(_suggestedUpgradeId);
+                uiRequests?.RaiseSkillNodeBuy(_suggestedUpgradeId);
             }
         }
 
