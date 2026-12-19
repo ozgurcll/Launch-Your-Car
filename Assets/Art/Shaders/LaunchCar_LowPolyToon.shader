@@ -5,30 +5,30 @@ Shader "LaunchCar/LowPolyToon"
         [MainTexture] _BaseMap("Palette Atlas", 2D) = "white" {}
         [MainColor] _BaseColor("Base Tint", Color) = (1, 1, 1, 1)
 
-        [Header(Cel Shading)]
-        _ShadowColor("Shadow Tint", Color) = (0.58, 0.68, 0.82, 1)
-        _ShadowThreshold("Shadow Threshold", Range(0, 1)) = 0.42
-        _ShadowSmooth("Shadow Smoothness", Range(0.001, 0.25)) = 0.04
+        [Header(Poly Matte Studio Shading)]
+        _ShadowColor("Ambient Bounce Tint", Color) = (0.48, 0.54, 0.64, 1)
+        _ShadowThreshold("Direct Light Weight", Range(0, 1)) = 0.78
+        _ShadowSmooth("Ambient Weight", Range(0, 1)) = 0.46
 
-        [Header(Fresnel Rim)]
-        _RimColor("Rim Color", Color) = (1, 1, 1, 0.30)
-        _RimPower("Rim Power", Range(1, 8)) = 3.5
+        [Header(Subtle Rim)]
+        _RimColor("Rim Color", Color) = (1, 1, 1, 0.04)
+        _RimPower("Rim Power", Range(1, 8)) = 4.0
 
         [Header(Gameplay Feedback)]
         _HitFlash("Hit Flash", Range(0, 1)) = 0
         [HDR] _HitFlashColor("Hit Flash Color", Color) = (1, 0.92, 0.75, 1)
         _ChargeGlow("Charge Glow", Range(0, 1)) = 0
-        [HDR] _ChargeColor("Charge Color", Color) = (0.2, 1.8, 0.4, 1)
+        [HDR] _ChargeColor("Charge Color", Color) = (0.2, 1.4, 0.4, 1)
 
         [Header(Dissolve)]
         _DissolveAmount("Dissolve Amount", Range(0, 1)) = 0
         _DissolveScale("Dissolve Noise Scale", Float) = 12.0
-        [HDR] _DissolveEdgeColor("Dissolve Edge Color", Color) = (1.5, 0.6, 0.1, 1)
+        [HDR] _DissolveEdgeColor("Dissolve Edge Color", Color) = (1.2, 0.5, 0.1, 1)
 
         [Header(Optional Wind Sway)]
         [Toggle(_WIND_ON)] _WindEnabled("Enable Wind Sway", Float) = 0
-        _WindSpeed("Wind Speed", Float) = 2.2
-        _WindStrength("Wind Strength", Float) = 0.08
+        _WindSpeed("Wind Speed", Float) = 2.0
+        _WindStrength("Wind Strength", Float) = 0.06
     }
 
     SubShader
@@ -153,20 +153,25 @@ Shader "LaunchCar/LowPolyToon"
                 }
 
                 float4 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.uv) * _BaseColor * IN.color;
-                float3 normalWS = normalize(IN.normalWS);
-                float3 viewDirWS = normalize(GetWorldSpaceViewDir(IN.positionWS));
+                float3 n = normalize(IN.normalWS);
+                float3 v = normalize(GetWorldSpaceViewDir(IN.positionWS));
 
                 float4 shadowCoord = TransformWorldToShadowCoord(IN.positionWS);
                 Light mainLight = GetMainLight(shadowCoord);
 
-                float ndl = dot(normalWS, mainLight.direction) * 0.5 + 0.5;
-                float cel = smoothstep(_ShadowThreshold - _ShadowSmooth, _ShadowThreshold + _ShadowSmooth, ndl * mainLight.shadowAttenuation);
+                // Clean Poly-Matte Lambertian + Hemisphere Bounce (Zero harsh toon step, zero plastic glare!)
+                float ndl = saturate(dot(n, mainLight.direction)) * mainLight.shadowAttenuation;
+                float hemi = saturate(n.y * 0.5 + 0.5);
+                float3 ambient = lerp(_ShadowColor.rgb * 0.68, _ShadowColor.rgb * 1.12, hemi) * _ShadowSmooth;
+                float3 direct = min(mainLight.color, float3(1.05, 1.05, 1.05)) * ndl * _ShadowThreshold;
 
-                float3 ambient = SampleSH(normalWS) * 0.45;
-                float3 lighting = lerp(_ShadowColor.rgb, mainLight.color, cel) + ambient;
-                float3 finalColor = albedo.rgb * lighting;
+                // Very subtle matte sheen
+                float3 h = normalize(mainLight.direction + v);
+                float spec = pow(saturate(dot(n, h)), 28.0) * 0.035;
 
-                float fresnel = pow(1.0 - saturate(dot(normalWS, viewDirWS)), _RimPower);
+                float3 finalColor = albedo.rgb * (direct + ambient) + spec;
+
+                float fresnel = pow(1.0 - saturate(dot(n, v)), _RimPower);
                 finalColor += _RimColor.rgb * (fresnel * _RimColor.a);
 
                 finalColor += _ChargeColor.rgb * (_ChargeGlow * (0.35 + fresnel));

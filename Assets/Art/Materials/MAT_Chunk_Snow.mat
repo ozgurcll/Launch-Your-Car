@@ -35,11 +35,11 @@ Material:
     - _StudTiling: 0.65
     m_Colors:
     - _CliffColor: {r: 0.50980395, g: 0.7490196, b: 0.8784314, a: 1}
-    - _CurbColorA: {r: 1, g: 0.41960785, b: 0.101960786, a: 1}
-    - _CurbColorB: {r: 1, g: 1, b: 1, a: 1}
-    - _RoadColor: {r: 0.23921569, g: 0.29803923, b: 0.38039216, a: 1}
+    - _CurbColorA: {r: 0.8509804, g: 0.41960785, b: 0.19607843, a: 1}
+    - _CurbColorB: {r: 0.9098039, g: 0.9254902, b: 0.9411765, a: 1}
+    - _RoadColor: {r: 0.27058825, g: 0.30980393, b: 0.36862746, a: 1}
     - _RoadEdgeColor: {r: 0.30588236, g: 0.3764706, b: 0.47058824, a: 1}
-    - _ShadowColor: {r: 0.58, g: 0.68, b: 0.82, a: 1}
+    - _ShadowColor: {r: 0.48, g: 0.54, b: 0.64, a: 1}
     - _StripeColor: {r: 0.95686275, g: 0.972549, b: 1, a: 1}
     - _TerrainColor: {r: 0.9490196, g: 0.972549, b: 1, a: 1}
     - _TopColor: {r: 0.9411765, g: 0.972549, b: 1, a: 1}

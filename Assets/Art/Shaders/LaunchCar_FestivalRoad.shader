@@ -2,26 +2,21 @@ Shader "LaunchCar/FestivalRoad"
 {
     Properties
     {
-        _RoadColor("Road Center Color", Color) = (0.20, 0.24, 0.30, 1)
-        _RoadEdgeColor("Road Shoulder Color", Color) = (0.25, 0.29, 0.36, 1)
-        _TerrainColor("Side Terrain Color", Color) = (0.43, 0.83, 0.23, 1)
-        _CliffColor("Slope / Cliff Color", Color) = (0.61, 0.42, 0.25, 1)
-        _StripeColor("Center Dash Color", Color) = (0.96, 0.98, 1.0, 1)
-        _CurbColorA("Curb Color A", Color) = (0.90, 0.22, 0.27, 1)
-        _CurbColorB("Curb Color B", Color) = (0.97, 0.98, 1.0, 1)
+        _RoadColor("Road Center Color", Color) = (0.24, 0.27, 0.32, 1)
+        _RoadEdgeColor("Road Shoulder Color", Color) = (0.28, 0.31, 0.36, 1)
+        _TerrainColor("Side Terrain Color", Color) = (0.43, 0.62, 0.38, 1)
+        _CliffColor("Slope / Cliff Color", Color) = (0.48, 0.38, 0.28, 1)
+        _StripeColor("Center Dash Color", Color) = (0.88, 0.90, 0.93, 1)
+        _CurbColorA("Curb Color A", Color) = (0.76, 0.28, 0.28, 1)
+        _CurbColorB("Curb Color B", Color) = (0.88, 0.90, 0.93, 1)
         _RoadHalfWidth("Road Half Width (m)", Float) = 10.5
         _CurbWidth("Curb Width (m)", Float) = 0.85
-        _ShadowColor("Shadow Tint", Color) = (0.58, 0.68, 0.82, 1)
+        _ShadowColor("Ambient Bounce Tint", Color) = (0.48, 0.54, 0.64, 1)
     }
 
     SubShader
     {
-        Tags
-        {
-            "RenderType" = "Opaque"
-            "RenderPipeline" = "UniversalPipeline"
-            "Queue" = "Geometry"
-        }
+        Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "Queue" = "Geometry" }
 
         Pass
         {
@@ -91,19 +86,19 @@ Shader "LaunchCar/FestivalRoad"
                 float z = IN.positionWS.z;
 
                 float trackShade = smoothstep(2.0, 6.5, ax);
-                float3 roadCol = lerp(_RoadColor.rgb, _RoadEdgeColor.rgb, trackShade * 0.5);
+                float3 roadCol = lerp(_RoadColor.rgb, _RoadEdgeColor.rgb, trackShade * 0.45);
 
                 float dash = step(0.45, frac(z * 0.08));
-                float centerLine = step(ax, 0.22) * dash;
-                float sideLane = step(abs(ax - (_RoadHalfWidth - 0.55)), 0.16);
-                roadCol = lerp(roadCol, _StripeColor.rgb, saturate(centerLine + sideLane * 0.85));
+                float centerLine = step(ax, 0.20) * dash;
+                float sideLane = step(abs(ax - (_RoadHalfWidth - 0.55)), 0.14);
+                roadCol = lerp(roadCol, _StripeColor.rgb, saturate(centerLine + sideLane * 0.80));
 
                 float isCurb = step(_RoadHalfWidth, ax) * step(ax, _RoadHalfWidth + _CurbWidth);
                 float curbAlt = step(0.5, frac(z * 0.25));
                 float3 curbCol = lerp(_CurbColorA.rgb, _CurbColorB.rgb, curbAlt);
 
                 float checker = step(0.5, frac((floor(IN.positionWS.x * 0.12) + floor(z * 0.12)) * 0.5));
-                float3 terrCol = _TerrainColor.rgb * lerp(0.95, 1.03, checker);
+                float3 terrCol = _TerrainColor.rgb * lerp(0.96, 1.02, checker);
 
                 float isRoad = step(ax, _RoadHalfWidth);
                 float3 topCol = lerp(terrCol, roadCol, isRoad);
@@ -111,11 +106,13 @@ Shader "LaunchCar/FestivalRoad"
 
                 float3 baseCol = lerp(_CliffColor.rgb, topCol, isTop);
 
+                // Clean Poly-Matte Lambertian + Hemisphere Bounce
                 Light mainLight = GetMainLight();
-                float ndl = dot(n, mainLight.direction) * 0.5 + 0.5;
-                float cel = smoothstep(0.38, 0.48, ndl);
-                float3 ambient = SampleSH(n) * 0.42;
-                float3 col = baseCol * (lerp(_ShadowColor.rgb, mainLight.color, cel) + ambient);
+                float ndl = saturate(dot(n, mainLight.direction));
+                float hemi = saturate(n.y * 0.5 + 0.5);
+                float3 ambient = lerp(_ShadowColor.rgb * 0.68, _ShadowColor.rgb * 1.12, hemi) * 0.46;
+                float3 direct = min(mainLight.color, float3(1.05, 1.05, 1.05)) * ndl * 0.78;
+                float3 col = baseCol * (direct + ambient);
 
                 col = MixFog(col, IN.fogFactor);
                 return float4(col, 1.0);
