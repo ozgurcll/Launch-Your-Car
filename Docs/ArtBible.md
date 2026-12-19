@@ -99,22 +99,22 @@ Tüm UI sprite'ları: **Texture Type:** `Sprite (2D and UI)`, **Sprite Mode:** `
 
 | Sprite | Boyut | 9-Slice Border (L, B, R, T) | Image Type | Kullanım |
 |---|---|---|---|---|
-| `UI_Btn_Primary.png` | 256×128 | 40, 48, 40, 40 | Sliced | Ana CTA ("LAUNCH!", "Tekrar Fırlat") — parlak Toybox altın |
-| `UI_Btn_Success.png` | 256×128 | 40, 48, 40, 40 | Sliced | Alınabilir yükseltme ("UPGRADE") |
-| `UI_Btn_Danger.png` | 256×128 | 40, 48, 40, 40 | Sliced | "END RUN HERE" (sol alt) |
-| `UI_Btn_Blue.png` | 256×128 | 40, 48, 40, 40 | Sliced | İkincil mavi aksiyon ("GARAJ" / "AYARLAR") |
-| `UI_Btn_Square_Blue.png` | 128×128 | 32, 38, 32, 32 | Sliced | Üst-sağ kare Pause / Settings ikonu tabanı |
-| `UI_Btn_Action_Yellow.png` | 256×256 | 42, 50, 42, 42 | Sliced | Ödüllü Reklam / "EXTRA FUEL" (temiz emaye, damalı desen yok) |
-| `UI_Btn_Action_Red.png` | 256×256 | 42, 50, 42, 42 | Sliced | "NITRO" aksiyon butonu (temiz emaye) |
-| `UI_Btn_Action_Dark.png` | 256×256 | 42, 50, 42, 42 | Sliced | "NITRO REFILL" / pasif buton |
-| `UI_Tab_Active.png` | 256×96 | 36, 12, 36, 36 | Sliced | Garaj aktif sekme (alt kenar düz, panele oturur) |
-| `UI_Tab_Inactive.png` | 256×96 | 36, 12, 36, 36 | Sliced | Garaj pasif sekme |
+| `UI_Btn_Primary.png` | 256×128 | **38, 42, 38, 36** | Sliced | Ana CTA ("LAUNCH!") — mat-saten mango clay (parlama bandı yok) |
+| `UI_Btn_Success.png` | 256×128 | **38, 42, 38, 36** | Sliced | Alınabilir yükseltme ("BUY" / "UPGRADE") — mat-saten nane clay |
+| `UI_Btn_Danger.png` | 256×128 | **38, 42, 38, 36** | Sliced | "END RUN" — mat-saten mercan clay |
+| `UI_Btn_Blue.png` | 256×128 | **38, 42, 38, 36** | Sliced | İkincil mavi aksiyon ("ARAÇLAR" / "TUNE") — mat-saten gök mavisi |
+| `UI_Btn_Square_Blue.png` | 128×128 | **32, 36, 32, 32** | Sliced | Üst-sağ krem-beyaz kare Pause / Settings tabanı |
+| `UI_Btn_Action_Yellow.png` | 256×256 | **56, 60, 56, 54** | Sliced | Ödüllü Reklam / "EXTRA FUEL" (mat-saten) |
+| `UI_Btn_Action_Red.png` | 256×256 | **56, 60, 56, 54** | Sliced | "NITRO" aksiyon butonu (mat-saten) |
+| `UI_Btn_Action_Dark.png` | 256×256 | **56, 60, 56, 54** | Sliced | Pasif / kilitli aksiyon butonu (soft gri-mavi) |
+| `UI_Tab_Active.png` | 256×96 | **36, 30, 36, 28** | Sliced | Aktif sekme (mat-saten mavi, 9-slice büzülmez) |
+| `UI_Tab_Inactive.png` | 256×96 | **36, 30, 36, 28** | Sliced | Pasif sekme (krem-beyaz) |
 | `UI_Hold_Progress.png` | 256×128 | 32, 24, 32, 24 | Filled (Horizontal) | `END RUN HERE` 0.4 sn basılı-tut beyaz dolgu katmanı |
 | `UI_Radial_Cooldown.png` | 256×256 | – | Filled (Radial 360) | `BTN_Nitro` bekleme karartma maskesi (Color: `#12161D` %60 alfa) |
 | `UI_Panel_Dark.png` | 256×256 | **56, 56, 56, 56** | Sliced | Krem-beyaz (`#FFFFFF`) yumuşak *squircle* ana modal paneli (iç metin: koyu lacivert `#2B3A55`, siyah stroke yok!) |
 | `UI_Panel_Card.png` | 256×128 | **42, 42, 42, 42** | Sliced | Açık bulut mavisi (`#EDF3FA`) iç kart yuvası |
-| `UI_Pill_Badge.png` | 256×96 | **48, 32, 48, 32** | Sliced | Krem-beyaz yüzen coin/rekor pill rozeti (iç metin: `#2B3A55`) |
-| `UI_Pill_Prestige.png` | 256×96 | **48, 32, 48, 32** | Sliced | Lavanta-altın (`#B388FF` + `#FFE26A`) `"Yeniden Doğuş X"` rozeti |
+| `UI_Pill_Badge.png` | 256×96 | **36, 30, 36, 28** | Sliced | Krem-beyaz yüzen coin/rekor/sekme kapsülü (büzülme yok, iç metin: `#2B3A55`) |
+| `UI_Pill_Prestige.png` | 256×96 | **36, 30, 36, 28** | Sliced | Mat-saten lavanta + ince altın kenarlı `"Yeniden Doğuş X"` rozeti |
 | `UI_Bar_Frame.png` | 256×64 | 28, 20, 28, 20 | Sliced | Benzin / yükleme barı çerçevesi |
 | `UI_Bar_Fill.png` | 128×48 | 20, 16, 20, 16 | Sliced / Filled (Horizontal) | Beyaz dolgu — Unity Image Color ile boyanır: Yeşil `#39D353` → Sarı `#FFD600` → Kırmızı `#E53935` |
 

@@ -749,6 +749,7 @@ namespace LaunchYourCar.Editor
             VehicleVisualHost visualHost)
         {
             RemoveLegacyPanelUpgradesFromGaragePrefab();
+            ApplyConceptResetsLayoutToPrestigePrefab();
 
             GameObject rootPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Prefabs/UI/PF_UI_CanvasRoot.prefab");
             GameObject uiRootGo = (GameObject)PrefabUtility.InstantiatePrefab(rootPrefab);
@@ -1064,6 +1065,134 @@ namespace LaunchYourCar.Editor
             PrefabUtility.UnloadPrefabContents(contents);
         }
 
+        private static void ApplyConceptResetsLayoutToPrestigePrefab()
+        {
+            const string prefabPath = "Assets/Art/Prefabs/UI/PF_Modal_Prestige.prefab";
+            GameObject contents = PrefabUtility.LoadPrefabContents(prefabPath);
+            if (contents == null) return;
+
+            Transform resetCard = FindDeepTransform(contents.transform, "ResetCard");
+            Transform oldDescTr = resetCard != null ? resetCard.Find("TXT_ResetDesc") : null;
+            if (resetCard == null || oldDescTr == null)
+            {
+                PrefabUtility.UnloadPrefabContents(contents);
+                return;
+            }
+
+            // Rebuild cleanly so layout stays idempotent across re-runs.
+            Transform existingList = resetCard.Find("ResetItems_List");
+            if (existingList != null) Object.DestroyImmediate(existingList.gameObject);
+
+            TMP_Text templateTxt = oldDescTr.GetComponent<TMP_Text>();
+            RectTransform oldRect = oldDescTr.GetComponent<RectTransform>();
+            oldDescTr.gameObject.SetActive(false);
+
+            GameObject listGo = new GameObject("ResetItems_List", typeof(RectTransform), typeof(VerticalLayoutGroup));
+            listGo.transform.SetParent(resetCard, false);
+            RectTransform listRect = listGo.GetComponent<RectTransform>();
+            listRect.anchorMin = oldRect.anchorMin;
+            listRect.anchorMax = oldRect.anchorMax;
+            listRect.pivot = oldRect.pivot;
+            listRect.anchoredPosition = oldRect.anchoredPosition + new Vector2(0f, -4f);
+            listRect.sizeDelta = oldRect.sizeDelta;
+
+            VerticalLayoutGroup vlg = listGo.GetComponent<VerticalLayoutGroup>();
+            vlg.spacing = 12f;
+            vlg.childAlignment = TextAnchor.MiddleLeft;
+            vlg.childControlWidth = true;
+            vlg.childControlHeight = false;
+            vlg.childForceExpandWidth = true;
+            vlg.childForceExpandHeight = false;
+
+            Sprite coinSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/Icons/ICON_Coin.png");
+            Sprite hexSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/SkillTree/UI_Hex_Base.png");
+
+            CreateResetRow(listGo.transform, "Row_ResetCoins", "Coins", coinSprite, hexSprite, isTreeCluster: false, templateTxt);
+            CreateResetRow(listGo.transform, "Row_ResetTree", "Tree Levels", coinSprite, hexSprite, isTreeCluster: true, templateTxt);
+
+            PrefabUtility.SaveAsPrefabAsset(contents, prefabPath);
+            PrefabUtility.UnloadPrefabContents(contents);
+            Debug.Log("[MainGameSetupUtility] Updated PF_Modal_Prestige.prefab ResetCard to 2-row icon concept layout.");
+        }
+
+        private static void CreateResetRow(
+            Transform parent,
+            string rowName,
+            string label,
+            Sprite coinSprite,
+            Sprite hexSprite,
+            bool isTreeCluster,
+            TMP_Text templateTxt)
+        {
+            GameObject rowGo = new GameObject(rowName, typeof(RectTransform), typeof(HorizontalLayoutGroup));
+            rowGo.transform.SetParent(parent, false);
+            RectTransform rowRect = rowGo.GetComponent<RectTransform>();
+            rowRect.sizeDelta = new Vector2(360f, 44f);
+
+            HorizontalLayoutGroup hlg = rowGo.GetComponent<HorizontalLayoutGroup>();
+            hlg.spacing = 14f;
+            hlg.childAlignment = TextAnchor.MiddleLeft;
+            hlg.childControlWidth = false;
+            hlg.childControlHeight = false;
+            hlg.childForceExpandWidth = false;
+            hlg.childForceExpandHeight = false;
+
+            GameObject iconSlot = new GameObject("Icon_Slot", typeof(RectTransform));
+            iconSlot.transform.SetParent(rowGo.transform, false);
+            RectTransform iconSlotRect = iconSlot.GetComponent<RectTransform>();
+            iconSlotRect.sizeDelta = new Vector2(40f, 40f);
+
+            if (!isTreeCluster)
+            {
+                Image img = iconSlot.AddComponent<Image>();
+                img.sprite = coinSprite;
+                img.preserveAspect = true;
+                img.raycastTarget = false;
+            }
+            else
+            {
+                // 3-node mini tree cluster (top sky-blue, bottom-left mint, bottom-right coral) matching concept.
+                CreateMiniNode(iconSlot.transform, "Node_Top", hexSprite, new Vector2(0f, 9f), new Color(0.22f, 0.74f, 0.97f, 1f));
+                CreateMiniNode(iconSlot.transform, "Node_Left", hexSprite, new Vector2(-9f, -8f), new Color(0.20f, 0.83f, 0.60f, 1f));
+                CreateMiniNode(iconSlot.transform, "Node_Right", hexSprite, new Vector2(9f, -8f), new Color(0.98f, 0.57f, 0.24f, 1f));
+            }
+
+            GameObject txtGo = new GameObject("TXT_Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+            txtGo.transform.SetParent(rowGo.transform, false);
+            RectTransform txtRect = txtGo.GetComponent<RectTransform>();
+            txtRect.sizeDelta = new Vector2(280f, 42f);
+
+            TextMeshProUGUI tmp = txtGo.GetComponent<TextMeshProUGUI>();
+            tmp.text = label;
+            tmp.fontSize = 30f;
+            tmp.alignment = TextAlignmentOptions.MidlineLeft;
+            tmp.raycastTarget = false;
+            if (templateTxt != null)
+            {
+                tmp.font = templateTxt.font;
+                tmp.color = templateTxt.color;
+                tmp.fontStyle = templateTxt.fontStyle;
+            }
+            else
+            {
+                tmp.color = new Color(0.15f, 0.20f, 0.28f, 1f);
+            }
+        }
+
+        private static void CreateMiniNode(Transform parent, string name, Sprite sprite, Vector2 pos, Color color)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            RectTransform rt = go.GetComponent<RectTransform>();
+            rt.anchoredPosition = pos;
+            rt.sizeDelta = new Vector2(18f, 18f);
+            Image img = go.GetComponent<Image>();
+            img.sprite = sprite;
+            img.color = color;
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+        }
+
         private static void WireSkillTreeView(
             GameObject skillTreeGo,
             UpgradeManager upgradeManager,
@@ -1280,6 +1409,7 @@ namespace LaunchYourCar.Editor
             }
 
             SetField(view, "cancelButton", FindDeepComp<Button>(modalGo.transform, "BTN_Cancel"));
+            SetField(view, "closeXButton", FindDeepComp<Button>(modalGo.transform, "BTN_CloseX"));
             Transform dimmer = FindDeepTransform(modalGo.transform, "IMG_Dimmer");
             if (dimmer != null)
             {

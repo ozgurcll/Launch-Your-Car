@@ -119,73 +119,85 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1001 &7370858
-PrefabInstance:
+--- !u!1 &230442999
+GameObject:
   m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 265781471}
-    m_Modifications:
-    - target: {fileID: 6881220042203834033, guid: 475416ef7d26047f39f36af2bf3fcafa, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6881220042203834033, guid: 475416ef7d26047f39f36af2bf3fcafa, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 2.2
-      objectReference: {fileID: 0}
-    - target: {fileID: 6881220042203834033, guid: 475416ef7d26047f39f36af2bf3fcafa, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 6.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 6881220042203834033, guid: 475416ef7d26047f39f36af2bf3fcafa, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6881220042203834033, guid: 475416ef7d26047f39f36af2bf3fcafa, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6881220042203834033, guid: 475416ef7d26047f39f36af2bf3fcafa, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6881220042203834033, guid: 475416ef7d26047f39f36af2bf3fcafa, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6881220042203834033, guid: 475416ef7d26047f39f36af2bf3fcafa, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6881220042203834033, guid: 475416ef7d26047f39f36af2bf3fcafa, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6881220042203834033, guid: 475416ef7d26047f39f36af2bf3fcafa, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7316319564146462858, guid: 475416ef7d26047f39f36af2bf3fcafa, type: 3}
-      propertyPath: m_Name
-      value: VFX_NewBestConfetti
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 475416ef7d26047f39f36af2bf3fcafa, type: 3}
---- !u!198 &7370859 stripped
-ParticleSystem:
-  m_CorrespondingSourceObject: {fileID: 3404634501521969383, guid: 475416ef7d26047f39f36af2bf3fcafa, type: 3}
-  m_PrefabInstance: {fileID: 7370858}
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &7370860 stripped
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 230443002}
+  - component: {fileID: 230443001}
+  - component: {fileID: 230443000}
+  m_Layer: 0
+  m_Name: EventSystem
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &230443000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 230442999}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01614664b831546d2ae94a42149d80ac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.UI.InputSystemUIInputModule
+  m_SendPointerHoverToParent: 1
+  m_MoveRepeatDelay: 0.5
+  m_MoveRepeatRate: 0.1
+  m_XRTrackingOrigin: {fileID: 0}
+  m_ActionsAsset: {fileID: -944628639613478452, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_PointAction: {fileID: -1654692200621890270, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_MoveAction: {fileID: -8784545083839296357, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_SubmitAction: {fileID: 392368643174621059, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_CancelAction: {fileID: 7727032971491509709, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_LeftClickAction: {fileID: 3001919216989983466, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_MiddleClickAction: {fileID: -2185481485913320682, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_RightClickAction: {fileID: -4090225696740746782, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_ScrollWheelAction: {fileID: 6240969308177333660, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_TrackedDevicePositionAction: {fileID: 6564999863303420839, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_TrackedDeviceOrientationAction: {fileID: 7970375526676320489, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_DeselectOnBackgroundClick: 1
+  m_PointerBehavior: 0
+  m_CursorLockBehavior: 0
+  m_ScrollDeltaPerTick: 6
+--- !u!114 &230443001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 230442999}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76c392e42b5098c458856cdf6ecaaaa1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventSystem
+  m_FirstSelected: {fileID: 0}
+  m_sendNavigationEvents: 1
+  m_DragThreshold: 10
+--- !u!4 &230443002
 Transform:
-  m_CorrespondingSourceObject: {fileID: 6881220042203834033, guid: 475416ef7d26047f39f36af2bf3fcafa, type: 3}
-  m_PrefabInstance: {fileID: 7370858}
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 230442999}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &265781468
 GameObject:
   m_ObjectHideFlags: 0
@@ -314,7 +326,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 7370860}
+  - {fileID: 917311218}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &265781472
@@ -329,9 +341,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fd817a72a3b514d929bdadfb5ea4423a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Camera.FollowCameraController
-  carController: {fileID: 1755744434}
+  carController: {fileID: 946326694}
   targetCamera: {fileID: 265781470}
-  upgradeManager: {fileID: 1049431893}
+  upgradeManager: {fileID: 1404570120}
   feelConfig: {fileID: 11400000, guid: ed22e665261b74dbaa604bff06198063, type: 2}
   runEvents: {fileID: 11400000, guid: 52792c11f2b5e46f8927313a6f09f740, type: 2}
   uiRequests: {fileID: 11400000, guid: a69fada8488004b6fa5eac2a405189ee, type: 2}
@@ -634,8 +646,254 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 48ef1a07fcd484067be3bbf886ef7d38, type: 3}
   m_Name: 
   m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.World.FollowZTarget
-  target: {fileID: 1755744431}
+  target: {fileID: 946326691}
   zOffset: 0
+--- !u!1001 &917311216
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 265781471}
+    m_Modifications:
+    - target: {fileID: 6881220042203834033, guid: 475416ef7d26047f39f36af2bf3fcafa, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6881220042203834033, guid: 475416ef7d26047f39f36af2bf3fcafa, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 2.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6881220042203834033, guid: 475416ef7d26047f39f36af2bf3fcafa, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 6.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6881220042203834033, guid: 475416ef7d26047f39f36af2bf3fcafa, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6881220042203834033, guid: 475416ef7d26047f39f36af2bf3fcafa, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6881220042203834033, guid: 475416ef7d26047f39f36af2bf3fcafa, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6881220042203834033, guid: 475416ef7d26047f39f36af2bf3fcafa, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6881220042203834033, guid: 475416ef7d26047f39f36af2bf3fcafa, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6881220042203834033, guid: 475416ef7d26047f39f36af2bf3fcafa, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6881220042203834033, guid: 475416ef7d26047f39f36af2bf3fcafa, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7316319564146462858, guid: 475416ef7d26047f39f36af2bf3fcafa, type: 3}
+      propertyPath: m_Name
+      value: VFX_NewBestConfetti
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 475416ef7d26047f39f36af2bf3fcafa, type: 3}
+--- !u!198 &917311217 stripped
+ParticleSystem:
+  m_CorrespondingSourceObject: {fileID: 3404634501521969383, guid: 475416ef7d26047f39f36af2bf3fcafa, type: 3}
+  m_PrefabInstance: {fileID: 917311216}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &917311218 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6881220042203834033, guid: 475416ef7d26047f39f36af2bf3fcafa, type: 3}
+  m_PrefabInstance: {fileID: 917311216}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &946326689
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 946326691}
+  - component: {fileID: 946326692}
+  - component: {fileID: 946326696}
+  - component: {fileID: 946326694}
+  - component: {fileID: 946326693}
+  - component: {fileID: 946326695}
+  - component: {fileID: 946326690}
+  m_Layer: 0
+  m_Name: PlayerVehicleRoot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &946326690
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 946326689}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8009e9b276ad5430d891218ca97b8a0d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Vehicle.VehicleVisualHost
+  vehicleCatalog: {fileID: 11400000, guid: e3ba9d00a0270446d9e074c8362e8019, type: 2}
+  upgradeManager: {fileID: 1404570120}
+  visualsController: {fileID: 946326693}
+  rootCollider: {fileID: 946326692}
+  modelAnchor: {fileID: 946326691}
+  runEvents: {fileID: 11400000, guid: 52792c11f2b5e46f8927313a6f09f740, type: 2}
+  economyEvents: {fileID: 11400000, guid: ccec48238bb5c4cdb9aa287f23baf828, type: 2}
+--- !u!4 &946326691
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 946326689}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &946326692
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 946326689}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2.15, y: 1.85, z: 4.25}
+  m_Center: {x: 0, y: 1.05, z: 0.05}
+--- !u!114 &946326693
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 946326689}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e64645bd4a27f475d8f85919e6f66b8f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Vehicle.CarVisualsController
+  carController: {fileID: 946326694}
+  bodyTransform: {fileID: 0}
+  blobShadowTransform: {fileID: 0}
+  wheelTransforms: []
+  wingLeft: {fileID: 0}
+  wingRight: {fileID: 0}
+  nitroLeft: {fileID: 0}
+  nitroRight: {fileID: 0}
+  stockWheelMesh: {fileID: 5447740406347650443, guid: 2456192aa6359420c9d8ac122aad7b47, type: 3}
+  bigWheelMesh: {fileID: -5466276727440746899, guid: 84a80d866fdea46e690663e68d6d2b5c, type: 3}
+  exhaustSmokeVfx: {fileID: 0}
+  nitroFlameLeftVfx: {fileID: 0}
+  nitroFlameRightVfx: {fileID: 0}
+  landingDustVfx: {fileID: 0}
+  runEvents: {fileID: 11400000, guid: 52792c11f2b5e46f8927313a6f09f740, type: 2}
+  economyEvents: {fileID: 11400000, guid: ccec48238bb5c4cdb9aa287f23baf828, type: 2}
+  defaultRollAngle: 9
+  maxAirPitchAngle: 24
+  wheelRadius: 0.56
+  chargeShakeAmplitude: 0.04
+  wingFoldedAngle: 45
+  blobShadowGroundY: 0.03
+  landingSquashDuration: 0.16
+  nitroTier1Color: {r: 1, g: 0.45, b: 0.1, a: 1}
+  nitroTier2Color: {r: 0.1, g: 0.9, b: 1, a: 1}
+  nitroTier3Color: {r: 0.85, g: 0.35, b: 1, a: 1}
+--- !u!114 &946326694
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 946326689}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ec28f2a56eda44b989ac1453e868cb1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Vehicle.CarController
+  carConfig: {fileID: 11400000, guid: f10f4362488474565a3f45f3a1754910, type: 2}
+  economyConfig: {fileID: 11400000, guid: 31a7f6877950c4c2390906ae21d2b3ae, type: 2}
+  stateMachine: {fileID: 1404570113}
+  upgradeManager: {fileID: 1404570120}
+  inputReader: {fileID: 1404570112}
+  rewardedAdServiceComponent: {fileID: 1404570111}
+  runEvents: {fileID: 11400000, guid: 52792c11f2b5e46f8927313a6f09f740, type: 2}
+  economyEvents: {fileID: 11400000, guid: ccec48238bb5c4cdb9aa287f23baf828, type: 2}
+  uiRequests: {fileID: 11400000, guid: a69fada8488004b6fa5eac2a405189ee, type: 2}
+  baseGravity: 26
+  launchBoostDuration: 2
+  groundY: 0
+  startPosition: {x: 0, y: 0, z: 0}
+--- !u!114 &946326695
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 946326689}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 210b0375660ae45c58632dc2c10ff41e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Vehicle.CarTriggerSensor
+--- !u!54 &946326696
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 946326689}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 0
+  m_IsKinematic: 1
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!1 &1027416056
 GameObject:
   m_ObjectHideFlags: 0
@@ -763,597 +1021,6 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
---- !u!1 &1027441624
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1027441627}
-  - component: {fileID: 1027441626}
-  - component: {fileID: 1027441625}
-  m_Layer: 0
-  m_Name: EventSystem
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1027441625
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1027441624}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 01614664b831546d2ae94a42149d80ac, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.UI.InputSystemUIInputModule
-  m_SendPointerHoverToParent: 1
-  m_MoveRepeatDelay: 0.5
-  m_MoveRepeatRate: 0.1
-  m_XRTrackingOrigin: {fileID: 0}
-  m_ActionsAsset: {fileID: -944628639613478452, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
-  m_PointAction: {fileID: -1654692200621890270, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
-  m_MoveAction: {fileID: -8784545083839296357, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
-  m_SubmitAction: {fileID: 392368643174621059, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
-  m_CancelAction: {fileID: 7727032971491509709, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
-  m_LeftClickAction: {fileID: 3001919216989983466, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
-  m_MiddleClickAction: {fileID: -2185481485913320682, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
-  m_RightClickAction: {fileID: -4090225696740746782, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
-  m_ScrollWheelAction: {fileID: 6240969308177333660, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
-  m_TrackedDevicePositionAction: {fileID: 6564999863303420839, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
-  m_TrackedDeviceOrientationAction: {fileID: 7970375526676320489, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
-  m_DeselectOnBackgroundClick: 1
-  m_PointerBehavior: 0
-  m_CursorLockBehavior: 0
-  m_ScrollDeltaPerTick: 6
---- !u!114 &1027441626
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1027441624}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 76c392e42b5098c458856cdf6ecaaaa1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventSystem
-  m_FirstSelected: {fileID: 0}
-  m_sendNavigationEvents: 1
-  m_DragThreshold: 10
---- !u!4 &1027441627
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1027441624}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1049431883
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1049431898}
-  - component: {fileID: 1049431886}
-  - component: {fileID: 1049431893}
-  - component: {fileID: 1049431887}
-  - component: {fileID: 1049431885}
-  - component: {fileID: 1049431897}
-  - component: {fileID: 1049431884}
-  - component: {fileID: 1049431896}
-  - component: {fileID: 1049431895}
-  - component: {fileID: 1049431888}
-  - component: {fileID: 1049431890}
-  - component: {fileID: 1049431889}
-  - component: {fileID: 1049431891}
-  - component: {fileID: 1049431892}
-  - component: {fileID: 1049431894}
-  m_Layer: 0
-  m_Name: GameSystems
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1049431884
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1049431883}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 600753ad47bd84166b6b58179f7f8a0b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Services.MockRewardedAdService
-  simulateAvailable: 1
---- !u!114 &1049431885
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1049431883}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d964afb5901ff4c41953aa47717503c4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Input.GameplayInputReader
-  dragWidthRatioForFullSteer: 0.16
-  swipeUpHeightRatio: 0.06
-  swipeUpVerticalRatio: 1.5
-  doubleTapMaxInterval: 0.3
-  doubleTapMaxDistanceWidthRatio: 0.14
-  maxTapHoldDuration: 0.22
-  requireCarHitForCharge: 0
-  carRaycastMask:
-    serializedVersion: 2
-    m_Bits: 4294967295
---- !u!114 &1049431886
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1049431883}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7613d46996940484aa13fe60db9d482d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Core.GameStateMachine
-  economyTracker: {fileID: 1049431887}
-  upgradeManager: {fileID: 1049431893}
-  gameFeelConfig: {fileID: 11400000, guid: ed22e665261b74dbaa604bff06198063, type: 2}
-  runEvents: {fileID: 11400000, guid: 52792c11f2b5e46f8927313a6f09f740, type: 2}
-  uiRequests: {fileID: 11400000, guid: a69fada8488004b6fa5eac2a405189ee, type: 2}
-  initialPhase: 0
---- !u!114 &1049431887
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1049431883}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c1424c9a4b7624c0fba4c7df9863d78e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Economy.RunEconomyTracker
-  upgradeManager: {fileID: 1049431893}
-  economyConfig: {fileID: 11400000, guid: 31a7f6877950c4c2390906ae21d2b3ae, type: 2}
-  chargeConfig: {fileID: 11400000, guid: 2e3dfd4c8f936437aa17a4c945b94f74, type: 2}
-  zoneCatalog: {fileID: 11400000, guid: 441ee94be38614b4b9edd4a36ed185d0, type: 2}
-  stuntTracker: {fileID: 1049431888}
-  rewardedAdServiceComponent: {fileID: 1049431884}
-  runEvents: {fileID: 11400000, guid: 52792c11f2b5e46f8927313a6f09f740, type: 2}
-  economyEvents: {fileID: 11400000, guid: ccec48238bb5c4cdb9aa287f23baf828, type: 2}
-  uiRequests: {fileID: 11400000, guid: a69fada8488004b6fa5eac2a405189ee, type: 2}
---- !u!114 &1049431888
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1049431883}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 091c0c19dedfb4941abd701c28aafe56, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Gameplay.StuntComboTracker
-  stuntConfig: {fileID: 11400000, guid: 36fd15e44b3b849bd90ed00daf97a86c, type: 2}
-  carController: {fileID: 1755744434}
-  upgradeManager: {fileID: 1049431893}
-  runEvents: {fileID: 11400000, guid: 52792c11f2b5e46f8927313a6f09f740, type: 2}
---- !u!114 &1049431889
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1049431883}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa02d0f97fdea4620adddf5cf80426ec, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Economy.SkillTreeManager
-  catalog: {fileID: 11400000, guid: 9c00bd632c80748e4a587347896fe098, type: 2}
-  upgradeManager: {fileID: 1049431893}
-  economyEvents: {fileID: 11400000, guid: ccec48238bb5c4cdb9aa287f23baf828, type: 2}
-  uiRequests: {fileID: 11400000, guid: a69fada8488004b6fa5eac2a405189ee, type: 2}
---- !u!114 &1049431890
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1049431883}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e94353fc10db94fdf98e62ffb8b36cf5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Economy.MissionManager
-  missionCatalog: {fileID: 11400000, guid: 1b77f24b9f1634a4b87a44ab03f36680, type: 2}
-  upgradeManager: {fileID: 1049431893}
-  stuntTracker: {fileID: 1049431888}
-  runEvents: {fileID: 11400000, guid: 52792c11f2b5e46f8927313a6f09f740, type: 2}
-  economyEvents: {fileID: 11400000, guid: ccec48238bb5c4cdb9aa287f23baf828, type: 2}
-  uiRequests: {fileID: 11400000, guid: a69fada8488004b6fa5eac2a405189ee, type: 2}
---- !u!114 &1049431891
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1049431883}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63d6c60f134354d8796535601d802aa8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Economy.PrestigeManager
-  prestigeConfig: {fileID: 11400000, guid: 02bfce33d049640faaccc45d8b6cfed9, type: 2}
-  upgradeManager: {fileID: 1049431893}
-  economyEvents: {fileID: 11400000, guid: ccec48238bb5c4cdb9aa287f23baf828, type: 2}
-  uiRequests: {fileID: 11400000, guid: a69fada8488004b6fa5eac2a405189ee, type: 2}
---- !u!114 &1049431892
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1049431883}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e84d82cf1b60b49629b76d0cde223a0b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Audio.AudioManager
-  mainMixer: {fileID: 24100000, guid: 2c7e7354fe51e44b1a90d6f3e98102b0, type: 2}
-  catalog: {fileID: 11400000, guid: 26e88119fa20b4a1ab953cbe229f599b, type: 2}
-  upgradeManager: {fileID: 1049431893}
-  carController: {fileID: 1755744434}
-  runEvents: {fileID: 11400000, guid: 52792c11f2b5e46f8927313a6f09f740, type: 2}
-  economyEvents: {fileID: 11400000, guid: ccec48238bb5c4cdb9aa287f23baf828, type: 2}
-  uiRequests: {fileID: 11400000, guid: a69fada8488004b6fa5eac2a405189ee, type: 2}
-  oneShotPoolSize: 18
-  loopPoolSize: 8
---- !u!114 &1049431893
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1049431883}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 433f4591f9731472698d59fa504b6fdf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Economy.UpgradeManager
-  carConfig: {fileID: 11400000, guid: f10f4362488474565a3f45f3a1754910, type: 2}
-  chargeConfig: {fileID: 11400000, guid: 2e3dfd4c8f936437aa17a4c945b94f74, type: 2}
-  upgradeCatalog: {fileID: 11400000, guid: ca3fe6e35f5ae4d808b6fd136a894a57, type: 2}
-  vehicleCatalog: {fileID: 11400000, guid: e3ba9d00a0270446d9e074c8362e8019, type: 2}
-  prestigeConfig: {fileID: 11400000, guid: 02bfce33d049640faaccc45d8b6cfed9, type: 2}
-  economyEvents: {fileID: 11400000, guid: ccec48238bb5c4cdb9aa287f23baf828, type: 2}
-  uiRequests: {fileID: 11400000, guid: a69fada8488004b6fa5eac2a405189ee, type: 2}
---- !u!114 &1049431894
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1049431883}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b9507b4c7f17a4c31933d033dd11bbf3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Audio.HapticsService
-  upgradeManager: {fileID: 1049431893}
-  runEvents: {fileID: 11400000, guid: 52792c11f2b5e46f8927313a6f09f740, type: 2}
-  uiRequests: {fileID: 11400000, guid: a69fada8488004b6fa5eac2a405189ee, type: 2}
-  minIntervalSeconds: 0.06
---- !u!114 &1049431895
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1049431883}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9f8ff17d9407c4450b0e266e39fa2632, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.World.WorldChunkSpawner
-  zoneCatalog: {fileID: 11400000, guid: 441ee94be38614b4b9edd4a36ed185d0, type: 2}
-  worldObjectCatalog: {fileID: 11400000, guid: 3d2d9514e6e0b4aa69136438d3ac748e, type: 2}
-  chunkDefinitions:
-  - {fileID: 11400000, guid: 0bc540e66fc934a7cbe7eb157183398e, type: 2}
-  - {fileID: 11400000, guid: 72bdcce10b227455eb3d8f5babdb6fb0, type: 2}
-  - {fileID: 11400000, guid: 18fd4e1e55ac245219306294a775b9cb, type: 2}
-  - {fileID: 11400000, guid: 50f3e87b99846400abaa3f475276aa22, type: 2}
-  - {fileID: 11400000, guid: ee9bd699725644c89bfd56c2fa8e7854, type: 2}
-  - {fileID: 11400000, guid: f0e6a172978ba4049a53a20dea0fc6b6, type: 2}
-  - {fileID: 11400000, guid: ebdb71da057a84ddd8d9ac339897e58e, type: 2}
-  - {fileID: 11400000, guid: 5f6135fcf3ce8481bbc89a76e2e1af61, type: 2}
-  - {fileID: 11400000, guid: d1784b44ac121489da9c194ff0c59aa9, type: 2}
-  - {fileID: 11400000, guid: 3439de8680b8e43fc9de722c4825c640, type: 2}
-  - {fileID: 11400000, guid: 633ff5e6dfdcf4bdc96690540055c60d, type: 2}
-  - {fileID: 11400000, guid: e6fa7e980a2a0461cb53f106427e3d57, type: 2}
-  - {fileID: 11400000, guid: c91e070e1a12645439cd9ee4656fc5be, type: 2}
-  - {fileID: 11400000, guid: 9081a9897e359428ab899c02f7687723, type: 2}
-  - {fileID: 11400000, guid: f31ded81755e8404eabb2650c982afc8, type: 2}
-  distanceSignPrefab: {fileID: 4290155911926370692, guid: bd4f7f26253844f15842d33612b9c6d7, type: 3}
-  carTransform: {fileID: 1755744431}
-  runEvents: {fileID: 11400000, guid: 52792c11f2b5e46f8927313a6f09f740, type: 2}
-  chunkLengthMeters: 100
-  visibleChunksAhead: 4
-  chunksKeptBehind: 1
-  noSameTypeMoreThan: 1
-  distanceSignOffsetX: 8.4
-  obstacleOnlyWeight: 60
-  stuntRampWeight: 25
-  boostOrLaunchWeight: 15
-  rampSmallMinDistance: 300
-  fuelCanMinDistance: 400
-  boostPadMinDistance: 450
-  rampBigMinDistance: 600
-  launchStationMinDistance: 1200
---- !u!114 &1049431896
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1049431883}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f0cb49374606843fd99788eca424865b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.World.ZoneTracker
-  zoneCatalog: {fileID: 11400000, guid: 441ee94be38614b4b9edd4a36ed185d0, type: 2}
-  carController: {fileID: 1755744434}
-  runEvents: {fileID: 11400000, guid: 52792c11f2b5e46f8927313a6f09f740, type: 2}
---- !u!114 &1049431897
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1049431883}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa53cb5b4309446738b32a39e7a86c3f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Gameplay.ChargeController
-  chargeConfig: {fileID: 11400000, guid: 2e3dfd4c8f936437aa17a4c945b94f74, type: 2}
-  upgradeManager: {fileID: 1049431893}
-  inputReader: {fileID: 1049431885}
-  runEvents: {fileID: 11400000, guid: 52792c11f2b5e46f8927313a6f09f740, type: 2}
-  greenHapticInterval: 0.22
---- !u!4 &1049431898
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1049431883}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &1290593295
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 379024953099284589, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: missionManager
-      value: 
-      objectReference: {fileID: 1049431890}
-    - target: {fileID: 379024953099284589, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: upgradeManager
-      value: 
-      objectReference: {fileID: 1049431893}
-    - target: {fileID: 379024953099284589, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: skillTreeManager
-      value: 
-      objectReference: {fileID: 1049431889}
-    - target: {fileID: 379024953099284589, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: newBestConfettiVfx
-      value: 
-      objectReference: {fileID: 7370859}
-    - target: {fileID: 813734759412054754, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: upgradeManager
-      value: 
-      objectReference: {fileID: 1049431893}
-    - target: {fileID: 980002675815562074, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: missionManager
-      value: 
-      objectReference: {fileID: 1049431890}
-    - target: {fileID: 980002675815562074, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: upgradeManager
-      value: 
-      objectReference: {fileID: 1049431893}
-    - target: {fileID: 980002675815562074, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: prestigeManager
-      value: 
-      objectReference: {fileID: 1049431891}
-    - target: {fileID: 980002675815562074, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: skillTreeManager
-      value: 
-      objectReference: {fileID: 1049431889}
-    - target: {fileID: 980002675815562074, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: vehicleVisualHost
-      value: 
-      objectReference: {fileID: 1755744430}
-    - target: {fileID: 2103265833067829212, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: m_Name
-      value: PF_UI_CanvasRoot
-      objectReference: {fileID: 0}
-    - target: {fileID: 3171401828370366601, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: upgradeManager
-      value: 
-      objectReference: {fileID: 1049431893}
-    - target: {fileID: 3171401828370366601, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: prestigeManager
-      value: 
-      objectReference: {fileID: 1049431891}
-    - target: {fileID: 3171401828370366601, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: skillTreeManager
-      value: 
-      objectReference: {fileID: 1049431889}
-    - target: {fileID: 3171401828370366601, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: audioServiceComponent
-      value: 
-      objectReference: {fileID: 1049431892}
-    - target: {fileID: 3410118219999611525, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: upgradeManager
-      value: 
-      objectReference: {fileID: 1049431893}
-    - target: {fileID: 3410118219999611525, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: vehicleVisualHost
-      value: 
-      objectReference: {fileID: 1755744430}
-    - target: {fileID: 3521674685938815647, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: upgradeManager
-      value: 
-      objectReference: {fileID: 1049431893}
-    - target: {fileID: 6152756476869171301, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: missionManager
-      value: 
-      objectReference: {fileID: 1049431890}
-    - target: {fileID: 7151463651912512993, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7151463651912512993, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7151463651912512993, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7151463651912512993, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 7151463651912512993, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7151463651912512993, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7151463651912512993, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7151463651912512993, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7151463651912512993, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7151463651912512993, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7261613343789110097, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: carController
-      value: 
-      objectReference: {fileID: 1755744434}
-    - target: {fileID: 7261613343789110097, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: upgradeManager
-      value: 
-      objectReference: {fileID: 1049431893}
-    - target: {fileID: 7565508634791400018, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: upgradeManager
-      value: 
-      objectReference: {fileID: 1049431893}
-    - target: {fileID: 9187469031689428479, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: upgradeManager
-      value: 
-      objectReference: {fileID: 1049431893}
-    - target: {fileID: 9187469031689428479, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      propertyPath: prestigeManager
-      value: 
-      objectReference: {fileID: 1049431891}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 6258746467481754183, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1290593299}
-    - targetCorrespondingSourceObject: {fileID: 5852886885669837190, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1290593298}
-  m_SourcePrefab: {fileID: 100100000, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
---- !u!1 &1290593296 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 5852886885669837190, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-  m_PrefabInstance: {fileID: 1290593295}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &1290593297 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 6258746467481754183, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
-  m_PrefabInstance: {fileID: 1290593295}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1290593298
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1290593296}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d3b1949439c4b4b6d9b31f3aac874657, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.UI.UIButtonFeedback
-  pressedScale: 0.94
-  animSpeed: 18
---- !u!114 &1290593299
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1290593297}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d3b1949439c4b4b6d9b31f3aac874657, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.UI.UIButtonFeedback
-  pressedScale: 0.94
-  animSpeed: 18
 --- !u!1 &1324150381
 GameObject:
   m_ObjectHideFlags: 0
@@ -1521,6 +1188,533 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6415492797045318290, guid: 5fe3171b9991147a7a684b3a4b6f8d78, type: 3}
   m_PrefabInstance: {fileID: 1398704944}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1404570110
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1404570125}
+  - component: {fileID: 1404570113}
+  - component: {fileID: 1404570120}
+  - component: {fileID: 1404570114}
+  - component: {fileID: 1404570112}
+  - component: {fileID: 1404570124}
+  - component: {fileID: 1404570111}
+  - component: {fileID: 1404570123}
+  - component: {fileID: 1404570122}
+  - component: {fileID: 1404570115}
+  - component: {fileID: 1404570117}
+  - component: {fileID: 1404570116}
+  - component: {fileID: 1404570118}
+  - component: {fileID: 1404570119}
+  - component: {fileID: 1404570121}
+  m_Layer: 0
+  m_Name: GameSystems
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1404570111
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1404570110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 600753ad47bd84166b6b58179f7f8a0b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Services.MockRewardedAdService
+  simulateAvailable: 1
+--- !u!114 &1404570112
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1404570110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d964afb5901ff4c41953aa47717503c4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Input.GameplayInputReader
+  dragWidthRatioForFullSteer: 0.16
+  swipeUpHeightRatio: 0.06
+  swipeUpVerticalRatio: 1.5
+  doubleTapMaxInterval: 0.3
+  doubleTapMaxDistanceWidthRatio: 0.14
+  maxTapHoldDuration: 0.22
+  requireCarHitForCharge: 0
+  carRaycastMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+--- !u!114 &1404570113
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1404570110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7613d46996940484aa13fe60db9d482d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Core.GameStateMachine
+  economyTracker: {fileID: 1404570114}
+  upgradeManager: {fileID: 1404570120}
+  gameFeelConfig: {fileID: 11400000, guid: ed22e665261b74dbaa604bff06198063, type: 2}
+  runEvents: {fileID: 11400000, guid: 52792c11f2b5e46f8927313a6f09f740, type: 2}
+  uiRequests: {fileID: 11400000, guid: a69fada8488004b6fa5eac2a405189ee, type: 2}
+  initialPhase: 0
+--- !u!114 &1404570114
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1404570110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1424c9a4b7624c0fba4c7df9863d78e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Economy.RunEconomyTracker
+  upgradeManager: {fileID: 1404570120}
+  economyConfig: {fileID: 11400000, guid: 31a7f6877950c4c2390906ae21d2b3ae, type: 2}
+  chargeConfig: {fileID: 11400000, guid: 2e3dfd4c8f936437aa17a4c945b94f74, type: 2}
+  zoneCatalog: {fileID: 11400000, guid: 441ee94be38614b4b9edd4a36ed185d0, type: 2}
+  stuntTracker: {fileID: 1404570115}
+  rewardedAdServiceComponent: {fileID: 1404570111}
+  runEvents: {fileID: 11400000, guid: 52792c11f2b5e46f8927313a6f09f740, type: 2}
+  economyEvents: {fileID: 11400000, guid: ccec48238bb5c4cdb9aa287f23baf828, type: 2}
+  uiRequests: {fileID: 11400000, guid: a69fada8488004b6fa5eac2a405189ee, type: 2}
+--- !u!114 &1404570115
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1404570110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 091c0c19dedfb4941abd701c28aafe56, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Gameplay.StuntComboTracker
+  stuntConfig: {fileID: 11400000, guid: 36fd15e44b3b849bd90ed00daf97a86c, type: 2}
+  carController: {fileID: 946326694}
+  upgradeManager: {fileID: 1404570120}
+  runEvents: {fileID: 11400000, guid: 52792c11f2b5e46f8927313a6f09f740, type: 2}
+--- !u!114 &1404570116
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1404570110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa02d0f97fdea4620adddf5cf80426ec, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Economy.SkillTreeManager
+  catalog: {fileID: 11400000, guid: 9c00bd632c80748e4a587347896fe098, type: 2}
+  upgradeManager: {fileID: 1404570120}
+  economyEvents: {fileID: 11400000, guid: ccec48238bb5c4cdb9aa287f23baf828, type: 2}
+  uiRequests: {fileID: 11400000, guid: a69fada8488004b6fa5eac2a405189ee, type: 2}
+--- !u!114 &1404570117
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1404570110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e94353fc10db94fdf98e62ffb8b36cf5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Economy.MissionManager
+  missionCatalog: {fileID: 11400000, guid: 1b77f24b9f1634a4b87a44ab03f36680, type: 2}
+  upgradeManager: {fileID: 1404570120}
+  stuntTracker: {fileID: 1404570115}
+  runEvents: {fileID: 11400000, guid: 52792c11f2b5e46f8927313a6f09f740, type: 2}
+  economyEvents: {fileID: 11400000, guid: ccec48238bb5c4cdb9aa287f23baf828, type: 2}
+  uiRequests: {fileID: 11400000, guid: a69fada8488004b6fa5eac2a405189ee, type: 2}
+--- !u!114 &1404570118
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1404570110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63d6c60f134354d8796535601d802aa8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Economy.PrestigeManager
+  prestigeConfig: {fileID: 11400000, guid: 02bfce33d049640faaccc45d8b6cfed9, type: 2}
+  upgradeManager: {fileID: 1404570120}
+  economyEvents: {fileID: 11400000, guid: ccec48238bb5c4cdb9aa287f23baf828, type: 2}
+  uiRequests: {fileID: 11400000, guid: a69fada8488004b6fa5eac2a405189ee, type: 2}
+--- !u!114 &1404570119
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1404570110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e84d82cf1b60b49629b76d0cde223a0b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Audio.AudioManager
+  mainMixer: {fileID: 24100000, guid: 2c7e7354fe51e44b1a90d6f3e98102b0, type: 2}
+  catalog: {fileID: 11400000, guid: 26e88119fa20b4a1ab953cbe229f599b, type: 2}
+  upgradeManager: {fileID: 1404570120}
+  carController: {fileID: 946326694}
+  runEvents: {fileID: 11400000, guid: 52792c11f2b5e46f8927313a6f09f740, type: 2}
+  economyEvents: {fileID: 11400000, guid: ccec48238bb5c4cdb9aa287f23baf828, type: 2}
+  uiRequests: {fileID: 11400000, guid: a69fada8488004b6fa5eac2a405189ee, type: 2}
+  oneShotPoolSize: 18
+  loopPoolSize: 8
+--- !u!114 &1404570120
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1404570110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 433f4591f9731472698d59fa504b6fdf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Economy.UpgradeManager
+  carConfig: {fileID: 11400000, guid: f10f4362488474565a3f45f3a1754910, type: 2}
+  chargeConfig: {fileID: 11400000, guid: 2e3dfd4c8f936437aa17a4c945b94f74, type: 2}
+  upgradeCatalog: {fileID: 11400000, guid: ca3fe6e35f5ae4d808b6fd136a894a57, type: 2}
+  vehicleCatalog: {fileID: 11400000, guid: e3ba9d00a0270446d9e074c8362e8019, type: 2}
+  prestigeConfig: {fileID: 11400000, guid: 02bfce33d049640faaccc45d8b6cfed9, type: 2}
+  economyEvents: {fileID: 11400000, guid: ccec48238bb5c4cdb9aa287f23baf828, type: 2}
+  uiRequests: {fileID: 11400000, guid: a69fada8488004b6fa5eac2a405189ee, type: 2}
+--- !u!114 &1404570121
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1404570110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9507b4c7f17a4c31933d033dd11bbf3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Audio.HapticsService
+  upgradeManager: {fileID: 1404570120}
+  runEvents: {fileID: 11400000, guid: 52792c11f2b5e46f8927313a6f09f740, type: 2}
+  uiRequests: {fileID: 11400000, guid: a69fada8488004b6fa5eac2a405189ee, type: 2}
+  minIntervalSeconds: 0.06
+--- !u!114 &1404570122
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1404570110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f8ff17d9407c4450b0e266e39fa2632, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.World.WorldChunkSpawner
+  zoneCatalog: {fileID: 11400000, guid: 441ee94be38614b4b9edd4a36ed185d0, type: 2}
+  worldObjectCatalog: {fileID: 11400000, guid: 3d2d9514e6e0b4aa69136438d3ac748e, type: 2}
+  chunkDefinitions:
+  - {fileID: 11400000, guid: 0bc540e66fc934a7cbe7eb157183398e, type: 2}
+  - {fileID: 11400000, guid: 72bdcce10b227455eb3d8f5babdb6fb0, type: 2}
+  - {fileID: 11400000, guid: 18fd4e1e55ac245219306294a775b9cb, type: 2}
+  - {fileID: 11400000, guid: 50f3e87b99846400abaa3f475276aa22, type: 2}
+  - {fileID: 11400000, guid: ee9bd699725644c89bfd56c2fa8e7854, type: 2}
+  - {fileID: 11400000, guid: f0e6a172978ba4049a53a20dea0fc6b6, type: 2}
+  - {fileID: 11400000, guid: ebdb71da057a84ddd8d9ac339897e58e, type: 2}
+  - {fileID: 11400000, guid: 5f6135fcf3ce8481bbc89a76e2e1af61, type: 2}
+  - {fileID: 11400000, guid: d1784b44ac121489da9c194ff0c59aa9, type: 2}
+  - {fileID: 11400000, guid: 3439de8680b8e43fc9de722c4825c640, type: 2}
+  - {fileID: 11400000, guid: 633ff5e6dfdcf4bdc96690540055c60d, type: 2}
+  - {fileID: 11400000, guid: e6fa7e980a2a0461cb53f106427e3d57, type: 2}
+  - {fileID: 11400000, guid: c91e070e1a12645439cd9ee4656fc5be, type: 2}
+  - {fileID: 11400000, guid: 9081a9897e359428ab899c02f7687723, type: 2}
+  - {fileID: 11400000, guid: f31ded81755e8404eabb2650c982afc8, type: 2}
+  distanceSignPrefab: {fileID: 4290155911926370692, guid: bd4f7f26253844f15842d33612b9c6d7, type: 3}
+  carTransform: {fileID: 946326691}
+  runEvents: {fileID: 11400000, guid: 52792c11f2b5e46f8927313a6f09f740, type: 2}
+  chunkLengthMeters: 100
+  visibleChunksAhead: 4
+  chunksKeptBehind: 1
+  noSameTypeMoreThan: 1
+  distanceSignOffsetX: 8.4
+  obstacleOnlyWeight: 60
+  stuntRampWeight: 25
+  boostOrLaunchWeight: 15
+  rampSmallMinDistance: 300
+  fuelCanMinDistance: 400
+  boostPadMinDistance: 450
+  rampBigMinDistance: 600
+  launchStationMinDistance: 1200
+--- !u!114 &1404570123
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1404570110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0cb49374606843fd99788eca424865b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.World.ZoneTracker
+  zoneCatalog: {fileID: 11400000, guid: 441ee94be38614b4b9edd4a36ed185d0, type: 2}
+  carController: {fileID: 946326694}
+  runEvents: {fileID: 11400000, guid: 52792c11f2b5e46f8927313a6f09f740, type: 2}
+--- !u!114 &1404570124
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1404570110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa53cb5b4309446738b32a39e7a86c3f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Gameplay.ChargeController
+  chargeConfig: {fileID: 11400000, guid: 2e3dfd4c8f936437aa17a4c945b94f74, type: 2}
+  upgradeManager: {fileID: 1404570120}
+  inputReader: {fileID: 1404570112}
+  runEvents: {fileID: 11400000, guid: 52792c11f2b5e46f8927313a6f09f740, type: 2}
+  greenHapticInterval: 0.22
+--- !u!4 &1404570125
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1404570110}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1491357442
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 379024953099284589, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: missionManager
+      value: 
+      objectReference: {fileID: 1404570117}
+    - target: {fileID: 379024953099284589, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: upgradeManager
+      value: 
+      objectReference: {fileID: 1404570120}
+    - target: {fileID: 379024953099284589, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: skillTreeManager
+      value: 
+      objectReference: {fileID: 1404570116}
+    - target: {fileID: 379024953099284589, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: newBestConfettiVfx
+      value: 
+      objectReference: {fileID: 917311217}
+    - target: {fileID: 813734759412054754, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: upgradeManager
+      value: 
+      objectReference: {fileID: 1404570120}
+    - target: {fileID: 980002675815562074, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: missionManager
+      value: 
+      objectReference: {fileID: 1404570117}
+    - target: {fileID: 980002675815562074, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: upgradeManager
+      value: 
+      objectReference: {fileID: 1404570120}
+    - target: {fileID: 980002675815562074, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: prestigeManager
+      value: 
+      objectReference: {fileID: 1404570118}
+    - target: {fileID: 980002675815562074, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: skillTreeManager
+      value: 
+      objectReference: {fileID: 1404570116}
+    - target: {fileID: 980002675815562074, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: vehicleVisualHost
+      value: 
+      objectReference: {fileID: 946326690}
+    - target: {fileID: 2103265833067829212, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: m_Name
+      value: PF_UI_CanvasRoot
+      objectReference: {fileID: 0}
+    - target: {fileID: 3171401828370366601, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: upgradeManager
+      value: 
+      objectReference: {fileID: 1404570120}
+    - target: {fileID: 3171401828370366601, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: prestigeManager
+      value: 
+      objectReference: {fileID: 1404570118}
+    - target: {fileID: 3171401828370366601, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: skillTreeManager
+      value: 
+      objectReference: {fileID: 1404570116}
+    - target: {fileID: 3171401828370366601, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: audioServiceComponent
+      value: 
+      objectReference: {fileID: 1404570119}
+    - target: {fileID: 3410118219999611525, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: upgradeManager
+      value: 
+      objectReference: {fileID: 1404570120}
+    - target: {fileID: 3410118219999611525, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: vehicleVisualHost
+      value: 
+      objectReference: {fileID: 946326690}
+    - target: {fileID: 3521674685938815647, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: upgradeManager
+      value: 
+      objectReference: {fileID: 1404570120}
+    - target: {fileID: 6152756476869171301, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: missionManager
+      value: 
+      objectReference: {fileID: 1404570117}
+    - target: {fileID: 7151463651912512993, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7151463651912512993, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7151463651912512993, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7151463651912512993, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7151463651912512993, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7151463651912512993, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7151463651912512993, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7151463651912512993, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7151463651912512993, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7151463651912512993, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7261613343789110097, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: carController
+      value: 
+      objectReference: {fileID: 946326694}
+    - target: {fileID: 7261613343789110097, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: upgradeManager
+      value: 
+      objectReference: {fileID: 1404570120}
+    - target: {fileID: 7565508634791400018, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: upgradeManager
+      value: 
+      objectReference: {fileID: 1404570120}
+    - target: {fileID: 9187469031689428479, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: closeXButton
+      value: 
+      objectReference: {fileID: 1491357443}
+    - target: {fileID: 9187469031689428479, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: upgradeManager
+      value: 
+      objectReference: {fileID: 1404570120}
+    - target: {fileID: 9187469031689428479, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      propertyPath: prestigeManager
+      value: 
+      objectReference: {fileID: 1404570118}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6258746467481754183, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1491357447}
+    - targetCorrespondingSourceObject: {fileID: 5852886885669837190, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1491357446}
+  m_SourcePrefab: {fileID: 100100000, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+--- !u!114 &1491357443 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4653565706182270161, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+  m_PrefabInstance: {fileID: 1491357442}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!1 &1491357444 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5852886885669837190, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+  m_PrefabInstance: {fileID: 1491357442}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1491357445 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6258746467481754183, guid: e31b55e9e9dba44a49a803c3ff5c78a3, type: 3}
+  m_PrefabInstance: {fileID: 1491357442}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1491357446
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1491357444}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3b1949439c4b4b6d9b31f3aac874657, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.UI.UIButtonFeedback
+  pressedScale: 0.94
+  animSpeed: 18
+--- !u!114 &1491357447
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1491357445}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3b1949439c4b4b6d9b31f3aac874657, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.UI.UIButtonFeedback
+  pressedScale: 0.94
+  animSpeed: 18
 --- !u!1001 &1597341073
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1583,185 +1777,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6415492797045318290, guid: 5fe3171b9991147a7a684b3a4b6f8d78, type: 3}
   m_PrefabInstance: {fileID: 1597341073}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &1755744429
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1755744431}
-  - component: {fileID: 1755744432}
-  - component: {fileID: 1755744436}
-  - component: {fileID: 1755744434}
-  - component: {fileID: 1755744433}
-  - component: {fileID: 1755744435}
-  - component: {fileID: 1755744430}
-  m_Layer: 0
-  m_Name: PlayerVehicleRoot
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1755744430
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1755744429}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8009e9b276ad5430d891218ca97b8a0d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Vehicle.VehicleVisualHost
-  vehicleCatalog: {fileID: 11400000, guid: e3ba9d00a0270446d9e074c8362e8019, type: 2}
-  upgradeManager: {fileID: 1049431893}
-  visualsController: {fileID: 1755744433}
-  rootCollider: {fileID: 1755744432}
-  modelAnchor: {fileID: 1755744431}
-  runEvents: {fileID: 11400000, guid: 52792c11f2b5e46f8927313a6f09f740, type: 2}
-  economyEvents: {fileID: 11400000, guid: ccec48238bb5c4cdb9aa287f23baf828, type: 2}
---- !u!4 &1755744431
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1755744429}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &1755744432
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1755744429}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 2.15, y: 1.85, z: 4.25}
-  m_Center: {x: 0, y: 1.05, z: 0.05}
---- !u!114 &1755744433
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1755744429}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e64645bd4a27f475d8f85919e6f66b8f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Vehicle.CarVisualsController
-  carController: {fileID: 1755744434}
-  bodyTransform: {fileID: 0}
-  blobShadowTransform: {fileID: 0}
-  wheelTransforms: []
-  wingLeft: {fileID: 0}
-  wingRight: {fileID: 0}
-  nitroLeft: {fileID: 0}
-  nitroRight: {fileID: 0}
-  stockWheelMesh: {fileID: 5447740406347650443, guid: 2456192aa6359420c9d8ac122aad7b47, type: 3}
-  bigWheelMesh: {fileID: -5466276727440746899, guid: 84a80d866fdea46e690663e68d6d2b5c, type: 3}
-  exhaustSmokeVfx: {fileID: 0}
-  nitroFlameLeftVfx: {fileID: 0}
-  nitroFlameRightVfx: {fileID: 0}
-  landingDustVfx: {fileID: 0}
-  runEvents: {fileID: 11400000, guid: 52792c11f2b5e46f8927313a6f09f740, type: 2}
-  economyEvents: {fileID: 11400000, guid: ccec48238bb5c4cdb9aa287f23baf828, type: 2}
-  defaultRollAngle: 9
-  maxAirPitchAngle: 24
-  wheelRadius: 0.56
-  chargeShakeAmplitude: 0.04
-  wingFoldedAngle: 45
-  blobShadowGroundY: 0.03
-  landingSquashDuration: 0.16
-  nitroTier1Color: {r: 1, g: 0.45, b: 0.1, a: 1}
-  nitroTier2Color: {r: 0.1, g: 0.9, b: 1, a: 1}
-  nitroTier3Color: {r: 0.85, g: 0.35, b: 1, a: 1}
---- !u!114 &1755744434
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1755744429}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2ec28f2a56eda44b989ac1453e868cb1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Vehicle.CarController
-  carConfig: {fileID: 11400000, guid: f10f4362488474565a3f45f3a1754910, type: 2}
-  economyConfig: {fileID: 11400000, guid: 31a7f6877950c4c2390906ae21d2b3ae, type: 2}
-  stateMachine: {fileID: 1049431886}
-  upgradeManager: {fileID: 1049431893}
-  inputReader: {fileID: 1049431885}
-  rewardedAdServiceComponent: {fileID: 1049431884}
-  runEvents: {fileID: 11400000, guid: 52792c11f2b5e46f8927313a6f09f740, type: 2}
-  economyEvents: {fileID: 11400000, guid: ccec48238bb5c4cdb9aa287f23baf828, type: 2}
-  uiRequests: {fileID: 11400000, guid: a69fada8488004b6fa5eac2a405189ee, type: 2}
-  baseGravity: 26
-  launchBoostDuration: 2
-  groundY: 0
-  startPosition: {x: 0, y: 0, z: 0}
---- !u!114 &1755744435
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1755744429}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 210b0375660ae45c58632dc2c10ff41e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Vehicle.CarTriggerSensor
---- !u!54 &1755744436
-Rigidbody:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1755744429}
-  serializedVersion: 5
-  m_Mass: 1
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 0
-  m_IsKinematic: 1
-  m_Interpolate: 1
-  m_Constraints: 0
-  m_CollisionDetection: 0
 --- !u!1001 &2102980086
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1830,7 +1845,7 @@ SceneRoots:
   - {fileID: 861902597}
   - {fileID: 639500087}
   - {fileID: 2102980086}
-  - {fileID: 1027441627}
-  - {fileID: 1049431898}
-  - {fileID: 1755744431}
-  - {fileID: 1290593295}
+  - {fileID: 230443002}
+  - {fileID: 1404570125}
+  - {fileID: 946326691}
+  - {fileID: 1491357442}

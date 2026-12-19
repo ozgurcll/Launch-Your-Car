@@ -33,6 +33,7 @@ namespace LaunchYourCar.UI
         [SerializeField] private Button confirmHoldButton;
         [SerializeField] private HoldToConfirmButton confirmHoldTrigger;
         [SerializeField] private Button cancelButton;
+        [SerializeField] private Button closeXButton;
         [SerializeField] private Button dimmerButton;
 
         private Image _holdVortexImage;
@@ -58,6 +59,7 @@ namespace LaunchYourCar.UI
         private void OnEnable()
         {
             if (cancelButton != null) cancelButton.onClick.AddListener(HandleCancel);
+            if (closeXButton != null) closeXButton.onClick.AddListener(HandleCancel);
             if (dimmerButton != null) dimmerButton.onClick.AddListener(HandleCancel);
             if (confirmHoldTrigger != null) confirmHoldTrigger.Confirmed += HandleConfirmed;
 
@@ -68,6 +70,7 @@ namespace LaunchYourCar.UI
         private void OnDisable()
         {
             if (cancelButton != null) cancelButton.onClick.RemoveListener(HandleCancel);
+            if (closeXButton != null) closeXButton.onClick.RemoveListener(HandleCancel);
             if (dimmerButton != null) dimmerButton.onClick.RemoveListener(HandleCancel);
             if (confirmHoldTrigger != null) confirmHoldTrigger.Confirmed -= HandleConfirmed;
             ResetHoldVfx();
@@ -188,9 +191,9 @@ namespace LaunchYourCar.UI
                     : "Endless Overdrive Scaling";
             }
 
-            if (resetDescText != null)
+            if (resetDescText != null && resetDescText.gameObject.activeSelf)
             {
-                resetDescText.text = "Resets: Coins & Normal Skill Nodes\nKept Forever: All Owned Cars, PP & Prestige Perks!";
+                resetDescText.text = "Coins\nTree Levels";
             }
 
             if (confirmHoldButton != null) confirmHoldButton.interactable = canPrestige;
