@@ -68,7 +68,7 @@ MonoBehaviour:
   m_text: 5 PP
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5a5935b2ed53c49c98fc3ef97f84c044, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 681a81810f8584b36909ec18d4e80f5e, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 2cfc6ecc372bb4fbe87985799f0caeec, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -327,14 +327,14 @@ MonoBehaviour:
   m_text: "HIZLI BA\u015ELANGI\xC7"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5a5935b2ed53c49c98fc3ef97f84c044, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 681a81810f8584b36909ec18d4e80f5e, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 27d83a57121e845e89232004db52d4b8, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColor: {r: 0.16862746, g: 0.22745098, b: 0.33333334, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -689,14 +689,14 @@ MonoBehaviour:
   m_text: "Lv.2/5 \u2022 +600 Alt\u0131n"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5a5935b2ed53c49c98fc3ef97f84c044, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 681a81810f8584b36909ec18d4e80f5e, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 27d83a57121e845e89232004db52d4b8, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 0.8392157, b: 0, a: 1}
+  m_fontColor: {r: 0.41960785, g: 0.4862745, b: 0.6, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:

@@ -25,8 +25,13 @@ MonoBehaviour:
     branchAir: {r: 0.24, g: 0.84, b: 1, a: 1}
     branchSmash: {r: 0.95, g: 0.28, b: 0.34, a: 1}
     deniedFlashTint: {r: 1, g: 0.3, b: 0.3, a: 1}
+    hexNodeLocked: {r: 0.863, g: 0.902, b: 0.949, a: 1}
+    hexLineLocked: {r: 0.796, g: 0.843, b: 0.91, a: 0.78}
     tuneStarFilled: {r: 1, g: 0.84, b: 0, a: 1}
-    tuneStarEmpty: {r: 0.35, g: 0.4, b: 0.48, a: 0.6}
+    tuneStarEmpty: {r: 0.796, g: 0.843, b: 0.91, a: 0.75}
+    carBadgeEquipped: {r: 0.224, g: 0.827, b: 0.325, a: 1}
+    carBadgeAvailable: {r: 0.18, g: 0.56, b: 0.92, a: 1}
+    carBadgeLocked: {r: 0.796, g: 0.843, b: 0.91, a: 1}
   colorblindTheme:
     chargeWeak: {r: 1, g: 1, b: 1, a: 1}
     chargeSeg1Good: {r: 0.337, g: 0.706, b: 0.914, a: 1}
@@ -40,5 +45,10 @@ MonoBehaviour:
     branchAir: {r: 0.337, g: 0.706, b: 0.914, a: 1}
     branchSmash: {r: 0.8, g: 0.475, b: 0.655, a: 1}
     deniedFlashTint: {r: 0.835, g: 0.369, b: 0, a: 1}
+    hexNodeLocked: {r: 0.863, g: 0.902, b: 0.949, a: 1}
+    hexLineLocked: {r: 0.796, g: 0.843, b: 0.91, a: 0.78}
     tuneStarFilled: {r: 0.941, g: 0.894, b: 0.259, a: 1}
-    tuneStarEmpty: {r: 0.35, g: 0.4, b: 0.48, a: 0.6}
+    tuneStarEmpty: {r: 0.796, g: 0.843, b: 0.91, a: 0.75}
+    carBadgeEquipped: {r: 0, g: 0.62, b: 0.451, a: 1}
+    carBadgeAvailable: {r: 0.337, g: 0.706, b: 0.914, a: 1}
+    carBadgeLocked: {r: 0.796, g: 0.843, b: 0.91, a: 1}

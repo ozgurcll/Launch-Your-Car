@@ -339,9 +339,16 @@ namespace LaunchYourCar.UI
             }
         }
 
+        private UIPaletteTheme GetActivePalette()
+        {
+            bool cb = upgradeManager != null && upgradeManager.SaveData != null && upgradeManager.SaveData.colorblindMode;
+            return uiPalette != null ? uiPalette.GetTheme(cb) : (cb ? UIPaletteTheme.Colorblind : UIPaletteTheme.Standard);
+        }
+
         private void SyncLinesImmediate()
         {
             if (hexLines == null || skillTreeManager == null || skillTreeManager.Catalog == null) return;
+            Color lockedLineColor = GetActivePalette().hexLineLocked;
 
             for (int i = 0; i < hexLines.Length; i++)
             {
@@ -352,7 +359,7 @@ namespace LaunchYourCar.UI
                 bool parentUnlocked = childDef != null &&
                     (string.IsNullOrEmpty(childDef.parentId) || skillTreeManager.GetNodeLevel(childDef.parentId) >= 1);
                 bool lineVisible = !progressiveRevealEnabled || parentUnlocked;
-                line.SetVisibleAndUnlocked(lineVisible, parentUnlocked);
+                line.SetVisibleAndUnlocked(lineVisible, parentUnlocked, lockedLineColor);
             }
         }
 
@@ -396,6 +403,7 @@ namespace LaunchYourCar.UI
         private void RefreshNodes()
         {
             if (skillTreeManager == null || skillTreeManager.Catalog == null || hexNodes == null) return;
+            Color lockedNodeColor = GetActivePalette().hexNodeLocked;
 
             for (int i = 0; i < hexNodes.Length; i++)
             {
@@ -415,7 +423,7 @@ namespace LaunchYourCar.UI
                 int lvl = skillTreeManager.GetNodeLevel(def.id);
                 SkillNodeState state = skillTreeManager.GetNodeState(def.id);
                 bool canBuy = skillTreeManager.CanBuyNode(def.id);
-                view.Refresh(def, lvl, state, canBuy, def.id == _selectedNodeId);
+                view.Refresh(def, lvl, state, canBuy, def.id == _selectedNodeId, lockedNodeColor);
             }
         }
 

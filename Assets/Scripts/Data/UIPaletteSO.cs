@@ -23,10 +23,15 @@ namespace LaunchYourCar.Data
         public Color branchAir;
         public Color branchSmash;
         public Color deniedFlashTint;
+        public Color hexNodeLocked;
+        public Color hexLineLocked;
 
-        [Header("Garage Stars")]
+        [Header("Garage Stars & Car Badges")]
         public Color tuneStarFilled;
         public Color tuneStarEmpty;
+        public Color carBadgeEquipped;
+        public Color carBadgeAvailable;
+        public Color carBadgeLocked;
 
         public static UIPaletteTheme Standard => new UIPaletteTheme
         {
@@ -42,8 +47,13 @@ namespace LaunchYourCar.Data
             branchAir = new Color(0.24f, 0.84f, 1.00f, 1f),
             branchSmash = new Color(0.95f, 0.28f, 0.34f, 1f),
             deniedFlashTint = new Color(1.00f, 0.30f, 0.30f, 1f),
+            hexNodeLocked = new Color(0.863f, 0.902f, 0.949f, 1f),    // #DCE6F2 (v4.0 light cloud-blue)
+            hexLineLocked = new Color(0.796f, 0.843f, 0.910f, 0.78f), // #CBD7E8
             tuneStarFilled = new Color(1.00f, 0.84f, 0.00f, 1f),
-            tuneStarEmpty = new Color(0.35f, 0.40f, 0.48f, 0.60f)
+            tuneStarEmpty = new Color(0.796f, 0.843f, 0.910f, 0.75f),
+            carBadgeEquipped = new Color(0.224f, 0.827f, 0.325f, 1f),
+            carBadgeAvailable = new Color(0.180f, 0.560f, 0.920f, 1f),
+            carBadgeLocked = new Color(0.796f, 0.843f, 0.910f, 1f)    // #CBD7E8
         };
 
         // Okabe-Ito inspired deuteranopia/protanopia-safe palette (high luminance & hue separation).
@@ -61,8 +71,13 @@ namespace LaunchYourCar.Data
             branchAir = new Color(0.337f, 0.706f, 0.914f, 1f),
             branchSmash = new Color(0.800f, 0.475f, 0.655f, 1f),      // Reddish Purple #CC79A7
             deniedFlashTint = new Color(0.835f, 0.369f, 0.000f, 1f),
+            hexNodeLocked = new Color(0.863f, 0.902f, 0.949f, 1f),    // #DCE6F2
+            hexLineLocked = new Color(0.796f, 0.843f, 0.910f, 0.78f), // #CBD7E8
             tuneStarFilled = new Color(0.941f, 0.894f, 0.259f, 1f),
-            tuneStarEmpty = new Color(0.35f, 0.40f, 0.48f, 0.60f)
+            tuneStarEmpty = new Color(0.796f, 0.843f, 0.910f, 0.75f),
+            carBadgeEquipped = new Color(0.000f, 0.620f, 0.451f, 1f), // Okabe-Ito Bluish-Green #009E73
+            carBadgeAvailable = new Color(0.337f, 0.706f, 0.914f, 1f),// Okabe-Ito Sky Blue #56B4E9
+            carBadgeLocked = new Color(0.796f, 0.843f, 0.910f, 1f)    // #CBD7E8
         };
     }
 

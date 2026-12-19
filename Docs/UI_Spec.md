@@ -1,9 +1,9 @@
-# Launch Your Car — UI/UX Spec v1.1 (Full Game + Skill Tree & Prestige · uGUI + TMP · Mobil Portrait)
+# Launch Your Car — UI/UX Spec v4.0 (Soft Stylized Hyper-Casual · uGUI + TMP · Mobil Portrait)
 
-Kaynaklar: `Docs/ArtBible.md` (v2.0 — Toybox Stunt Arcade), `Docs/GDD_FullGame_v1.md` (v1.0), `Skill Tree & Prestige Spec v1.0`, `Assets/Concepts/ConceptV2_SkillTree_Blueprint.png`. Bu belge **yalnızca sunum katmanını** tanımlar; oyun mekaniği, ekonomi formülleri veya denge sayıları değiştirilmez, UI bunları veri/event üzerinden okur.
+Kaynaklar: `Docs/ArtBible.md` (v4.0 — Soft Stylized Hyper-Casual), `Docs/GDD_FullGame_v1.md`, `Assets/Concepts/ConceptV4_HyperCasual_*.png`. Bu belge **yalnızca sunum katmanını** tanımlar; oyun mekaniği, ekonomi formülleri veya denge sayıları değiştirilmez, UI bunları veri/event üzerinden okur.
 
 > Platform kilidi: **Portrait 1080×1920 kilitli** (`ProjectSettings` → Default Orientation Portrait, Landscape autorotate kapalı).
-> Görsel dil: Parlak emaye *Toybox Stunt Arcade*, kalın `#12161D` kontur (4 px @1080p), damalı desen yok.
+> Görsel dil: **v4.0 Soft Stylized Hyper-Casual** — krem-beyaz (`#FFFFFF`) yuvarlak *squircle* paneller, açık bulut mavisi (`#EDF3FA`) iç kartlar, jöle-kil 3D butonlar, **sert siyah kontur YOK**.
 
 ---
 ## 0. Mimari İlkeler (İş Mantığı Ayrımı)
@@ -45,17 +45,14 @@ Her ekranda **`SafeArea`** RectTransform'u (stretch 0,0–1,1; `SafeAreaFitter` 
 - Sürüşte buton dışındaki tüm alan raycast almayan "Steer Zone"dur. Reklam açıldığında tüm HUD butonları geçici raycast kilidi alır.
 - Metin min boyutu: gövde ≥ 34 px, ikincil/etiket **≥ 30 px** (1080 ref. — 30 px altı metin yasak).
 
-### 1.4 Tipografi (TMP, Tek Aile: Lilita One / Fredoka Bold — Fallback: LiberationSans SDF Bold)
-| Stil | Boyut | Renk | Outline / Shadow |
+### 1.4 Tipografi (TMP, Tek Aile: `font_poetsen_one_sdf` — 3 Yüzey Materyal Preset'i)
+| Yüzey / Stil | Materyal Preset | Renk | Not |
 |---|---|---|---|
-| Display (tier, sonuç mesafe) | 104–140 | `#FFD600` / `#FFFFFF` | Outline `#12161D` 0.24, Underlay alt 3 px |
-| H1 (HUD mesafe, geri sayım) | 88–96 | `#FFFFFF` | Outline `#12161D` 0.24 |
-| H2 (panel başlığı, ana CTA) | 44–64 | `#FFFFFF` | Outline `#12161D` 0.24 |
-| Body | 34–40 | `#FFFFFF` | Outline `#12161D` 0.20 |
-| Caption / Buton Alt Etiketi | **30–32** | `#FFFFFF` %85 alfa | Outline `#12161D` 0.18 |
-| Sayı Vurgu (para, combo) | 34–56 | `#FFD600` (yalnız koyu panel/pill üstünde) | Outline `#12161D` 0.24 |
+| **Krem-Beyaz / Açık Paneller** (`UI_Panel_Dark`, `UI_Panel_Card`, `UI_Pill_Badge`, `UI_Tab_Inactive`) | `MAT_TMP_SoftLightPanel.mat` | Ana `#2B3A55` · Alt `#6B7C99` · Vurgu `#E07E00` / `#18B86B` / `#F24861` | **Siyah outline KAPALI, gölge KAPALI** |
+| **Renkli Jöle Butonlar & 3D Kurdeleler** (`Primary`, `Success`, `Danger`, `Blue`, `Prestige`, `Tab_Active`, `UI_Banner_*`) | `MAT_TMP_SoftJellyBtn.mat` | `#FFFFFF` | **Sert siyah stroke YOK**, yalnızca yumuşak alt gölge (`#2B3A55` %36 alfa) |
+| **3D Sahne Üstü Yüzen HUD** (`TXT_Distance`, `StuntPop`, `TXT_ChargeHint`) | `MAT_TMP_SoftHUD.mat` | `#FFFFFF` / `#FFC83D` | Yumuşak arduvaz gölge + hafif hale (parlak gökyüzü/kar okunurluğu) |
 
-Tek **TMP Font Asset (SDF)** + tek **Material Preset** (`MAT_TMP_LaunchCar_Outline.mat`); Latin + Türkçe (`ç ğ ı ö ş ü İ`). Sayaçlarda `<mspace=0.6em>`.
+Tek **TMP Font Asset (`font_poetsen_one_sdf.asset`)**, karakter seti Latin + Türkçe (`ç ğ ı ö ş ü İ`). Sayaçlarda `<mspace=0.6em>`.
 
 ### 1.5 Etkileşim Durumları (`UIButtonFeedback` + Color Tint; Animator Yok)
 | Durum | Renk Çarpanı | Scale | Ek |
@@ -80,9 +77,9 @@ Tüm UI animasyonları `unscaledDeltaTime` ile çalışır.
 - **Sprite Atlas:** `UI_Common`, `UI_Icons`, `VFX_Sprites`, `UI_CarThumbs` (11 araç thumbnail'ı için ayrı atlas veya `UI_Icons` içinde 2048² sınırı dahilinde).
 - **Layout Group:** Yalnız statik/seyrek listelerde (`Upgrades Content`, `Missions Content`, `Cars Strip`, `Breakdown_List`, `Buttons_List`). HUD'da yok. Maske için `RectMask2D` (`Mask` yok). `Canvas.pixelPerfect = false`.
 
-### 1.7 Renk Atamaları (ArtBible v2.0 Paleti)
-Panel `#232B38` / kart `#333C4A` / ayrım `#526075`; Primary = `UI_Btn_Primary`, Success = `UI_Btn_Success`, Danger = `UI_Btn_Danger`, Nitro = `UI_Btn_Action_Red`, Reklam (`Extra Fuel` & `2x COIN`) = `UI_Btn_Action_Yellow`, Pasif/Refill/Locked = `UI_Btn_Action_Dark`, **Prestij = `UI_Btn_Prestige` / `UI_Pill_Prestige` (`#9333EA` + `#FFD600`)**.
-**Yetenek Ağacı Dal Renkleri (ArtBible v2.0):** Kök `#FFD600`, Ekonomi `#FFC400`, Hız `#4BB6F5`, Hava `#39D353`, Smash `#FF4D5E`, Kilitli `#283242`, Prestij/PP `#9333EA`. Vurgu renkleri ≤ %10 ekran.
+### 1.7 Renk Atamaları (ArtBible v4.0 Soft Hyper-Casual Paleti)
+Ana panel `#FFFFFF` (gölge `#CBD7E8`), iç kart `#EDF3FA`, metin `#2B3A55` / `#6B7C99`, dimmer `#1E2D45` %46 alfa, pasif toggle/yıldız `#CBD7E8`. Jöle butonlar: Primary `#FFC83D → #FF9F1C`, Success `#38D989 → #18B86B`, Blue `#4CC9F0 → #2E9DF7`, Danger `#FF6B7F → #F24861`, Prestige `#B388FF → #8B5CF6` + `#FFC83D`.
+**Yetenek Ağacı Dal Renkleri:** Kök/Ekonomi `#FFC83D`, Hız `#4CC9F0`, Hava `#38D989`, Smash `#FF6B7F`, Kilitli `#DCE6F2`, Zemin `TEX_HexGrid_Bg` (`#EDF3FA`). **Kadran:** Yeşil `#38D989`, Kırmızı Limit `#FF5D73` (+ `#C72C44` diyagonal tarama deseni).
 
 ---
 ## 2. Kullanıcı Akışı (v1.0)

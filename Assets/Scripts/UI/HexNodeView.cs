@@ -128,7 +128,8 @@ namespace LaunchYourCar.UI
             int level,
             SkillNodeState state,
             bool canAfford,
-            bool isSelected)
+            bool isSelected,
+            Color? lockedColor = null)
         {
             if (def == null) return;
             _branch = def.branch;
@@ -164,7 +165,7 @@ namespace LaunchYourCar.UI
             if (backgroundImage != null && _capturedColor)
             {
                 backgroundImage.color = isLocked
-                    ? new Color(_originalBgColor.r * 0.45f, _originalBgColor.g * 0.45f, _originalBgColor.b * 0.45f, 1f)
+                    ? (lockedColor ?? UIPaletteTheme.Standard.hexNodeLocked)
                     : _originalBgColor;
             }
         }

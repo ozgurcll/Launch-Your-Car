@@ -29,7 +29,7 @@ namespace LaunchYourCar.UI
             }
         }
 
-        public void SetVisibleAndUnlocked(bool visible, bool unlocked)
+        public void SetVisibleAndUnlocked(bool visible, bool unlocked, Color? lockedColor = null)
         {
             _isFlowing = false;
             _onComplete = null;
@@ -51,7 +51,7 @@ namespace LaunchYourCar.UI
                 }
                 energyFillImage.color = unlocked
                     ? _brightColor
-                    : new Color(_brightColor.r * 0.35f, _brightColor.g * 0.35f, _brightColor.b * 0.35f, 0.45f);
+                    : (lockedColor ?? LaunchYourCar.Data.UIPaletteTheme.Standard.hexLineLocked);
             }
         }
 

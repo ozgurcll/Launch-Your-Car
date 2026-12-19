@@ -193,6 +193,11 @@ namespace LaunchYourCar.UI
         {
             if (carThumbButtons == null || catalog == null) return;
 
+            bool cb = upgradeManager.SaveData != null && upgradeManager.SaveData.colorblindMode;
+            UIPaletteTheme theme = uiPalette != null
+                ? uiPalette.GetTheme(cb)
+                : (cb ? UIPaletteTheme.Colorblind : UIPaletteTheme.Standard);
+
             int count = Mathf.Min(carThumbButtons.Length, catalog.Count);
             for (int i = 0; i < count; i++)
             {
@@ -224,9 +229,9 @@ namespace LaunchYourCar.UI
                     Image badgeImg = badge.GetComponent<Image>();
                     if (badgeImg != null)
                     {
-                        if (isEquipped) badgeImg.color = new Color(0.18f, 0.78f, 0.34f, 1f);
-                        else if (isOwned || isUnlocked) badgeImg.color = new Color(0.18f, 0.56f, 0.92f, 1f);
-                        else badgeImg.color = new Color(0.32f, 0.36f, 0.46f, 1f);
+                        if (isEquipped) badgeImg.color = theme.carBadgeEquipped;
+                        else if (isOwned || isUnlocked) badgeImg.color = theme.carBadgeAvailable;
+                        else badgeImg.color = theme.carBadgeLocked;
                     }
 
                     Transform coinIcon = badge.Find("IMG_Coin");
@@ -237,7 +242,7 @@ namespace LaunchYourCar.UI
                     {
                         if (isEquipped) statusTxt.text = "EQUIPPED";
                         else if (isOwned) statusTxt.text = "OWNED";
-                        else if (isUnlocked) statusTxt.SetText("{0:N0}", cardDef.unlockCost);
+                        else if (isUnlocked) statusTxt.SetText("{0}", cardDef.unlockCost);
                         else statusTxt.SetText("{0}m", cardDef.unlockDistanceMeters);
                     }
                 }
