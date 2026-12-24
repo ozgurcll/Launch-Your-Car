@@ -295,6 +295,48 @@ namespace LaunchYourCar.Tests.EditMode
         }
 
         [Test]
+        public void ObstacleImpactUtility_SidePush_PointsAwayFromObstacleCenter()
+        {
+            Assert.That(ObstacleImpactUtility.GetSidePushDirection(-2.75f, -1.375f), Is.EqualTo(1f));
+            Assert.That(ObstacleImpactUtility.GetSidePushDirection(-2.75f, -4.125f), Is.EqualTo(-1f));
+            Assert.That(ObstacleImpactUtility.GetSidePushDirection(0f, 1.375f), Is.EqualTo(1f));
+
+            // Dead-center hits are pushed toward the middle of the road.
+            Assert.That(ObstacleImpactUtility.GetSidePushDirection(2.75f, 2.75f), Is.EqualTo(-1f));
+            Assert.That(ObstacleImpactUtility.GetSidePushDirection(-2.75f, -2.75f), Is.EqualTo(1f));
+        }
+
+        [Test]
+        public void WorldObjectCatalog_ObstacleFamilies_HaveTheirOwnEffect()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<WorldObjectCatalogSO>("Assets/ScriptableObjects/Configs/WorldObjectCatalog.asset");
+            var defaults = ScriptableObject.CreateInstance<WorldObjectCatalogSO>();
+            Assert.That(catalog, Is.Not.Null);
+
+            Assert.That(catalog.FindById("oil_barrel").slipSeconds, Is.GreaterThan(0f));
+            Assert.That(catalog.FindById("oil_barrel").sidePushSpeed, Is.GreaterThan(0f));
+            Assert.That(catalog.FindById("crate").coinValue, Is.GreaterThan(0));
+            Assert.That(catalog.FindById("wall_low").sidePushSpeed, Is.GreaterThan(0f));
+            Assert.That(catalog.FindById("jersey_barrier").sidePushSpeed, Is.GreaterThan(0f));
+
+            // Light obstacles stay plain speed bumps, and the asset matches the code defaults.
+            for (int i = 0; i < catalog.Count; i++)
+            {
+                WorldObjectDefinition def = catalog.GetAt(i);
+                if (def.category != WorldObjectCategory.Obstacle) continue;
+
+                WorldObjectDefinition fallback = defaults.FindById(def.id);
+                Assert.That(fallback, Is.Not.Null, def.id);
+                Assert.That(def.speedLossPercent, Is.EqualTo(fallback.speedLossPercent), def.id);
+                Assert.That(def.slipSeconds, Is.EqualTo(fallback.slipSeconds), def.id);
+                Assert.That(def.sidePushSpeed, Is.EqualTo(fallback.sidePushSpeed), def.id);
+                Assert.That(def.coinValue, Is.EqualTo(fallback.coinValue), def.id);
+            }
+
+            Object.DestroyImmediate(defaults);
+        }
+
+        [Test]
         public void ChunkSelectionUtility_RingRaise_FollowsRampSkillFlightPath()
         {
             // Big ramp (30 deg), ring 12 m behind it: +30% launch velocity lifts the path by 12 * sin(30) * 0.3 = 1.8 m.

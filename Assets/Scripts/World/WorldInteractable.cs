@@ -34,6 +34,17 @@ namespace LaunchYourCar.World
         };
     }
 
+    public static class ObstacleImpactUtility
+    {
+        // The car is shoved away from the obstacle center. A dead-center hit goes toward the middle of the road.
+        public static float GetSidePushDirection(float obstacleX, float carX)
+        {
+            float offset = carX - obstacleX;
+            if (Mathf.Abs(offset) > 0.05f) return Mathf.Sign(offset);
+            return obstacleX > 0f ? -1f : 1f;
+        }
+    }
+
     public static class StuntRingUtility
     {
         // Pass: the whole car body fits through the hole. Hit: it overlaps the frame, the base or a post. Miss: neither.
@@ -224,6 +235,7 @@ namespace LaunchYourCar.World
             {
                 case WorldObjectCategory.Obstacle:
                     receiver.ApplyObstacleSlowdown(_definition.speedLossPercent, _definition.id);
+                    ApplyObstacleSideEffects(receiver, carCollider);
                     HandleObstacleImpact();
                     break;
 
@@ -288,6 +300,26 @@ namespace LaunchYourCar.World
             }
 
             receiver.TriggerStuntRing();
+        }
+
+        // On top of the speed loss each obstacle family has its own bite: crates pay coins, oil slips, walls shove the car aside.
+        private void ApplyObstacleSideEffects(ICarInteractableReceiver receiver, Collider carCollider)
+        {
+            if (_definition.coinValue > 0)
+            {
+                receiver.CollectCoin(_definition.coinValue);
+            }
+
+            if (_definition.slipSeconds > 0f)
+            {
+                receiver.ApplySlip(_definition.slipSeconds);
+            }
+
+            if (_definition.sidePushSpeed > 0f)
+            {
+                float carX = carCollider != null ? carCollider.bounds.center.x : 0f;
+                receiver.ApplySidePush(ObstacleImpactUtility.GetSidePushDirection(transform.position.x, carX) * _definition.sidePushSpeed);
+            }
         }
 
         private void StartStaticShake()

@@ -39,7 +39,13 @@ namespace LaunchYourCar.Vehicle
 
         private float _forwardSpeed;
         private float _verticalVelocity;
+        private const float SteerResponse = 12f;
+        private const float SlipSteerResponse = 2.5f;
+        private const float SidePushDamping = 4f;
+
         private float _lateralVelocity;
+        private float _sidePushVelocity;
+        private float _slipTimer;
         private float _fuelRemaining;
         private float _maxFuel;
         private float _zoneFrictionMultiplier = 1f;
@@ -227,6 +233,11 @@ namespace LaunchYourCar.Vehicle
                 }
             }
 
+            if (_slipTimer > 0f)
+            {
+                _slipTimer = Mathf.Max(0f, _slipTimer - dt);
+            }
+
             if (_padBoostTimer > 0f)
             {
                 _padBoostTimer = Mathf.Max(0f, _padBoostTimer - dt);
@@ -308,10 +319,13 @@ namespace LaunchYourCar.Vehicle
             float steerMult = _isGrounded ? 1f : _stats.AirSteerMultiplier;
             float lateralSpeed = (carConfig != null ? carConfig.LateralSpeed : 14f) * _stats.SteerSensitivity;
             float targetLatVel = _steerCached * lateralSpeed * steerMult;
-            _lateralVelocity = Mathf.Lerp(_lateralVelocity, targetLatVel, Mathf.Clamp01(dt * 12f));
+            // Oil slick: steering answers slowly while the slip lasts. A side push fades out on its own.
+            float steerResponse = _slipTimer > 0f ? SlipSteerResponse : SteerResponse;
+            _lateralVelocity = Mathf.Lerp(_lateralVelocity, targetLatVel, Mathf.Clamp01(dt * steerResponse));
+            _sidePushVelocity = Mathf.Lerp(_sidePushVelocity, 0f, Mathf.Clamp01(dt * SidePushDamping));
 
             float halfWidth = carConfig != null ? carConfig.RoadHalfWidth : 5.5f;
-            pos.x = Mathf.Clamp(pos.x + _lateralVelocity * dt, -halfWidth, halfWidth);
+            pos.x = Mathf.Clamp(pos.x + (_lateralVelocity + _sidePushVelocity) * dt, -halfWidth, halfWidth);
             pos.z += _forwardSpeed * dt;
 
             if (!_isGrounded || _verticalVelocity > 0f)
@@ -422,6 +436,8 @@ namespace LaunchYourCar.Vehicle
             _forwardSpeed = 0f;
             _verticalVelocity = 0f;
             _lateralVelocity = 0f;
+            _sidePushVelocity = 0f;
+            _slipTimer = 0f;
             _isGrounded = true;
             _steerCached = 0f;
             _zoneFrictionMultiplier = 1f;
@@ -668,6 +684,22 @@ namespace LaunchYourCar.Vehicle
             _forwardSpeed *= (1f - loss);
             runEvents?.RaiseCameraShakeRequested(Mathf.Clamp01(loss * 1.4f));
             runEvents?.RaiseObstacleHit(objectId);
+        }
+
+        public void ApplySlip(float seconds)
+        {
+            // sm_juggernaut: obstacles crushed during Nitro have no effect on the car.
+            if (seconds <= 0f || (IsNitroActive && _stats.NitroCrushCoins > 0)) return;
+
+            _slipTimer = Mathf.Max(_slipTimer, seconds);
+            runEvents?.RaiseStuntPopRequested("SLIPPERY!", 0);
+        }
+
+        public void ApplySidePush(float lateralSpeed)
+        {
+            if (IsNitroActive && _stats.NitroCrushCoins > 0) return;
+
+            _sidePushVelocity = lateralSpeed;
         }
 
         public void ApplyRampLaunch(float angleDegrees, float speedMultiplier)
