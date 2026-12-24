@@ -68,6 +68,15 @@ namespace LaunchYourCar.Audio
         private int _fuelLowBeepCount;
         private bool _isFuelLow;
 
+        // Music runs on its own player (not the SFX loop pool). A layered track is the base event
+        // plus optional "<eventId>.l2" / "<eventId>.l3" catalog entries (AudioBible §5.3).
+        private const string MusicEventPrefix = "mus.";
+        private static readonly string[] MusicLayerSuffixes = { string.Empty, ".l2", ".l3" };
+        private readonly MusicLayerLogic _musicLayers = new MusicLayerLogic();
+        private readonly AudioClip[] _musicClipBuffer = new AudioClip[MusicPlayer.MaxLayers];
+        private readonly float[] _musicVolumeBuffer = new float[MusicPlayer.MaxLayers];
+        private MusicPlayer _music;
+
         private static readonly string[] KnownSnapshots =
         {
             "Garage", "Charge", "Drive", "SlowMo", "RunEnd", "Result", "Pause", "AdBreak"
@@ -78,6 +87,7 @@ namespace LaunchYourCar.Audio
             BuildMixerLookups();
             BuildEventLookup();
             BuildSourcePools();
+            BuildMusicPlayer();
         }
 
         private void OnEnable()
@@ -176,6 +186,7 @@ namespace LaunchYourCar.Audio
             float dt = Time.unscaledDeltaTime;
             UpdateLoopFades(dt);
             UpdateDrivingContinuousParams();
+            UpdateMusicLayers(dt);
             UpdateFuelLowWarning(dt);
         }
 
@@ -188,6 +199,12 @@ namespace LaunchYourCar.Audio
 
             AudioEventEntry entry = state.Entry;
             if (entry.clips == null || entry.clips.Length == 0) return;
+
+            if (IsMusicEvent(eventId))
+            {
+                PlayMusic(eventId, state);
+                return;
+            }
 
             float now = Time.unscaledTime;
             if (entry.cooldownMs > 0 && (now - state.LastPlayTime) * 1000f < entry.cooldownMs)
@@ -215,6 +232,11 @@ namespace LaunchYourCar.Audio
         public void Stop(string eventId, float fadeSeconds = 0.1f)
         {
             if (string.IsNullOrEmpty(eventId)) return;
+            if (IsMusicEvent(eventId))
+            {
+                if (_music != null) _music.StopTrack(eventId, fadeSeconds);
+                return;
+            }
             if (!_activeLoops.TryGetValue(eventId, out ActiveLoopVoice voice)) return;
 
             if (fadeSeconds <= 0.01f)
@@ -275,6 +297,7 @@ namespace LaunchYourCar.Audio
             {
                 case GamePhase.Garage:
                     StopAllGameplayLoops(0.15f);
+                    Stop("mus.result", 0.15f);
                     SetState("Garage", 0.4f);
                     Play("mus.garage");
                     Play("amb.garage");
@@ -287,8 +310,9 @@ namespace LaunchYourCar.Audio
                     _wasInRed = false;
                     _chargeRiserStarted = false;
                     Stop("mus.result", 0.15f);
-                    Stop("veh.engine.drive", 0.1f);
-                    Stop("veh.nitro.loop", 0.05f);
+                    // Every run starts in the first zone again; ZoneTracker resets without raising ZoneEntered.
+                    StopAllGameplayLoops(0.15f);
+                    _currentZoneId = "meadow";
                     SetState("Charge", 0.25f);
                     Play("veh.engine.idle");
                     break;
@@ -299,6 +323,7 @@ namespace LaunchYourCar.Audio
                     Stop("mus.garage", 0.25f);
                     Stop("amb.garage", 0.25f);
                     SetState("Drive", 0.15f);
+                    _musicLayers.Reset();
                     Play("veh.engine.drive");
                     Play($"mus.zone.{_currentZoneId}");
                     Play($"amb.{_currentZoneId}");
@@ -550,6 +575,69 @@ namespace LaunchYourCar.Audio
             SetParam("drive.speed01", carController.NormalizedSpeed01);
         }
 
+        private static bool IsMusicEvent(string eventId)
+        {
+            return eventId.StartsWith(MusicEventPrefix, System.StringComparison.Ordinal);
+        }
+
+        private void PlayMusic(string eventId, RuntimeEventState baseState)
+        {
+            if (_music == null) return;
+
+            int layerCount = 0;
+            AudioClip baseClip = null;
+            for (int i = 0; i < MusicLayerSuffixes.Length; i++)
+            {
+                RuntimeEventState layer = baseState;
+                if (i > 0 && !_eventLookup.TryGetValue(eventId + MusicLayerSuffixes[i], out layer)) break;
+
+                AudioClip[] clips = layer.Entry.clips;
+                if (clips == null || clips.Length == 0 || clips[0] == null) break;
+
+                if (i == 0)
+                {
+                    baseClip = clips[0];
+                }
+                else if (clips[0].samples != baseClip.samples || clips[0].frequency != baseClip.frequency)
+                {
+                    // Stems of different length would drift out of sync as they loop.
+                    Debug.LogWarning($"[AudioManager] Music layer '{eventId}{MusicLayerSuffixes[i]}' does not match the base stem length; layer skipped.", this);
+                    break;
+                }
+
+                _musicClipBuffer[i] = clips[0];
+                _musicVolumeBuffer[i] = DbToLinear(layer.Entry.baseVolumeDb);
+                layerCount++;
+            }
+
+            if (layerCount == 0) return;
+            _music.PlayTrack(eventId, _musicClipBuffer, _musicVolumeBuffer, layerCount, baseState.ResolvedGroup, baseState.Entry.priority);
+        }
+
+        private void UpdateMusicLayers(float dt)
+        {
+            if (_music == null) return;
+
+            bool inRun = _currentPhase == GamePhase.Driving || _currentPhase == GamePhase.RollOut;
+            if (!inRun || carController == null)
+            {
+                _music.SetLayerTargets(false, false);
+                return;
+            }
+
+            // Frozen while paused so layers do not close behind the pause menu.
+            if (Time.timeScale > 0f)
+            {
+                _musicLayers.Tick(
+                    carController.NormalizedSpeed01,
+                    carController.IsNitroActive,
+                    !carController.IsGrounded,
+                    dt);
+            }
+
+            _music.SetLayerTargets(_musicLayers.RhythmOn, _musicLayers.LeadOn);
+        }
+
         private void UpdateFuelLowWarning(float dt)
         {
             if (!_isFuelLow || Time.timeScale <= 0f) return;
@@ -754,6 +842,13 @@ namespace LaunchYourCar.Audio
                     ResolvedGroup = resolved
                 };
             }
+        }
+
+        private void BuildMusicPlayer()
+        {
+            GameObject musicRoot = new GameObject("_Music");
+            musicRoot.transform.SetParent(transform, false);
+            _music = musicRoot.AddComponent<MusicPlayer>();
         }
 
         private void BuildSourcePools()
