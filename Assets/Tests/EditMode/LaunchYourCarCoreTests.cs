@@ -294,11 +294,62 @@ namespace LaunchYourCar.Tests.EditMode
             return 0f;
         }
 
+        [Test]
+        public void ChunkSelectionUtility_RingRaise_FollowsRampSkillFlightPath()
+        {
+            // Big ramp (30 deg), ring 12 m behind it: +30% launch velocity lifts the path by 12 * sin(30) * 0.3 = 1.8 m.
+            Assert.That(ChunkSelectionUtility.GetRingRaiseMeters(12f, 30f, 1.3f), Is.EqualTo(1.8f).Within(0.001f));
+            Assert.That(ChunkSelectionUtility.GetRingRaiseMeters(12f, 30f, 1f), Is.EqualTo(0f));
+            Assert.That(ChunkSelectionUtility.GetRingRaiseMeters(12f, 30f, 0f), Is.EqualTo(0f));
+            Assert.That(ChunkSelectionUtility.GetRingRaiseMeters(0f, 30f, 1.3f), Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void StuntRingUtility_PassesThroughHoleAndHitsFrameBaseOrPosts()
+        {
+            StuntRingShape shape = StuntRingShape.Default;
+            Vector3 carExtents = new Vector3(1.075f, 0.925f, 2.125f);
+
+            // Half-buried ring (Easy): an arch. The two middle ghost lanes drive or hop through, the outer lanes clip the frame.
+            Vector3 buried = new Vector3(0f, -2.7f, 47f);
+            Assert.That(Evaluate(buried, new Vector3(0f, 1.05f, 47f)), Is.EqualTo(StuntRingContact.Pass));
+            Assert.That(Evaluate(buried, new Vector3(-1.375f, 1.05f, 47f)), Is.EqualTo(StuntRingContact.Pass));
+            Assert.That(Evaluate(buried, new Vector3(1.375f, 2.2f, 47f)), Is.EqualTo(StuntRingContact.Pass));
+            Assert.That(Evaluate(buried, new Vector3(4.125f, 1.05f, 47f)), Is.EqualTo(StuntRingContact.Hit));
+            Assert.That(Evaluate(buried, new Vector3(-4.125f, 1.05f, 47f)), Is.EqualTo(StuntRingContact.Hit));
+            Assert.That(Evaluate(buried, new Vector3(5.5f, 1.05f, 47f)), Is.EqualTo(StuntRingContact.Miss));
+
+            // Raised ring (Mid/Hard): a big-ramp flight passes, a low or wide flight clips the frame, the road below is free.
+            Vector3 raised = new Vector3(0f, 2.1f, 60f);
+            Assert.That(Evaluate(raised, new Vector3(1.375f, 6.25f, 60f)), Is.EqualTo(StuntRingContact.Pass));
+            Assert.That(Evaluate(raised, new Vector3(0f, 3.7f, 60f)), Is.EqualTo(StuntRingContact.Hit));
+            Assert.That(Evaluate(raised, new Vector3(3.9f, 7.3f, 60f)), Is.EqualTo(StuntRingContact.Hit));
+            Assert.That(Evaluate(raised, new Vector3(0f, 1.05f, 60f)), Is.EqualTo(StuntRingContact.Miss));
+            Assert.That(Evaluate(raised, new Vector3(4.125f, 1.05f, 60f)), Is.EqualTo(StuntRingContact.Miss));
+
+            // Ring standing on the road: the base slab and the posts are solid for a car on the ground.
+            Vector3 standing = new Vector3(0f, 0f, 60f);
+            Assert.That(Evaluate(standing, new Vector3(4.2f, 0.3f, 60f)), Is.EqualTo(StuntRingContact.Hit));
+            Assert.That(Evaluate(standing, new Vector3(3.6f, 2.6f, 60f)), Is.EqualTo(StuntRingContact.Hit));
+            Assert.That(Evaluate(standing, new Vector3(5.5f, 3.4f, 60f)), Is.EqualTo(StuntRingContact.Miss));
+
+            StuntRingContact Evaluate(Vector3 ringOrigin, Vector3 carCenter) =>
+                StuntRingUtility.Evaluate(shape, ringOrigin, carCenter, carExtents);
+        }
+
+        [Test]
         public void ChunkSelectionUtility_RespectsConsecutiveGuardAnd60_25_15Weights()
         {
             Assert.That(ChunkSelectionUtility.RollChunkType(0.30f), Is.EqualTo(ChunkType.ObstacleOnly));
             Assert.That(ChunkSelectionUtility.RollChunkType(0.70f), Is.EqualTo(ChunkType.StuntRamp));
             Assert.That(ChunkSelectionUtility.RollChunkType(0.95f), Is.EqualTo(ChunkType.BoostOrLaunch));
+
+            // Stunt rings are only reachable from a ramp launch, so they depend on the chunk's ramp.
+            Assert.That(ChunkSelectionUtility.IsRamp("ramp_small"), Is.True);
+            Assert.That(ChunkSelectionUtility.IsRamp("ramp_big"), Is.True);
+            Assert.That(ChunkSelectionUtility.IsRamp("boost_pad"), Is.False);
+            Assert.That(ChunkSelectionUtility.RequiresRampLaunch("stunt_ring"), Is.True);
+            Assert.That(ChunkSelectionUtility.RequiresRampLaunch("coin"), Is.False);
 
             ChunkDefinitionSO c1 = ScriptableObject.CreateInstance<ChunkDefinitionSO>();
             ChunkDefinitionSO c2 = ScriptableObject.CreateInstance<ChunkDefinitionSO>();

@@ -22,6 +22,8 @@ MonoBehaviour:
     - zoneId: snow
       prefab: {fileID: 1677927845817858103, guid: eac100f9e72354d17b37cbaddc927066, type: 3}
     speedLossPercent: 10
+    slipSeconds: 0
+    sidePushSpeed: 0
     launchAngleDegrees: 0
     speedMultiplier: 1
     durationSeconds: 0
@@ -36,13 +38,15 @@ MonoBehaviour:
       prefab: {fileID: 1476106403031166174, guid: 2ec9e385d364a4c7a8a5642311b0a62d, type: 3}
     - zoneId: snow
       prefab: {fileID: 4263158711798878543, guid: 70baf1bf60239464e863c7cd920f6300, type: 3}
-    speedLossPercent: 25
+    speedLossPercent: 12
+    slipSeconds: 0
+    sidePushSpeed: 0
     launchAngleDegrees: 0
     speedMultiplier: 1
     durationSeconds: 0
     consumesFuel: 1
     fuelSeconds: 0
-    coinValue: 0
+    coinValue: 8
   - id: wall_low
     category: 0
     prefab: {fileID: 4676437862656777356, guid: 63f50efc3bcf64ff48ac5b52018991b8, type: 3}
@@ -52,6 +56,8 @@ MonoBehaviour:
     - zoneId: snow
       prefab: {fileID: 1148662418135201320, guid: 55be8c2668c7e4259831718541941e6f, type: 3}
     speedLossPercent: 40
+    slipSeconds: 0
+    sidePushSpeed: 9
     launchAngleDegrees: 0
     speedMultiplier: 1
     durationSeconds: 0
@@ -67,6 +73,8 @@ MonoBehaviour:
     - zoneId: snow
       prefab: {fileID: 3896205379386655292, guid: 71c613fb3ca6844edbbf1b0087f8c1b6, type: 3}
     speedLossPercent: 0
+    slipSeconds: 0
+    sidePushSpeed: 0
     launchAngleDegrees: 15
     speedMultiplier: 1
     durationSeconds: 0
@@ -82,6 +90,8 @@ MonoBehaviour:
     - zoneId: snow
       prefab: {fileID: 6173807693684134723, guid: 192607aa79de7488dafaa3254770f077, type: 3}
     speedLossPercent: 0
+    slipSeconds: 0
+    sidePushSpeed: 0
     launchAngleDegrees: 30
     speedMultiplier: 1.1
     durationSeconds: 0
@@ -97,6 +107,8 @@ MonoBehaviour:
     - zoneId: snow
       prefab: {fileID: 1245376105777264818, guid: bb4e356bda6634519b67a9b52f68f0fd, type: 3}
     speedLossPercent: 0
+    slipSeconds: 0
+    sidePushSpeed: 0
     launchAngleDegrees: 0
     speedMultiplier: 1.35
     durationSeconds: 1.5
@@ -112,6 +124,8 @@ MonoBehaviour:
     - zoneId: snow
       prefab: {fileID: 4392183440500332220, guid: 7f0fc713d294f4432be5519d61c8b564, type: 3}
     speedLossPercent: 0
+    slipSeconds: 0
+    sidePushSpeed: 0
     launchAngleDegrees: 25
     speedMultiplier: 1.8
     durationSeconds: 2
@@ -123,6 +137,8 @@ MonoBehaviour:
     prefab: {fileID: 3626583881211369999, guid: 3c91d7e72b96741b0b297dc0c75659fe, type: 3}
     biomeOverrides: []
     speedLossPercent: 0
+    slipSeconds: 0
+    sidePushSpeed: 0
     launchAngleDegrees: 0
     speedMultiplier: 1
     durationSeconds: 0
@@ -134,6 +150,8 @@ MonoBehaviour:
     prefab: {fileID: 2677666605985514339, guid: 600ef6faeb0564f2aa1e7cb7bbaef6b7, type: 3}
     biomeOverrides: []
     speedLossPercent: 0
+    slipSeconds: 0
+    sidePushSpeed: 0
     launchAngleDegrees: 0
     speedMultiplier: 1
     durationSeconds: 0
@@ -149,6 +167,8 @@ MonoBehaviour:
     - zoneId: snow
       prefab: {fileID: 4745854865344569696, guid: 81a0a55dfd61a40a8b40c995f091b63a, type: 3}
     speedLossPercent: 20
+    slipSeconds: 0
+    sidePushSpeed: 0
     launchAngleDegrees: 0
     speedMultiplier: 1
     durationSeconds: 0
@@ -159,7 +179,9 @@ MonoBehaviour:
     category: 0
     prefab: {fileID: 3713863611396822230, guid: f61d1704e7f2b4b5198258af61d59cce, type: 3}
     biomeOverrides: []
-    speedLossPercent: 25
+    speedLossPercent: 10
+    slipSeconds: 1.5
+    sidePushSpeed: 5
     launchAngleDegrees: 0
     speedMultiplier: 1
     durationSeconds: 0
@@ -175,6 +197,8 @@ MonoBehaviour:
     - zoneId: snow
       prefab: {fileID: 466814878875707177, guid: cd5718735f0ef4b4abd3543a0898efe7, type: 3}
     speedLossPercent: 10
+    slipSeconds: 0
+    sidePushSpeed: 0
     launchAngleDegrees: 0
     speedMultiplier: 1
     durationSeconds: 0
@@ -190,6 +214,8 @@ MonoBehaviour:
     - zoneId: snow
       prefab: {fileID: 466814878875707177, guid: cd5718735f0ef4b4abd3543a0898efe7, type: 3}
     speedLossPercent: 10
+    slipSeconds: 0
+    sidePushSpeed: 0
     launchAngleDegrees: 0
     speedMultiplier: 1
     durationSeconds: 0
@@ -201,6 +227,8 @@ MonoBehaviour:
     prefab: {fileID: 6954473271534314774, guid: 77f76d3f543324c84b9b930f65081e0d, type: 3}
     biomeOverrides: []
     speedLossPercent: 25
+    slipSeconds: 0
+    sidePushSpeed: 0
     launchAngleDegrees: 0
     speedMultiplier: 1
     durationSeconds: 0
@@ -216,6 +244,8 @@ MonoBehaviour:
     - zoneId: snow
       prefab: {fileID: 1148662418135201320, guid: 55be8c2668c7e4259831718541941e6f, type: 3}
     speedLossPercent: 40
+    slipSeconds: 0
+    sidePushSpeed: 9
     launchAngleDegrees: 0
     speedMultiplier: 1
     durationSeconds: 0
@@ -231,6 +261,8 @@ MonoBehaviour:
     - zoneId: snow
       prefab: {fileID: 4263158711798878543, guid: 70baf1bf60239464e863c7cd920f6300, type: 3}
     speedLossPercent: 20
+    slipSeconds: 0
+    sidePushSpeed: 0
     launchAngleDegrees: 0
     speedMultiplier: 1
     durationSeconds: 0
@@ -241,7 +273,9 @@ MonoBehaviour:
     category: 5
     prefab: {fileID: 3650270861827293486, guid: 5a4098a987bb140df9265a02b5d4359a, type: 3}
     biomeOverrides: []
-    speedLossPercent: 0
+    speedLossPercent: 25
+    slipSeconds: 0
+    sidePushSpeed: 0
     launchAngleDegrees: 0
     speedMultiplier: 1
     durationSeconds: 0

@@ -47,6 +47,19 @@ namespace LaunchYourCar.World
             return ChunkType.BoostOrLaunch;
         }
 
+        public static bool IsRamp(string objectId) => objectId == "ramp_small" || objectId == "ramp_big";
+
+        // Stunt rings float above the road and are only reachable from a ramp launch (GDD v1.0 §6.2).
+        public static bool RequiresRampLaunch(string objectId) => objectId == "stunt_ring";
+
+        // Ramp skills multiply the launch velocity, which lifts the flight path by the same amount at every speed.
+        // A raised ring is lifted with it so ramp upgrades never turn the ring into a wall.
+        public static float GetRingRaiseMeters(float distanceFromRamp, float launchAngleDegrees, float rampBoostMultiplier)
+        {
+            if (distanceFromRamp <= 0f || rampBoostMultiplier <= 1f) return 0f;
+            return distanceFromRamp * Mathf.Sin(launchAngleDegrees * Mathf.Deg2Rad) * (rampBoostMultiplier - 1f);
+        }
+
         public static ChunkDefinitionSO SelectChunk(
             IReadOnlyList<ChunkDefinitionSO> definitions,
             string zoneId,
@@ -559,6 +572,8 @@ namespace LaunchYourCar.World
             ChunkObjectPlacement[] placements = chunkDef.Placements;
             if (placements == null || worldObjectCatalog == null) return;
 
+            bool hasRamp = HasSpawnableRamp(placements, startZ);
+
             for (int i = 0; i < placements.Length; i++)
             {
                 ChunkObjectPlacement p = placements[i];
@@ -567,13 +582,56 @@ namespace LaunchYourCar.World
                 // Enforce global distance cooldowns for helper objects (GDD v1.0 §6.2).
                 if (!CanSpawnWithGlobalCooldown(p.objectId, worldZ)) continue;
 
+                // A ring whose ramp was culled by its cooldown cannot be reached, so it is culled too.
+                if (!hasRamp && ChunkSelectionUtility.RequiresRampLaunch(p.objectId)) continue;
+
                 Vector3 worldPos = new Vector3(p.localX, p.localY, worldZ);
+                if (p.localY > 0f && ChunkSelectionUtility.RequiresRampLaunch(p.objectId))
+                {
+                    worldPos.y += GetRingRaise(placements, p.localZ);
+                }
+
                 Quaternion worldRot = Quaternion.Euler(0f, p.yawDegrees, 0f);
                 if (SpawnWorldObject(p.objectId, zoneId, worldPos, worldRot, record))
                 {
                     RecordCooldownSpawn(p.objectId, worldZ);
                 }
             }
+        }
+
+        // Rings standing above the road follow the flight path of the closest ramp before them (arch rings sunk into the road stay put).
+        private float GetRingRaise(ChunkObjectPlacement[] placements, float ringLocalZ)
+        {
+            if (_carController == null) return 0f;
+
+            int rampIndex = -1;
+            for (int i = 0; i < placements.Length; i++)
+            {
+                ChunkObjectPlacement p = placements[i];
+                if (!ChunkSelectionUtility.IsRamp(p.objectId) || p.localZ >= ringLocalZ) continue;
+                if (rampIndex < 0 || p.localZ > placements[rampIndex].localZ) rampIndex = i;
+            }
+            if (rampIndex < 0) return 0f;
+
+            ChunkObjectPlacement ramp = placements[rampIndex];
+            WorldObjectDefinition rampDef = worldObjectCatalog.FindById(ramp.objectId);
+            if (rampDef == null) return 0f;
+
+            return ChunkSelectionUtility.GetRingRaiseMeters(
+                ringLocalZ - ramp.localZ, rampDef.launchAngleDegrees, _carController.ActiveStats.RampBoostMultiplier);
+        }
+
+        private bool HasSpawnableRamp(ChunkObjectPlacement[] placements, float startZ)
+        {
+            for (int i = 0; i < placements.Length; i++)
+            {
+                ChunkObjectPlacement p = placements[i];
+                if (ChunkSelectionUtility.IsRamp(p.objectId) && CanSpawnWithGlobalCooldown(p.objectId, startZ + p.localZ))
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private bool SpawnWorldObject(string objectId, string zoneId, Vector3 worldPos, Quaternion worldRot, ActiveChunkRecord record)

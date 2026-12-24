@@ -104,6 +104,13 @@ namespace LaunchYourCar.Core
         DriveUniqueCars = 6
     }
 
+    public enum StuntRingContact
+    {
+        Miss = 0,
+        Pass = 1,
+        Hit = 2
+    }
+
     public enum LuckyRunBonusType
     {
         PickupCoins = 0,

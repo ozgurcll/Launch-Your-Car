@@ -638,7 +638,9 @@ namespace LaunchYourCar.Vehicle
         public void ApplyObstacleSlowdown(float speedLossPercent, string objectId = null)
         {
             // sm_juggernaut: while Nitro is active, crush all obstacles with 0% slowdown & bonus coins.
-            if (IsNitroActive && _stats.NitroCrushCoins > 0)
+            // The stunt ring frame is not breakable: clipping it never pays smash coins.
+            bool isBreakable = objectId != "stunt_ring";
+            if (IsNitroActive && _stats.NitroCrushCoins > 0 && isBreakable)
             {
                 runEvents?.RaiseCoinPickedUp(_stats.NitroCrushCoins);
                 runEvents?.RaiseObstacleHit(objectId);
@@ -646,7 +648,7 @@ namespace LaunchYourCar.Vehicle
             }
 
             // sm_coin_break: bonus coins from smashing light/medium breakable obstacles.
-            if (_stats.BreakCoinReward > 0 && objectId != "wall_low" && objectId != "jersey_barrier")
+            if (_stats.BreakCoinReward > 0 && isBreakable && objectId != "wall_low" && objectId != "jersey_barrier")
             {
                 runEvents?.RaiseCoinPickedUp(_stats.BreakCoinReward);
             }

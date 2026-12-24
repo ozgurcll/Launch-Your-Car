@@ -508,6 +508,7 @@ namespace LaunchYourCar.Audio
                     break;
                 case "wall_low":
                 case "jersey_barrier":
+                case "stunt_ring":
                     Play("sfx.wall.hit");
                     break;
             }
