@@ -5,6 +5,7 @@ using UnityEngine.UI;
 using LaunchYourCar.Core;
 using LaunchYourCar.Economy;
 using LaunchYourCar.Events;
+using LaunchYourCar.Data;
 
 namespace LaunchYourCar.UI
 {

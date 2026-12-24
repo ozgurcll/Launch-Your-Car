@@ -178,12 +178,12 @@ namespace LaunchYourCar.Camera
                 float heightDip = speedFovT * 0.45f; // slightly lower camera height amplifies speed sensation
 
                 desiredPos = new Vector3(
-                    _smoothedCarX * 0.65f + driveOffset.x,
+                    _smoothedCarX * 0.85f + driveOffset.x,
                     targetPos.y + driveOffset.y - heightDip + airLift,
                     targetPos.z + driveOffset.z - pullback);
 
                 lookTarget = new Vector3(
-                    _smoothedCarX * 0.8f + driveLookOffset.x,
+                    _smoothedCarX * 0.9f + driveLookOffset.x,
                     targetPos.y + driveLookOffset.y,
                     targetPos.z + driveLookOffset.z);
 
