@@ -126,7 +126,7 @@ namespace LaunchYourCar.UI
 
             if (newBestBadge != null) newBestBadge.SetActive(result.IsNewBest);
             if (starburstTransform != null) starburstTransform.gameObject.SetActive(result.IsNewBest);
-            if (bestDistanceText != null) bestDistanceText.SetText("BEST {0} m", result.BestDistanceMeters);
+            if (bestDistanceText != null) bestDistanceText.SetText(Localization.Get("BEST {0} m"), result.BestDistanceMeters);
             RefreshNextGoal(result);
 
             if (newBestConfettiVfx != null)
@@ -153,14 +153,14 @@ namespace LaunchYourCar.UI
             }
             if (canDouble && doubleCoinsLabelText != null)
             {
-                doubleCoinsLabelText.SetText("2x COINS (+{0})", result.DoubleAdEligibleCoins);
+                doubleCoinsLabelText.SetText(Localization.Get("2x COINS (+{0})"), result.DoubleAdEligibleCoins);
             }
 
             bool hasNewCar = !string.IsNullOrEmpty(result.NewlyUnlockedCarName);
             if (newCarUnlockedBanner != null) newCarUnlockedBanner.SetActive(hasNewCar);
             if (hasNewCar && newCarUnlockedText != null)
             {
-                newCarUnlockedText.text = $"NEW CAR UNLOCKED: {result.NewlyUnlockedCarName}!";
+                newCarUnlockedText.text = Localization.Format("NEW CAR UNLOCKED!\n{0}", Localization.Get(result.NewlyUnlockedCarName));
             }
 
             if (garageNotifyDot != null)
@@ -232,11 +232,11 @@ namespace LaunchYourCar.UI
             {
                 string title = tier switch
                 {
-                    LaunchTier.Weak => "WEAK",
-                    LaunchTier.Good => "GOOD!",
-                    LaunchTier.Great => "GREAT!",
-                    LaunchTier.Perfect => "PERFECT!",
-                    _ => "RUN COMPLETE"
+                    LaunchTier.Weak => Localization.Get("WEAK"),
+                    LaunchTier.Good => Localization.Get("GOOD!"),
+                    LaunchTier.Great => Localization.Get("GREAT!"),
+                    LaunchTier.Perfect => Localization.Get("PERFECT!"),
+                    _ => Localization.Get("RUN COMPLETE")
                 };
                 tierTitleText.SetText(title);
             }
@@ -253,11 +253,11 @@ namespace LaunchYourCar.UI
 
             if (!string.IsNullOrEmpty(result.NextGoalCarName))
             {
-                nextGoalText.text = string.Format("{0} m TO UNLOCK {1}", remaining, result.NextGoalCarName);
+                nextGoalText.text = Localization.Format("{0} m TO UNLOCK {1}", remaining, Localization.Get(result.NextGoalCarName));
             }
             else
             {
-                nextGoalText.SetText("{0} m TO +{1} COINS", remaining, result.NextGoalRewardCoins);
+                nextGoalText.SetText(Localization.Get("{0} m TO +{1} COINS"), remaining, result.NextGoalRewardCoins);
             }
         }
 
@@ -309,8 +309,8 @@ namespace LaunchYourCar.UI
                 suggestedIconImage.enabled = icon != null;
                 suggestedIconImage.sprite = icon;
             }
-            if (suggestedNameText != null) suggestedNameText.text = def.displayName;
-            if (suggestedDescText != null) suggestedDescText.SetText("Lv. {0}/{1}", lvl, def.maxLevel);
+            if (suggestedNameText != null) suggestedNameText.text = Localization.Get(def.displayName);
+            if (suggestedDescText != null) suggestedDescText.SetText(Localization.Get("Lv. {0}/{1}"), lvl, def.maxLevel);
             if (quickUpgradeCostText != null) quickUpgradeCostText.SetText("{0}", cost);
             if (quickUpgradeButton != null) quickUpgradeButton.interactable = canAfford;
         }

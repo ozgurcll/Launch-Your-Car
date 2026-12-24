@@ -170,7 +170,7 @@ namespace LaunchYourCar.UI
                 prestigeGatePill.SetActive(isPrestigeLocked);
                 if (isPrestigeLocked && gateText != null)
                 {
-                    gateText.SetText("Rebirth {0}", def.minPrestige);
+                    gateText.SetText(Localization.Get("Rebirth {0}"), def.minPrestige);
                 }
             }
 

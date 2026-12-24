@@ -98,7 +98,7 @@ namespace LaunchYourCar.Economy
 
             economyEvents?.RaiseCoinsChanged(save.coins);
             economyEvents?.RaisePrestigeCompleted(save.prestigeLevel, save.prestigePoints);
-            economyEvents?.RaiseToastRequested($"REBIRTH P{save.prestigeLevel}! +{earnedPP} PP");
+            economyEvents?.RaiseToastRequested(Localization.Format("REBIRTH P{0}! +{1} PP", save.prestigeLevel, earnedPP));
             return true;
         }
 

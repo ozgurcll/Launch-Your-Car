@@ -111,6 +111,12 @@ namespace LaunchYourCar.Core
         Hit = 2
     }
 
+    public enum GameLanguage
+    {
+        English = 0,
+        Turkish = 1
+    }
+
     public enum LuckyRunBonusType
     {
         PickupCoins = 0,

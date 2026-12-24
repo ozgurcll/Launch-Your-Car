@@ -489,6 +489,121 @@ namespace LaunchYourCar.Tests.EditMode
             }
         }
 
+        [Test]
+        public void Localization_ResolveLanguage_UsesSavedChoiceBeforeDeviceLanguage()
+        {
+            Assert.That(new SaveData().languageCode, Is.Empty);
+
+            // No choice saved yet: the device language decides, anything but Turkish falls back to English.
+            Assert.That(Localization.ResolveLanguage("", SystemLanguage.Turkish), Is.EqualTo(GameLanguage.Turkish));
+            Assert.That(Localization.ResolveLanguage(null, SystemLanguage.German), Is.EqualTo(GameLanguage.English));
+
+            Assert.That(Localization.ResolveLanguage(Localization.EnglishCode, SystemLanguage.Turkish), Is.EqualTo(GameLanguage.English));
+            Assert.That(Localization.ResolveLanguage(Localization.TurkishCode, SystemLanguage.English), Is.EqualTo(GameLanguage.Turkish));
+            Assert.That(Localization.GetCode(GameLanguage.Turkish), Is.EqualTo(Localization.TurkishCode));
+        }
+
+        [Test]
+        public void Localization_Lookup_FallsBackToKeyAndTranslatesSavedMissionText()
+        {
+            var table = ScriptableObject.CreateInstance<LocalizationTableSO>();
+            int changes = 0;
+            System.Action onChanged = () => changes++;
+
+            try
+            {
+                table.entries.Add(new LocalizedTextEntry { key = "NEW BEST!", turkish = "YENİ REKOR!" });
+                table.entries.Add(new LocalizedTextEntry { key = "ARAÇLAR", english = "CARS" });
+                table.entries.Add(new LocalizedTextEntry { key = "Use {0} ramps in 1 run", turkish = "1 turda {0} rampa kullan" });
+                table.entries.Add(new LocalizedTextEntry { key = "Need {0} coins", turkish = "{0} altın {broken" });
+
+                Localization.Initialize(table, GameLanguage.Turkish);
+                Localization.LanguageChanged += onChanged;
+
+                Assert.That(Localization.Get("NEW BEST!"), Is.EqualTo("YENİ REKOR!"));
+                Assert.That(Localization.Get("ARAÇLAR"), Is.EqualTo("ARAÇLAR"));
+                Assert.That(Localization.Get("No entry"), Is.EqualTo("No entry"));
+                Assert.That(Localization.ToUpper("Nitro Sistemi"), Is.EqualTo("NİTRO SİSTEMİ"));
+
+                // Saved mission texts carry the number already; only the first one is the target.
+                Assert.That(Localization.FormatBaked("Use 1 ramps in 1 run", 1), Is.EqualTo("1 turda 1 rampa kullan"));
+                Assert.That(Localization.FormatBaked("Use 12 ramps in 1 run", 12), Is.EqualTo("1 turda 12 rampa kullan"));
+
+                // A translation with a broken placeholder falls back to the source text.
+                Assert.That(Localization.Format("Need {0} coins", 40), Is.EqualTo("Need 40 coins"));
+
+                Localization.SetLanguage(GameLanguage.English);
+                Localization.SetLanguage(GameLanguage.English);
+                Assert.That(changes, Is.EqualTo(1));
+                Assert.That(Localization.Get("NEW BEST!"), Is.EqualTo("NEW BEST!"));
+                Assert.That(Localization.Get("ARAÇLAR"), Is.EqualTo("CARS"));
+            }
+            finally
+            {
+                Localization.LanguageChanged -= onChanged;
+                Localization.Initialize(null, GameLanguage.English);
+                Object.DestroyImmediate(table);
+            }
+        }
+
+        [Test]
+        public void LocalizationTable_CoversEveryCatalogTextAndKeepsPlaceholders()
+        {
+            var table = AssetDatabase.LoadAssetAtPath<LocalizationTableSO>("Assets/ScriptableObjects/Configs/LocalizationTable.asset");
+            Assert.That(table, Is.Not.Null);
+            Assert.That(table.entries.Count, Is.GreaterThan(0));
+
+            foreach (LocalizedTextEntry entry in table.entries)
+            {
+                AssertSamePlaceholders(entry.key, entry.english);
+                AssertSamePlaceholders(entry.key, entry.turkish);
+            }
+
+            // Every name and description a catalog shows to the player needs its Turkish text.
+            var textFields = new List<string>
+            {
+                "displayName", "description", "tierLabel", "perkTitle", "perkDescription",
+                "popLabel", "toastText", "unlockedBiomeLabel", "descriptionFormat"
+            };
+
+            string[] guids = AssetDatabase.FindAssets("t:ScriptableObject", new[] { "Assets/ScriptableObjects/Configs" });
+            foreach (string guid in guids)
+            {
+                var asset = AssetDatabase.LoadAssetAtPath<ScriptableObject>(AssetDatabase.GUIDToAssetPath(guid));
+                if (asset == null || asset is LocalizationTableSO) continue;
+
+                SerializedProperty prop = new SerializedObject(asset).GetIterator();
+                bool enterChildren = true;
+                while (prop.Next(enterChildren))
+                {
+                    enterChildren = prop.propertyType != SerializedPropertyType.String;
+                    if (prop.propertyType != SerializedPropertyType.String || !textFields.Contains(prop.name)) continue;
+                    if (string.IsNullOrEmpty(prop.stringValue)) continue;
+
+                    Assert.That(table.TryGet(prop.stringValue, GameLanguage.Turkish, out _), Is.True,
+                        $"{asset.name}: \"{prop.stringValue}\" has no Turkish text");
+                }
+            }
+        }
+
+        private static void AssertSamePlaceholders(string key, string translation)
+        {
+            if (string.IsNullOrEmpty(translation)) return;
+
+            var expected = new List<string>();
+            var actual = new List<string>();
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(key, @"\{(\d+)"))
+            {
+                if (!expected.Contains(m.Groups[1].Value)) expected.Add(m.Groups[1].Value);
+            }
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(translation, @"\{(\d+)"))
+            {
+                if (!actual.Contains(m.Groups[1].Value)) actual.Add(m.Groups[1].Value);
+            }
+
+            Assert.That(actual, Is.EquivalentTo(expected), $"Placeholders differ for \"{key}\"");
+        }
+
         private static void SetSOField(Object target, string field, Object value)
         {
             var so = new SerializedObject(target);

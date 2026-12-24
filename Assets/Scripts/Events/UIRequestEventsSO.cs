@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using LaunchYourCar.Core;
 
 namespace LaunchYourCar.Events
 {
@@ -38,6 +39,7 @@ namespace LaunchYourCar.Events
         public event Action<bool> ReduceMotionChanged;
         public event Action<bool> ColorblindModeChanged;
         public event Action<int> TargetFpsChanged;
+        public event Action<GameLanguage> LanguageChanged;
         public event Func<bool> BackKeyIntercepted;
 
         public void RaiseLaunchFromGarage() => LaunchFromGarageRequested?.Invoke();
@@ -72,6 +74,7 @@ namespace LaunchYourCar.Events
         public void RaiseReduceMotion(bool enabled) => ReduceMotionChanged?.Invoke(enabled);
         public void RaiseColorblindMode(bool enabled) => ColorblindModeChanged?.Invoke(enabled);
         public void RaiseTargetFps(int fps) => TargetFpsChanged?.Invoke(fps);
+        public void RaiseLanguage(GameLanguage language) => LanguageChanged?.Invoke(language);
 
         public bool TryInterceptBackKey()
         {

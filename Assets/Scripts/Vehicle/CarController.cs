@@ -546,7 +546,7 @@ namespace LaunchYourCar.Vehicle
             int cost = economyConfig.GetNitroRefillCost(_nitroRefillsUsed);
             if (!upgradeManager.TrySpendCoins(cost))
             {
-                economyEvents?.RaiseToastRequested($"Need {cost} coins");
+                economyEvents?.RaiseToastRequested(Localization.Format("Need {0} coins", cost));
                 return;
             }
 
@@ -563,7 +563,7 @@ namespace LaunchYourCar.Vehicle
 
             if (_adService == null || !_adService.IsAdReady)
             {
-                economyEvents?.RaiseToastRequested("No ad available");
+                economyEvents?.RaiseToastRequested(Localization.Get("No ad available"));
                 return;
             }
 
@@ -581,7 +581,7 @@ namespace LaunchYourCar.Vehicle
                     float extraSec = economyConfig.GetAdReviveFuelSeconds(_adRevivesUsed);
                     _adRevivesUsed++;
                     AddFuelInternal(extraSec, allowOverfill: true);
-                    economyEvents?.RaiseToastRequested($"+{extraSec:0.0}s FUEL!");
+                    economyEvents?.RaiseToastRequested(Localization.Format("+{0:0.0}s FUEL!", extraSec));
                     UpdateExtraFuelOfferVisibility(_maxFuel > 0.01f ? Mathf.Clamp01(_fuelRemaining / _maxFuel) : 0f);
                 },
                 onFailed: () =>
@@ -589,7 +589,7 @@ namespace LaunchYourCar.Vehicle
                     if (this == null || !isActiveAndEnabled) return;
                     _adRequestInFlight = false;
                     stateMachine?.SetAdPaused(false);
-                    economyEvents?.RaiseToastRequested("No ad available");
+                    economyEvents?.RaiseToastRequested(Localization.Get("No ad available"));
                 });
         }
 

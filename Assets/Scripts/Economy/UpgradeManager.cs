@@ -30,6 +30,7 @@ namespace LaunchYourCar.Economy
         [SerializeField] private UpgradeCatalogSO upgradeCatalog;
         [SerializeField] private VehicleCatalogSO vehicleCatalog;
         [SerializeField] private PrestigeConfigSO prestigeConfig;
+        [SerializeField] private LocalizationTableSO localizationTable;
 
         [Header("Events")]
         [SerializeField] private EconomyEventsSO economyEvents;
@@ -61,6 +62,7 @@ namespace LaunchYourCar.Economy
             _saveService = saveService;
             _saveData = _saveService.Load();
             _saveData.EnsureInitialized();
+            Localization.Initialize(localizationTable, Localization.ResolveLanguage(_saveData.languageCode, Application.systemLanguage));
             ApplyTargetFrameRate(_saveData.targetFrameRate);
             RecalculateStats(notify: false);
         }
@@ -80,6 +82,7 @@ namespace LaunchYourCar.Economy
                 uiRequests.ReduceMotionChanged += HandleReduceMotionChanged;
                 uiRequests.ColorblindModeChanged += HandleColorblindModeChanged;
                 uiRequests.TargetFpsChanged += HandleTargetFpsChanged;
+                uiRequests.LanguageChanged += HandleLanguageChanged;
             }
         }
 
@@ -98,6 +101,7 @@ namespace LaunchYourCar.Economy
                 uiRequests.ReduceMotionChanged -= HandleReduceMotionChanged;
                 uiRequests.ColorblindModeChanged -= HandleColorblindModeChanged;
                 uiRequests.TargetFpsChanged -= HandleTargetFpsChanged;
+                uiRequests.LanguageChanged -= HandleLanguageChanged;
             }
         }
 
@@ -589,6 +593,14 @@ namespace LaunchYourCar.Economy
             int validFps = (fps == 30 || fps == 60 || fps == 120) ? fps : 60;
             _saveData.targetFrameRate = validFps;
             ApplyTargetFrameRate(validFps);
+            SaveNow();
+        }
+
+        private void HandleLanguageChanged(GameLanguage language)
+        {
+            if (_saveData == null) return;
+            _saveData.languageCode = Localization.GetCode(language);
+            Localization.SetLanguage(language);
             SaveNow();
         }
 

@@ -48,13 +48,13 @@ namespace LaunchYourCar.UI
             if (def == null) return;
 
             bool isMaxed = level >= def.maxLevel || costPP < 0;
-            if (nameText != null) nameText.text = $"{def.displayName}  Lv.{level}/{def.maxLevel}";
-            if (descText != null) descText.text = def.description;
+            if (nameText != null) nameText.text = Localization.Format("{0}  Lv.{1}/{2}", Localization.Get(def.displayName), level, def.maxLevel);
+            if (descText != null) descText.text = Localization.Get(def.description);
 
             if (buyButton != null) buyButton.interactable = !isMaxed && canAfford;
             if (costPPText != null)
             {
-                if (isMaxed) costPPText.SetText("MAX");
+                if (isMaxed) costPPText.SetText(Localization.Get("MAX"));
                 else costPPText.SetText("{0} PP", costPP);
             }
         }

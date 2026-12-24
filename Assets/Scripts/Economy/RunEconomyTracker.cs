@@ -152,7 +152,7 @@ namespace LaunchYourCar.Economy
             if (_bestPassedThisRun || _runStartBestMeters <= 0 || meters <= _runStartBestMeters) return;
 
             _bestPassedThisRun = true;
-            economyEvents?.RaiseToastRequested("NEW BEST!");
+            economyEvents?.RaiseToastRequested(Localization.Get("NEW BEST!"));
             runEvents?.RaiseHapticRequested(HapticTier.Success);
         }
 
@@ -166,7 +166,7 @@ namespace LaunchYourCar.Economy
             _hasLuckyRunBonus = economyConfig.TryRollLuckyRunBonus(runsCompleted, Random.value, Random.value, out _luckyRunBonus);
             if (_hasLuckyRunBonus && !string.IsNullOrEmpty(_luckyRunBonus.toastText))
             {
-                economyEvents?.RaiseToastRequested(_luckyRunBonus.toastText);
+                economyEvents?.RaiseToastRequested(Localization.Get(_luckyRunBonus.toastText));
             }
         }
 
@@ -224,7 +224,7 @@ namespace LaunchYourCar.Economy
             {
                 int burst = Mathf.RoundToInt(100f * jackpotBonus * upgradeManager.CurrentStats.CoinMultiplier);
                 _pickedCoins += burst;
-                economyEvents?.RaiseToastRequested($"GOLD RAIN! +{burst}");
+                economyEvents?.RaiseToastRequested(Localization.Format("GOLD RAIN! +{0}", burst));
                 _nextJackpotMeters += 500;
             }
         }
@@ -242,7 +242,7 @@ namespace LaunchYourCar.Economy
                 if (firstEnterReward > 0)
                 {
                     _milestoneCoins += firstEnterReward;
-                    economyEvents?.RaiseToastRequested($"{displayName}! +{firstEnterReward}");
+                    economyEvents?.RaiseToastRequested(Localization.Format("{0}! +{1}", Localization.Get(displayName), firstEnterReward));
                 }
             }
         }
@@ -345,7 +345,7 @@ namespace LaunchYourCar.Economy
                         _milestoneCoins += welcomeBonusCoins;
                         bonusCoins += welcomeBonusCoins;
                         totalCoins += welcomeBonusCoins;
-                        economyEvents?.RaiseToastRequested(string.Format("WELCOME BONUS! +{0}", welcomeBonusCoins));
+                        economyEvents?.RaiseToastRequested(Localization.Format("WELCOME BONUS! +{0}", welcomeBonusCoins));
                     }
                 }
 
@@ -399,7 +399,7 @@ namespace LaunchYourCar.Economy
 
             if (_adService == null || !_adService.IsAdReady)
             {
-                economyEvents?.RaiseToastRequested("No ad available");
+                economyEvents?.RaiseToastRequested(Localization.Get("No ad available"));
                 return;
             }
 
@@ -411,12 +411,12 @@ namespace LaunchYourCar.Economy
                     _doubleAdClaimedThisResult = true;
                     upgradeManager?.AddCoins(bonus, saveImmediately: true);
                     economyEvents?.RaiseDoubleCoinsGranted(bonus);
-                    economyEvents?.RaiseToastRequested($"2x COINS! +{bonus}");
+                    economyEvents?.RaiseToastRequested(Localization.Format("2x COINS! +{0}", bonus));
                 },
                 onFailed: () =>
                 {
                     if (this == null || !isActiveAndEnabled) return;
-                    economyEvents?.RaiseToastRequested("No ad available");
+                    economyEvents?.RaiseToastRequested(Localization.Get("No ad available"));
                 });
         }
     }

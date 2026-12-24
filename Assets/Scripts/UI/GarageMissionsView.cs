@@ -36,6 +36,7 @@ namespace LaunchYourCar.UI
 
         private void OnEnable()
         {
+            Localization.LanguageChanged += RefreshSlots;
             if (slots != null)
             {
                 for (int i = 0; i < slots.Length; i++)
@@ -58,6 +59,7 @@ namespace LaunchYourCar.UI
 
         private void OnDisable()
         {
+            Localization.LanguageChanged -= RefreshSlots;
             if (slots != null)
             {
                 for (int i = 0; i < slots.Length; i++)
@@ -105,25 +107,27 @@ namespace LaunchYourCar.UI
 
                     // The claim button covers the reward badge, so it carries the amount itself.
                     TMP_Text claimText = slot.claimButton.GetComponentInChildren<TMP_Text>(true);
-                    if (claimText != null) claimText.SetText("CLAIM!\n+{0}", m.rewardCoins);
+                    if (claimText != null) claimText.SetText(Localization.Get("CLAIM!\n+{0}"), m.rewardCoins);
                 }
             }
         }
 
-        // Descriptions are saved already formatted in plural, so a target of 1 is corrected on display.
+        // Descriptions are saved already formatted in English plural: they are translated on display,
+        // and in English a target of 1 is corrected to the singular.
         private static string FormatDescription(MissionProgressEntry m)
         {
-            if (m.target != 1 || string.IsNullOrEmpty(m.description)) return m.description;
+            string description = Localization.FormatBaked(m.description, m.target);
+            if (m.target != 1 || string.IsNullOrEmpty(description) || Localization.Language != GameLanguage.English) return description;
 
             return m.type switch
             {
-                MissionType.UseRampsSingleRun => m.description.Replace("ramps", "ramp"),
-                MissionType.CollectCoinsTotal => m.description.Replace("coins", "coin"),
-                MissionType.PerfectLaunchCount => m.description.Replace("launches", "launch"),
-                MissionType.NearMissSingleRun => m.description.Replace("Misses", "Miss"),
-                MissionType.CollectFuelTotal => m.description.Replace("cans", "can"),
-                MissionType.DriveUniqueCars => m.description.Replace("cars", "car"),
-                _ => m.description
+                MissionType.UseRampsSingleRun => description.Replace("ramps", "ramp"),
+                MissionType.CollectCoinsTotal => description.Replace("coins", "coin"),
+                MissionType.PerfectLaunchCount => description.Replace("launches", "launch"),
+                MissionType.NearMissSingleRun => description.Replace("Misses", "Miss"),
+                MissionType.CollectFuelTotal => description.Replace("cans", "can"),
+                MissionType.DriveUniqueCars => description.Replace("cars", "car"),
+                _ => description
             };
         }
 

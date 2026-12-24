@@ -207,6 +207,7 @@ namespace LaunchYourCar.UI
 
         private void OnEnable()
         {
+            Localization.LanguageChanged += RefreshAll;
             if (closeButton != null) closeButton.onClick.AddListener(HandleCloseClicked);
             if (openPrestigeButton != null) openPrestigeButton.onClick.AddListener(HandleOpenPrestigeClicked);
             if (centerMapButton != null) centerMapButton.onClick.AddListener(HandleCenterMapClicked);
@@ -255,6 +256,7 @@ namespace LaunchYourCar.UI
 
         private void OnDisable()
         {
+            Localization.LanguageChanged -= RefreshAll;
             if (closeButton != null) closeButton.onClick.RemoveListener(HandleCloseClicked);
             if (openPrestigeButton != null) openPrestigeButton.onClick.RemoveListener(HandleOpenPrestigeClicked);
             if (centerMapButton != null) centerMapButton.onClick.RemoveListener(HandleCenterMapClicked);
@@ -427,8 +429,8 @@ namespace LaunchYourCar.UI
                     if (openPrestigeLabelText != null)
                     {
                         openPrestigeLabelText.text = ready
-                            ? $"REBIRTH! (+{prestigeManager.CalculatePendingPP()} PP)"
-                            : $"REBIRTH ({prestigeManager.CycleBestDistance}/{prestigeManager.RequiredDistance}m)";
+                            ? Localization.Format("REBIRTH! (+{0} PP)", prestigeManager.CalculatePendingPP())
+                            : Localization.Format("REBIRTH ({0}/{1}m)", prestigeManager.CycleBestDistance, prestigeManager.RequiredDistance);
                     }
                 }
             }
@@ -475,18 +477,18 @@ namespace LaunchYourCar.UI
             SkillNodeState state = skillTreeManager.GetNodeState(def.id);
             int cost = skillTreeManager.GetNodeCost(def.id);
 
-            if (detailNameText != null) detailNameText.text = def.displayName;
-            if (detailMetaText != null) detailMetaText.SetText("Lv. {0}/{1}", lvl, def.maxLevel);
-            if (detailEffectText != null) detailEffectText.text = def.description;
+            if (detailNameText != null) detailNameText.text = Localization.Get(def.displayName);
+            if (detailMetaText != null) detailMetaText.SetText(Localization.Get("Lv. {0}/{1}"), lvl, def.maxLevel);
+            if (detailEffectText != null) detailEffectText.text = Localization.Get(def.description);
 
             // Keep button clickable while not Maxed so unaffordable/locked taps deliver denied-shake feedback (§3.7-C).
             if (buyNodeButton != null) buyNodeButton.interactable = state != SkillNodeState.Maxed;
             if (buyNodeLabelText != null)
             {
-                if (state == SkillNodeState.Maxed) buyNodeLabelText.SetText("MAX");
-                else if (state == SkillNodeState.PrestigeLocked) buyNodeLabelText.SetText("REBIRTH {0} REQUIRED", def.minPrestige);
-                else if (state == SkillNodeState.ParentLocked) buyNodeLabelText.SetText("UNLOCK PARENT FIRST");
-                else buyNodeLabelText.SetText("BUY  {0}", cost);
+                if (state == SkillNodeState.Maxed) buyNodeLabelText.SetText(Localization.Get("MAX"));
+                else if (state == SkillNodeState.PrestigeLocked) buyNodeLabelText.SetText(Localization.Get("REBIRTH {0} REQUIRED"), def.minPrestige);
+                else if (state == SkillNodeState.ParentLocked) buyNodeLabelText.SetText(Localization.Get("UNLOCK PARENT FIRST"));
+                else buyNodeLabelText.SetText(Localization.Get("BUY  {0}"), cost);
             }
         }
 
@@ -745,7 +747,7 @@ namespace LaunchYourCar.UI
                 _rebirthBannerTimer = Mathf.Max(2.6f, juice.prestigeLockBreakSequenceSec + 1.6f);
                 if (rebirthBannerText != null && prestigeManager != null)
                 {
-                    rebirthBannerText.text = $"REBIRTH P{newPrestigeLevel}!  x{prestigeManager.CurrentCoinMultiplier:0.00} COINS  +{earnedPP} PP";
+                    rebirthBannerText.text = Localization.Format("REBIRTH P{0}!  x{1:0.00} COINS  +{2} PP", newPrestigeLevel, prestigeManager.CurrentCoinMultiplier, earnedPP);
                 }
             }
         }
@@ -901,13 +903,13 @@ namespace LaunchYourCar.UI
 
         private static string FormatShortStatGain(SkillNodeDefinition def)
         {
-            if (def.perLevel <= 0f) return def.displayName.ToUpperInvariant() + "!";
+            if (def.perLevel <= 0f) return Localization.ToUpper(Localization.Get(def.displayName)) + "!";
             if (def.perLevel < 1f)
             {
                 int pct = Mathf.RoundToInt(def.perLevel * 100f);
-                return $"+{pct}% {def.displayName.ToUpperInvariant()}!";
+                return $"+{pct}% {Localization.ToUpper(Localization.Get(def.displayName))}!";
             }
-            return $"+{def.perLevel:0.#} {def.displayName.ToUpperInvariant()}!";
+            return $"+{def.perLevel:0.#} {Localization.ToUpper(Localization.Get(def.displayName))}!";
         }
 
         private void HandlePerkBuyClicked(string perkId) => uiRequests?.RaisePermanentPerkBuy(perkId);

@@ -199,6 +199,7 @@ namespace LaunchYourCar.Editor
             SetField(upgradeManager, "prestigeConfig", prestigeConfig);
             SetField(upgradeManager, "economyEvents", economyEvents);
             SetField(upgradeManager, "uiRequests", uiRequests);
+            SetField(upgradeManager, "localizationTable", AssetDatabase.LoadAssetAtPath<LocalizationTableSO>($"{ConfigsDir}/LocalizationTable.asset"));
 
             SetField(skillTreeManager, "catalog", skillTreeCatalog);
             SetField(skillTreeManager, "upgradeManager", upgradeManager);
@@ -939,6 +940,8 @@ namespace LaunchYourCar.Editor
             }
             SetField(pauseView, "soundToggle", FindComp<Toggle>(pauseGo, "SafeArea/Panel_Pause/Toggles_Row/Toggle_Sound/Toggle"));
             SetField(pauseView, "hapticsToggle", FindComp<Toggle>(pauseGo, "SafeArea/Panel_Pause/Toggles_Row/Toggle_Haptics/Toggle"));
+            SetField(pauseView, "languageButton", FindComp<Button>(pauseGo, "SafeArea/Panel_Pause/Accessibility_Section/Controls_List/Row_Language/BTN_Language"));
+            SetField(pauseView, "languageValueText", FindComp<TMP_Text>(pauseGo, "SafeArea/Panel_Pause/Accessibility_Section/Controls_List/Row_Language/BTN_Language/TXT_LanguageValue"));
 
             // --- ResultsModalView ---
             ResultsModalView resultsView = GetOrAdd<ResultsModalView>(resultsGo);
@@ -990,6 +993,7 @@ namespace LaunchYourCar.Editor
 
             // --- UIRootController & Overlay (Toast, TierPopup, StuntPop_Pool) ---
             UIRootController rootCtrl = GetOrAdd<UIRootController>(uiRootGo);
+            GetOrAdd<LocalizedTextGroup>(uiRootGo);
             SetField(rootCtrl, "runEvents", runEvents);
             SetField(rootCtrl, "economyEvents", economyEvents);
             SetField(rootCtrl, "uiRequests", uiRequests);

@@ -4,6 +4,7 @@ using UnityEngine.UI;
 using LaunchYourCar.Economy;
 using LaunchYourCar.Events;
 using LaunchYourCar.Vehicle;
+using LaunchYourCar.Data;
 
 namespace LaunchYourCar.UI
 {
@@ -321,7 +322,7 @@ namespace LaunchYourCar.UI
 
             if (visible && extraFuelLabelText != null)
             {
-                extraFuelLabelText.SetText("+{0:1}s FUEL", extraSeconds);
+                extraFuelLabelText.SetText(Localization.Get("+{0:1}s FUEL"), extraSeconds);
             }
         }
 
@@ -330,7 +331,7 @@ namespace LaunchYourCar.UI
             if (zoneBannerRoot == null) return;
             zoneBannerRoot.SetActive(true);
             _zoneBannerTimer = zoneBannerDuration;
-            if (zoneNameText != null) zoneNameText.text = $"~ {displayName} ~";
+            if (zoneNameText != null) zoneNameText.text = $"~ {Localization.Get(displayName)} ~";
         }
 
         private void HandleMilestoneReached(int _, int __)
@@ -349,7 +350,7 @@ namespace LaunchYourCar.UI
 
             if (stuntComboMultText != null)
             {
-                stuntComboMultText.SetText("x{0:1} STUNT", multiplier);
+                stuntComboMultText.SetText(Localization.Get("x{0:1} STUNT"), multiplier);
             }
 
             if (stuntComboDecayFill != null)
