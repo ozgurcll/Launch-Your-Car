@@ -24,37 +24,37 @@ MonoBehaviour:
     localY: 0
     yawDegrees: 0
   - objectId: road_sign_warning
-    localX: 3.2
+    localX: 4.125
     localZ: 18
     localY: 0
     yawDegrees: 0
   - objectId: oil_barrel
-    localX: -3.2
+    localX: -4.125
     localZ: 42
     localY: 0
     yawDegrees: 0
   - objectId: hay_bale
-    localX: 3.2
+    localX: 2.75
     localZ: 42
     localY: 0
     yawDegrees: 0
   - objectId: fuel_can
-    localX: 0
+    localX: -1.375
     localZ: 48
     localY: 0.8
     yawDegrees: 0
   - objectId: jersey_barrier
-    localX: -3.2
+    localX: -2.75
     localZ: 68
     localY: 0
     yawDegrees: 0
   - objectId: cone
-    localX: 0
+    localX: 1.375
     localZ: 68
     localY: 0
     yawDegrees: 0
   - objectId: tire_stack
-    localX: 3.2
+    localX: 4.125
     localZ: 90
     localY: 0
     yawDegrees: 0

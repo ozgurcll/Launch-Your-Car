@@ -243,6 +243,57 @@ namespace LaunchYourCar.Tests.EditMode
             }
         }
 
+        [Test]
+        public void ChunkAssets_EveryObstacleRow_KeepsOneGhostLaneFreeForTheCar()
+        {
+            // 4 ghost lanes of 2.75m; the car body is 2.15m wide.
+            float[] laneCenters = { -4.125f, -1.375f, 1.375f, 4.125f };
+            const float carHalfWidth = 1.075f;
+
+            var catalog = AssetDatabase.LoadAssetAtPath<WorldObjectCatalogSO>("Assets/ScriptableObjects/Configs/WorldObjectCatalog.asset");
+            Assert.That(catalog, Is.Not.Null);
+
+            string[] guids = AssetDatabase.FindAssets("t:ChunkDefinitionSO", new[] { "Assets/ScriptableObjects/Chunks" });
+            Assert.That(guids.Length, Is.EqualTo(15));
+
+            foreach (string guid in guids)
+            {
+                var chunk = AssetDatabase.LoadAssetAtPath<ChunkDefinitionSO>(AssetDatabase.GUIDToAssetPath(guid));
+                ChunkObjectPlacement[] placements = chunk.Placements;
+
+                for (int i = 0; i < placements.Length; i++)
+                {
+                    bool anyLaneFree = false;
+                    for (int lane = 0; lane < laneCenters.Length && !anyLaneFree; lane++)
+                    {
+                        bool laneFree = true;
+                        for (int j = 0; j < placements.Length && laneFree; j++)
+                        {
+                            if (Mathf.Abs(placements[j].localZ - placements[i].localZ) > 4f) continue;
+
+                            WorldObjectDefinition def = catalog.FindById(placements[j].objectId);
+                            if (def == null || def.category != WorldObjectCategory.Obstacle) continue;
+
+                            float halfWidth = GetColliderHalfWidth(def.prefab);
+                            laneFree = Mathf.Abs(placements[j].localX - laneCenters[lane]) >= halfWidth + carHalfWidth;
+                        }
+                        anyLaneFree = laneFree;
+                    }
+
+                    Assert.That(anyLaneFree, Is.True, $"{chunk.name}: no free lane at z={placements[i].localZ}");
+                }
+            }
+        }
+
+        private static float GetColliderHalfWidth(GameObject prefab)
+        {
+            Collider col = prefab.GetComponentInChildren<Collider>();
+            if (col is BoxCollider box) return box.size.x * 0.5f * box.transform.lossyScale.x;
+            if (col is SphereCollider sphere) return sphere.radius * sphere.transform.lossyScale.x;
+            if (col is CapsuleCollider capsule) return capsule.radius * capsule.transform.lossyScale.x;
+            return 0f;
+        }
+
         public void ChunkSelectionUtility_RespectsConsecutiveGuardAnd60_25_15Weights()
         {
             Assert.That(ChunkSelectionUtility.RollChunkType(0.30f), Is.EqualTo(ChunkType.ObstacleOnly));

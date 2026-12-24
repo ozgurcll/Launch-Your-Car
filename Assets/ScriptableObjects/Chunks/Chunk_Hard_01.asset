@@ -19,38 +19,33 @@ MonoBehaviour:
   allowedZoneIds: []
   placements:
   - objectId: jersey_barrier
-    localX: -3.2
-    localZ: 14
+    localX: -2.75
+    localZ: 12
     localY: 0
     yawDegrees: 0
   - objectId: wall_low
-    localX: 3.2
-    localZ: 14
+    localX: 2.75
+    localZ: 22
     localY: 0
     yawDegrees: 0
   - objectId: oil_barrel
-    localX: 0
+    localX: -1.375
     localZ: 36
     localY: 0
     yawDegrees: 0
   - objectId: construction_gate
-    localX: 3.2
+    localX: 2.75
     localZ: 36
     localY: 0
     yawDegrees: 0
-  - objectId: jersey_barrier
-    localX: -3.2
-    localZ: 58
-    localY: 0
-    yawDegrees: 0
   - objectId: tire_stack
-    localX: 3.2
+    localX: -4.125
     localZ: 58
     localY: 0
     yawDegrees: 0
-  - objectId: oil_barrel
-    localX: -3.2
-    localZ: 76
+  - objectId: jersey_barrier
+    localX: 2.75
+    localZ: 58
     localY: 0
     yawDegrees: 0
   - objectId: wall_low
@@ -58,18 +53,23 @@ MonoBehaviour:
     localZ: 76
     localY: 0
     yawDegrees: 0
+  - objectId: oil_barrel
+    localX: 4.125
+    localZ: 76
+    localY: 0
+    yawDegrees: 0
   - objectId: fuel_can
-    localX: 3.2
+    localX: -4.125
     localZ: 80
     localY: 0.8
     yawDegrees: 0
-  - objectId: jersey_barrier
-    localX: -3.2
+  - objectId: road_sign_arrow
+    localX: -4.125
     localZ: 94
     localY: 0
     yawDegrees: 0
-  - objectId: road_sign_arrow
-    localX: 3.2
+  - objectId: jersey_barrier
+    localX: 2.75
     localZ: 94
     localY: 0
     yawDegrees: 0

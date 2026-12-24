@@ -19,28 +19,28 @@ MonoBehaviour:
   allowedZoneIds: []
   placements:
   - objectId: jersey_barrier
-    localX: -3.2
+    localX: -2.75
     localZ: 16
     localY: 0
     yawDegrees: 0
   - objectId: oil_barrel
-    localX: 0
+    localX: 1.375
     localZ: 16
     localY: 0
     yawDegrees: 0
   - objectId: boost_pad
-    localX: 3.2
+    localX: 2.75
     localZ: 36
     localY: 0
     yawDegrees: 0
   - objectId: construction_gate
-    localX: -3.2
-    localZ: 60
+    localX: -2.75
+    localZ: 56
     localY: 0
     yawDegrees: 0
   - objectId: wall_low
-    localX: 3.2
-    localZ: 60
+    localX: 2.75
+    localZ: 66
     localY: 0
     yawDegrees: 0
   - objectId: launch_station
