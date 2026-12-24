@@ -58,6 +58,7 @@ namespace LaunchYourCar.UI
 
         private void OnEnable()
         {
+            Localization.LanguageChanged += RefreshDisplay;
             if (cancelButton != null) cancelButton.onClick.AddListener(HandleCancel);
             if (closeXButton != null) closeXButton.onClick.AddListener(HandleCancel);
             if (dimmerButton != null) dimmerButton.onClick.AddListener(HandleCancel);
@@ -69,6 +70,7 @@ namespace LaunchYourCar.UI
 
         private void OnDisable()
         {
+            Localization.LanguageChanged -= RefreshDisplay;
             if (cancelButton != null) cancelButton.onClick.RemoveListener(HandleCancel);
             if (closeXButton != null) closeXButton.onClick.RemoveListener(HandleCancel);
             if (dimmerButton != null) dimmerButton.onClick.RemoveListener(HandleCancel);
@@ -155,30 +157,30 @@ namespace LaunchYourCar.UI
             int pendingPP = prestigeManager.CalculatePendingPP();
             PrestigeTierDefinition tier = prestigeManager.GetCurrentTierDefinition();
 
-            if (modalTitleText != null) modalTitleText.SetText("REBIRTH TO P{0}", nextP);
+            if (modalTitleText != null) modalTitleText.SetText(Localization.Get("REBIRTH TO P{0}"), nextP);
             if (ppGainText != null)
             {
                 ppGainText.text = canPrestige
-                    ? $"+{pendingPP} Prestige Points (PP)"
-                    : $"Reach {prestigeManager.RequiredDistance}m ({prestigeManager.CycleBestDistance}m)";
+                    ? Localization.Format("+{0} Prestige Points (PP)", pendingPP)
+                    : Localization.Format("Reach {0}m ({1}m)", prestigeManager.RequiredDistance, prestigeManager.CycleBestDistance);
             }
 
             if (coinMultGainText != null)
             {
-                coinMultGainText.text = $"Coin Mult: x{prestigeManager.CurrentCoinMultiplier:0.00} -> x{prestigeManager.NextCoinMultiplier:0.00}";
+                coinMultGainText.text = Localization.Format("Coin Mult: x{0:0.00} -> x{1:0.00}", prestigeManager.CurrentCoinMultiplier, prestigeManager.NextCoinMultiplier);
             }
 
             if (newCarGainText != null)
             {
-                string carLabel = "Unlocks deeper Skill Tree ring";
+                string carLabel = Localization.Get("Unlocks deeper Skill Tree ring");
                 if (tier != null && tier.unlockCarIds != null && tier.unlockCarIds.Length > 0 && upgradeManager != null && upgradeManager.VehicleCatalog != null)
                 {
                     VehicleDefinition firstCar = upgradeManager.VehicleCatalog.FindById(tier.unlockCarIds[0]);
                     if (firstCar != null)
                     {
                         carLabel = tier.unlockCarIds.Length > 1
-                            ? $"Unlocks {firstCar.displayName} +{tier.unlockCarIds.Length - 1} more"
-                            : $"Unlocks {firstCar.displayName}";
+                            ? Localization.Format("Unlocks {0} +{1} more", Localization.Get(firstCar.displayName), tier.unlockCarIds.Length - 1)
+                            : Localization.Format("Unlocks {0}", Localization.Get(firstCar.displayName));
                     }
                 }
                 newCarGainText.text = carLabel;
@@ -187,20 +189,20 @@ namespace LaunchYourCar.UI
             if (newBiomeGainText != null)
             {
                 newBiomeGainText.text = tier != null && !string.IsNullOrEmpty(tier.unlockedBiomeLabel)
-                    ? $"Path to {tier.unlockedBiomeLabel}"
-                    : "Endless Overdrive Scaling";
+                    ? Localization.Format("Path to {0}", Localization.Get(tier.unlockedBiomeLabel))
+                    : Localization.Get("Endless Overdrive Scaling");
             }
 
             if (resetDescText != null && resetDescText.gameObject.activeSelf)
             {
-                resetDescText.text = "Coins\nTree Levels";
+                resetDescText.text = Localization.Get("Coins\nTree Levels");
             }
 
             if (confirmHoldButton != null) confirmHoldButton.interactable = canPrestige;
             if (confirmHoldTrigger != null) confirmHoldTrigger.enabled = canPrestige;
             if (holdLabelText != null)
             {
-                holdLabelText.text = canPrestige ? "HOLD 1s TO REBIRTH" : $"REACH {prestigeManager.RequiredDistance}m";
+                holdLabelText.text = canPrestige ? Localization.Get("HOLD 1s TO REBIRTH") : Localization.Format("REACH {0}m", prestigeManager.RequiredDistance);
             }
         }
 

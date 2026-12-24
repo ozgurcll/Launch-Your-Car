@@ -51,6 +51,8 @@ namespace LaunchYourCar.Save
         public bool reduceMotion;
         public bool colorblindMode;
         public int targetFrameRate = 60;
+        // Empty until the player picks a language in settings; the device language is used meanwhile.
+        public string languageCode = "";
 
         public string selectedCarId = "starter_truck";
         public List<string> ownedCarIds = new List<string> { "starter_truck" };

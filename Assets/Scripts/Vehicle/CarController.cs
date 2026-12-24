@@ -39,7 +39,13 @@ namespace LaunchYourCar.Vehicle
 
         private float _forwardSpeed;
         private float _verticalVelocity;
+        private const float SteerResponse = 12f;
+        private const float SlipSteerResponse = 2.5f;
+        private const float SidePushDamping = 4f;
+
         private float _lateralVelocity;
+        private float _sidePushVelocity;
+        private float _slipTimer;
         private float _fuelRemaining;
         private float _maxFuel;
         private float _zoneFrictionMultiplier = 1f;
@@ -227,6 +233,11 @@ namespace LaunchYourCar.Vehicle
                 }
             }
 
+            if (_slipTimer > 0f)
+            {
+                _slipTimer = Mathf.Max(0f, _slipTimer - dt);
+            }
+
             if (_padBoostTimer > 0f)
             {
                 _padBoostTimer = Mathf.Max(0f, _padBoostTimer - dt);
@@ -308,10 +319,13 @@ namespace LaunchYourCar.Vehicle
             float steerMult = _isGrounded ? 1f : _stats.AirSteerMultiplier;
             float lateralSpeed = (carConfig != null ? carConfig.LateralSpeed : 14f) * _stats.SteerSensitivity;
             float targetLatVel = _steerCached * lateralSpeed * steerMult;
-            _lateralVelocity = Mathf.Lerp(_lateralVelocity, targetLatVel, Mathf.Clamp01(dt * 12f));
+            // Oil slick: steering answers slowly while the slip lasts. A side push fades out on its own.
+            float steerResponse = _slipTimer > 0f ? SlipSteerResponse : SteerResponse;
+            _lateralVelocity = Mathf.Lerp(_lateralVelocity, targetLatVel, Mathf.Clamp01(dt * steerResponse));
+            _sidePushVelocity = Mathf.Lerp(_sidePushVelocity, 0f, Mathf.Clamp01(dt * SidePushDamping));
 
             float halfWidth = carConfig != null ? carConfig.RoadHalfWidth : 5.5f;
-            pos.x = Mathf.Clamp(pos.x + _lateralVelocity * dt, -halfWidth, halfWidth);
+            pos.x = Mathf.Clamp(pos.x + (_lateralVelocity + _sidePushVelocity) * dt, -halfWidth, halfWidth);
             pos.z += _forwardSpeed * dt;
 
             if (!_isGrounded || _verticalVelocity > 0f)
@@ -422,6 +436,8 @@ namespace LaunchYourCar.Vehicle
             _forwardSpeed = 0f;
             _verticalVelocity = 0f;
             _lateralVelocity = 0f;
+            _sidePushVelocity = 0f;
+            _slipTimer = 0f;
             _isGrounded = true;
             _steerCached = 0f;
             _zoneFrictionMultiplier = 1f;
@@ -530,7 +546,7 @@ namespace LaunchYourCar.Vehicle
             int cost = economyConfig.GetNitroRefillCost(_nitroRefillsUsed);
             if (!upgradeManager.TrySpendCoins(cost))
             {
-                economyEvents?.RaiseToastRequested($"Need {cost} coins");
+                economyEvents?.RaiseToastRequested(Localization.Format("Need {0} coins", cost));
                 return;
             }
 
@@ -547,7 +563,7 @@ namespace LaunchYourCar.Vehicle
 
             if (_adService == null || !_adService.IsAdReady)
             {
-                economyEvents?.RaiseToastRequested("No ad available");
+                economyEvents?.RaiseToastRequested(Localization.Get("No ad available"));
                 return;
             }
 
@@ -565,7 +581,7 @@ namespace LaunchYourCar.Vehicle
                     float extraSec = economyConfig.GetAdReviveFuelSeconds(_adRevivesUsed);
                     _adRevivesUsed++;
                     AddFuelInternal(extraSec, allowOverfill: true);
-                    economyEvents?.RaiseToastRequested($"+{extraSec:0.0}s FUEL!");
+                    economyEvents?.RaiseToastRequested(Localization.Format("+{0:0.0}s FUEL!", extraSec));
                     UpdateExtraFuelOfferVisibility(_maxFuel > 0.01f ? Mathf.Clamp01(_fuelRemaining / _maxFuel) : 0f);
                 },
                 onFailed: () =>
@@ -573,7 +589,7 @@ namespace LaunchYourCar.Vehicle
                     if (this == null || !isActiveAndEnabled) return;
                     _adRequestInFlight = false;
                     stateMachine?.SetAdPaused(false);
-                    economyEvents?.RaiseToastRequested("No ad available");
+                    economyEvents?.RaiseToastRequested(Localization.Get("No ad available"));
                 });
         }
 
@@ -638,7 +654,9 @@ namespace LaunchYourCar.Vehicle
         public void ApplyObstacleSlowdown(float speedLossPercent, string objectId = null)
         {
             // sm_juggernaut: while Nitro is active, crush all obstacles with 0% slowdown & bonus coins.
-            if (IsNitroActive && _stats.NitroCrushCoins > 0)
+            // The stunt ring frame is not breakable: clipping it never pays smash coins.
+            bool isBreakable = objectId != "stunt_ring";
+            if (IsNitroActive && _stats.NitroCrushCoins > 0 && isBreakable)
             {
                 runEvents?.RaiseCoinPickedUp(_stats.NitroCrushCoins);
                 runEvents?.RaiseObstacleHit(objectId);
@@ -646,7 +664,7 @@ namespace LaunchYourCar.Vehicle
             }
 
             // sm_coin_break: bonus coins from smashing light/medium breakable obstacles.
-            if (_stats.BreakCoinReward > 0 && objectId != "wall_low" && objectId != "jersey_barrier")
+            if (_stats.BreakCoinReward > 0 && isBreakable && objectId != "wall_low" && objectId != "jersey_barrier")
             {
                 runEvents?.RaiseCoinPickedUp(_stats.BreakCoinReward);
             }
@@ -666,6 +684,22 @@ namespace LaunchYourCar.Vehicle
             _forwardSpeed *= (1f - loss);
             runEvents?.RaiseCameraShakeRequested(Mathf.Clamp01(loss * 1.4f));
             runEvents?.RaiseObstacleHit(objectId);
+        }
+
+        public void ApplySlip(float seconds)
+        {
+            // sm_juggernaut: obstacles crushed during Nitro have no effect on the car.
+            if (seconds <= 0f || (IsNitroActive && _stats.NitroCrushCoins > 0)) return;
+
+            _slipTimer = Mathf.Max(_slipTimer, seconds);
+            runEvents?.RaiseStuntPopRequested("SLIPPERY!", 0);
+        }
+
+        public void ApplySidePush(float lateralSpeed)
+        {
+            if (IsNitroActive && _stats.NitroCrushCoins > 0) return;
+
+            _sidePushVelocity = lateralSpeed;
         }
 
         public void ApplyRampLaunch(float angleDegrees, float speedMultiplier)

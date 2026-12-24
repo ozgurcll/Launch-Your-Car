@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using LaunchYourCar.Core;
 using LaunchYourCar.Economy;
 using LaunchYourCar.Events;
 using LaunchYourCar.Save;
+using LaunchYourCar.Data;
 
 namespace LaunchYourCar.UI
 {
@@ -34,6 +36,7 @@ namespace LaunchYourCar.UI
 
         private void OnEnable()
         {
+            Localization.LanguageChanged += RefreshSlots;
             if (slots != null)
             {
                 for (int i = 0; i < slots.Length; i++)
@@ -56,6 +59,7 @@ namespace LaunchYourCar.UI
 
         private void OnDisable()
         {
+            Localization.LanguageChanged -= RefreshSlots;
             if (slots != null)
             {
                 for (int i = 0; i < slots.Length; i++)
@@ -90,7 +94,7 @@ namespace LaunchYourCar.UI
 
                 MissionProgressEntry m = list[i];
                 if (slot.root != null) slot.root.SetActive(true);
-                if (slot.descText != null) slot.descText.text = m.description;
+                if (slot.descText != null) slot.descText.text = FormatDescription(m);
                 if (slot.progressFill != null) slot.progressFill.fillAmount = m.target > 0 ? Mathf.Clamp01((float)m.progress / m.target) : 0f;
                 if (slot.progressText != null) slot.progressText.SetText("{0}/{1}", m.progress, m.target);
                 if (slot.rewardText != null) slot.rewardText.SetText("+{0}", m.rewardCoins);
@@ -100,8 +104,31 @@ namespace LaunchYourCar.UI
                     bool ready = m.IsCompleted && !m.claimed;
                     slot.claimButton.gameObject.SetActive(ready);
                     slot.claimButton.interactable = ready;
+
+                    // The claim button covers the reward badge, so it carries the amount itself.
+                    TMP_Text claimText = slot.claimButton.GetComponentInChildren<TMP_Text>(true);
+                    if (claimText != null) claimText.SetText(Localization.Get("CLAIM!\n+{0}"), m.rewardCoins);
                 }
             }
+        }
+
+        // Descriptions are saved already formatted in English plural: they are translated on display,
+        // and in English a target of 1 is corrected to the singular.
+        private static string FormatDescription(MissionProgressEntry m)
+        {
+            string description = Localization.FormatBaked(m.description, m.target);
+            if (m.target != 1 || string.IsNullOrEmpty(description) || Localization.Language != GameLanguage.English) return description;
+
+            return m.type switch
+            {
+                MissionType.UseRampsSingleRun => description.Replace("ramps", "ramp"),
+                MissionType.CollectCoinsTotal => description.Replace("coins", "coin"),
+                MissionType.PerfectLaunchCount => description.Replace("launches", "launch"),
+                MissionType.NearMissSingleRun => description.Replace("Misses", "Miss"),
+                MissionType.CollectFuelTotal => description.Replace("cans", "can"),
+                MissionType.DriveUniqueCars => description.Replace("cars", "car"),
+                _ => description
+            };
         }
 
         private void HandleClaimClicked(int slotIndex)

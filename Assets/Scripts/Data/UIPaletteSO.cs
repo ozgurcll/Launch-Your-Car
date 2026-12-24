@@ -35,7 +35,7 @@ namespace LaunchYourCar.Data
 
         public static UIPaletteTheme Standard => new UIPaletteTheme
         {
-            chargeWeak = Color.white,
+            chargeWeak = new Color(0.169f, 0.227f, 0.333f, 1f), // dark navy: readable on the white badge
             chargeSeg1Good = new Color(0.224f, 0.827f, 0.325f, 1f),   // #39D353
             chargeSeg2Great = new Color(1.000f, 0.839f, 0.000f, 1f),  // #FFD600
             chargeSeg3Perfect = new Color(1.000f, 0.541f, 0.118f, 1f),// #FF8A1E
@@ -59,7 +59,7 @@ namespace LaunchYourCar.Data
         // Okabe-Ito inspired deuteranopia/protanopia-safe palette (high luminance & hue separation).
         public static UIPaletteTheme Colorblind => new UIPaletteTheme
         {
-            chargeWeak = Color.white,
+            chargeWeak = new Color(0.169f, 0.227f, 0.333f, 1f), // dark navy: readable on the white badge
             chargeSeg1Good = new Color(0.337f, 0.706f, 0.914f, 1f),   // Sky Blue #56B4E9
             chargeSeg2Great = new Color(0.941f, 0.894f, 0.259f, 1f),  // Yellow #F0E442
             chargeSeg3Perfect = new Color(0.835f, 0.369f, 0.000f, 1f),// Vermilion #D55E00

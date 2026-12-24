@@ -6,6 +6,77 @@ using LaunchYourCar.Vehicle;
 
 namespace LaunchYourCar.World
 {
+    // Measured on obs_stunt_ring.fbx: ring frame around the hole, a base slab under it and two posts holding it.
+    [System.Serializable]
+    public struct StuntRingShape
+    {
+        public Vector3 centerOffset;
+        [Min(0.1f)] public float holeRadius;
+        [Min(0.1f)] public float outerRadius;
+        [Min(0f)] public float grazeTolerance;
+        [Min(0f)] public float baseHalfWidth;
+        [Min(0f)] public float baseHeight;
+        [Min(0f)] public float postInnerX;
+        [Min(0f)] public float postOuterX;
+        [Min(0f)] public float postHeight;
+
+        public static StuntRingShape Default => new StuntRingShape
+        {
+            centerOffset = new Vector3(0f, 5.2f, 0f),
+            holeRadius = 3.64f,
+            outerRadius = 4.11f,
+            grazeTolerance = 0.35f,
+            baseHalfWidth = 3.2f,
+            baseHeight = 0.7f,
+            postInnerX = 2.22f,
+            postOuterX = 2.78f,
+            postHeight = 2.65f
+        };
+    }
+
+    public static class ObstacleImpactUtility
+    {
+        // The car is shoved away from the obstacle center. A dead-center hit goes toward the middle of the road.
+        public static float GetSidePushDirection(float obstacleX, float carX)
+        {
+            float offset = carX - obstacleX;
+            if (Mathf.Abs(offset) > 0.05f) return Mathf.Sign(offset);
+            return obstacleX > 0f ? -1f : 1f;
+        }
+    }
+
+    public static class StuntRingUtility
+    {
+        // Pass: the whole car body fits through the hole. Hit: it overlaps the frame, the base or a post. Miss: neither.
+        public static StuntRingContact Evaluate(StuntRingShape shape, Vector3 ringOrigin, Vector3 carCenter, Vector3 carExtents)
+        {
+            Vector3 ringCenter = ringOrigin + shape.centerOffset;
+            float dx = Mathf.Abs(carCenter.x - ringCenter.x);
+            float dy = Mathf.Abs(carCenter.y - ringCenter.y);
+
+            // Car body as a rectangle in the ring plane: farthest and nearest point from the ring center.
+            float farX = dx + carExtents.x;
+            float farY = dy + carExtents.y;
+            float passRadius = shape.holeRadius + shape.grazeTolerance;
+            if (farX * farX + farY * farY <= passRadius * passRadius) return StuntRingContact.Pass;
+
+            float nearX = Mathf.Max(0f, dx - carExtents.x);
+            float nearY = Mathf.Max(0f, dy - carExtents.y);
+            if (nearX * nearX + nearY * nearY <= shape.outerRadius * shape.outerRadius) return StuntRingContact.Hit;
+
+            float offsetX = Mathf.Abs(carCenter.x - ringOrigin.x);
+            float carBottom = carCenter.y - carExtents.y - ringOrigin.y;
+            float carTop = carCenter.y + carExtents.y - ringOrigin.y;
+            if (carTop < 0f) return StuntRingContact.Miss;
+
+            bool hitsBase = carBottom <= shape.baseHeight && offsetX <= shape.baseHalfWidth + carExtents.x;
+            bool hitsPost = carBottom <= shape.postHeight
+                && offsetX + carExtents.x >= shape.postInnerX
+                && offsetX - carExtents.x <= shape.postOuterX;
+            return hitsBase || hitsPost ? StuntRingContact.Hit : StuntRingContact.Miss;
+        }
+    }
+
     public class WorldInteractable : MonoBehaviour, IWorldInteractable
     {
         [SerializeField] private string objectId;
@@ -14,6 +85,9 @@ namespace LaunchYourCar.World
         [SerializeField] private float staticShakeDuration = 0.22f;
         [SerializeField] private float staticShakeAmplitude = 0.14f;
         [SerializeField] private ParticleSystem impactVfx;
+
+        [Header("Stunt Ring")]
+        [SerializeField] private StuntRingShape ringShape = StuntRingShape.Default;
 
         private WorldObjectDefinition _definition;
         private Renderer[] _meshRenderers;
@@ -24,6 +98,8 @@ namespace LaunchYourCar.World
         private Vector3 _knockVelocity;
         private Vector3 _knockAngular;
         private Vector3 _restPosition;
+        private ICarInteractableReceiver _ringReceiver;
+        private Collider _ringCarCollider;
 
         public string ObjectId => _definition != null ? _definition.id : objectId;
 
@@ -68,6 +144,8 @@ namespace LaunchYourCar.World
             _staticShakeAnimating = false;
             _animTimer = 0f;
             _restPosition = transform.position;
+            _ringReceiver = null;
+            _ringCarCollider = null;
             SetRenderersVisible(true);
 
             if (impactVfx != null)
@@ -90,6 +168,14 @@ namespace LaunchYourCar.World
             if (_definition.category == WorldObjectCategory.Pickup && !_triggered)
             {
                 transform.Rotate(Vector3.up, pickupSpinSpeed * Time.deltaTime, Space.World);
+                return;
+            }
+
+            if (_ringReceiver != null)
+            {
+                // Wait until the car center reaches the ring plane.
+                if (_ringCarCollider != null && _ringCarCollider.bounds.center.z < transform.position.z) return;
+                ResolveStuntRing();
                 return;
             }
 
@@ -137,6 +223,11 @@ namespace LaunchYourCar.World
 
         public void TriggerInteraction(ICarInteractableReceiver receiver)
         {
+            TriggerInteraction(receiver, null);
+        }
+
+        public void TriggerInteraction(ICarInteractableReceiver receiver, Collider carCollider)
+        {
             if (_triggered || receiver == null || _definition == null) return;
             _triggered = true;
 
@@ -144,6 +235,7 @@ namespace LaunchYourCar.World
             {
                 case WorldObjectCategory.Obstacle:
                     receiver.ApplyObstacleSlowdown(_definition.speedLossPercent, _definition.id);
+                    ApplyObstacleSideEffects(receiver, carCollider);
                     HandleObstacleImpact();
                     break;
 
@@ -176,10 +268,66 @@ namespace LaunchYourCar.World
                     break;
 
                 case WorldObjectCategory.StuntRing:
-                    if (impactVfx != null) impactVfx.Play();
-                    receiver.TriggerStuntRing();
+                    // The trigger is entered a car length early: the ring is judged in Update when the car reaches its plane,
+                    // so the result matches what the player sees.
+                    _ringReceiver = receiver;
+                    _ringCarCollider = carCollider;
+                    enabled = true;
                     break;
             }
+        }
+
+        private void ResolveStuntRing()
+        {
+            ICarInteractableReceiver receiver = _ringReceiver;
+            Bounds carBounds = _ringCarCollider != null
+                ? _ringCarCollider.bounds
+                : new Bounds(transform.position + ringShape.centerOffset, Vector3.zero);
+            _ringReceiver = null;
+            _ringCarCollider = null;
+            enabled = false;
+
+            StuntRingContact contact = StuntRingUtility.Evaluate(ringShape, transform.position, carBounds.center, carBounds.extents);
+            if (contact == StuntRingContact.Miss) return;
+
+            if (impactVfx != null) impactVfx.Play();
+            if (contact == StuntRingContact.Hit)
+            {
+                // The ring frame is solid: clipping it costs speed and the ring shakes in place.
+                receiver.ApplyObstacleSlowdown(_definition.speedLossPercent, _definition.id);
+                StartStaticShake();
+                return;
+            }
+
+            receiver.TriggerStuntRing();
+        }
+
+        // On top of the speed loss each obstacle family has its own bite: crates pay coins, oil slips, walls shove the car aside.
+        private void ApplyObstacleSideEffects(ICarInteractableReceiver receiver, Collider carCollider)
+        {
+            if (_definition.coinValue > 0)
+            {
+                receiver.CollectCoin(_definition.coinValue);
+            }
+
+            if (_definition.slipSeconds > 0f)
+            {
+                receiver.ApplySlip(_definition.slipSeconds);
+            }
+
+            if (_definition.sidePushSpeed > 0f)
+            {
+                float carX = carCollider != null ? carCollider.bounds.center.x : 0f;
+                receiver.ApplySidePush(ObstacleImpactUtility.GetSidePushDirection(transform.position.x, carX) * _definition.sidePushSpeed);
+            }
+        }
+
+        private void StartStaticShake()
+        {
+            _restPosition = transform.position;
+            _staticShakeAnimating = true;
+            _animTimer = 0f;
+            enabled = true;
         }
 
         private void HandleObstacleImpact()

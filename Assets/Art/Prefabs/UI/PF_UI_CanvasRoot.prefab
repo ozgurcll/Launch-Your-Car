@@ -231,6 +231,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7151463651912512993}
   - component: {fileID: 813734759412054754}
+  - component: {fileID: 3264038600099664443}
   m_Layer: 0
   m_Name: PF_UI_CanvasRoot
   m_TagString: Untagged
@@ -303,6 +304,18 @@ MonoBehaviour:
   - {fileID: 2822259578426464437}
   - {fileID: 9028860224060760903}
   stuntPopDuration: 0.85
+--- !u!114 &3264038600099664443
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2103265833067829212}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83f950d9367ab46be980724678af0165, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.UI.LocalizedTextGroup
 --- !u!1 &2171720204516143802
 GameObject:
   m_ObjectHideFlags: 0
@@ -2317,6 +2330,7 @@ MonoBehaviour:
   panLimitY: 950
   rubberBandMargin: 140
   scrollZoomSpeed: 0.12
+  framePadding: 48
 --- !u!224 &383371567632568093 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 259113420910817933, guid: 9b566139a1b634803be366fcaf8b1bdf, type: 3}
@@ -6301,6 +6315,7 @@ MonoBehaviour:
   confirmHoldButton: {fileID: 6714715861255896355}
   confirmHoldTrigger: {fileID: 8262833496293952535}
   cancelButton: {fileID: 2648761706367275906}
+  closeXButton: {fileID: 0}
   dimmerButton: {fileID: 5367415615778519202}
 --- !u!114 &2439483854374835083 stripped
 MonoBehaviour:
@@ -7018,6 +7033,17 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 8434653879562547401, guid: 9c010b07c73644390847782030fd59ff, type: 3}
   m_PrefabInstance: {fileID: 4076754845142643813}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &5668493856456378044 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8518844360836870873, guid: 9c010b07c73644390847782030fd59ff, type: 3}
+  m_PrefabInstance: {fileID: 4076754845142643813}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!114 &5739520333614619825 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8589866126315317460, guid: 9c010b07c73644390847782030fd59ff, type: 3}
@@ -7112,12 +7138,14 @@ MonoBehaviour:
   upgradeManager: {fileID: 0}
   missionManager: {fileID: 0}
   skillTreeManager: {fileID: 0}
+  skillTreeView: {fileID: 0}
   economyEvents: {fileID: 11400000, guid: ccec48238bb5c4cdb9aa287f23baf828, type: 2}
   uiRequests: {fileID: 11400000, guid: a69fada8488004b6fa5eac2a405189ee, type: 2}
   tierBannerImage: {fileID: 520948144686040998}
   tierTitleText: {fileID: 8094986506766509973}
   distanceResultText: {fileID: 6772484689581090743}
   bestDistanceText: {fileID: 2535426355863687875}
+  nextGoalText: {fileID: 5668493856456378044}
   newBestBadge: {fileID: 8673249193502881390}
   starburstTransform: {fileID: 7670436258484905836}
   weakBannerSprite: {fileID: 21300000, guid: 06928e5c2e91843a0ac1e4c6d8dde3cb, type: 3}
@@ -7490,6 +7518,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!114 &1710859870638840793 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4849621616199311607, guid: 40b995343fc1246fc82cdacb8202a9a0, type: 3}
+  m_PrefabInstance: {fileID: 6121342792938273582}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1 &2144905209515875355 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 5275785793211705141, guid: 40b995343fc1246fc82cdacb8202a9a0, type: 3}
@@ -7522,6 +7561,8 @@ MonoBehaviour:
   reduceFlashingToggle: {fileID: 0}
   colorblindToggle: {fileID: 0}
   batterySaverToggle: {fileID: 0}
+  languageButton: {fileID: 1710859870638840793}
+  languageValueText: {fileID: 4802309023610696755}
 --- !u!114 &2412913214708532647 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8470992853067628169, guid: 40b995343fc1246fc82cdacb8202a9a0, type: 3}
@@ -7606,6 +7647,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.UI.UIButtonFeedback
   pressedScale: 0.94
   animSpeed: 18
+--- !u!114 &4802309023610696755 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1609573192795180829, guid: 40b995343fc1246fc82cdacb8202a9a0, type: 3}
+  m_PrefabInstance: {fileID: 6121342792938273582}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!114 &4875511331743906090 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 1682705166576845316, guid: 40b995343fc1246fc82cdacb8202a9a0, type: 3}
@@ -7899,7 +7951,7 @@ MonoBehaviour:
   greenZoneGlow: {fileID: 4769208925579069421}
   countdownText: {fileID: 5235723144352900351}
   chargeHintObject: {fileID: 9153234591322871197}
-  pauseButton: {fileID: 0}
+  pauseButton: {fileID: 7348665555253437277}
   segmentFillImages:
   - {fileID: 6219627783379472576}
   - {fileID: 1710067707356070343}
@@ -7967,6 +8019,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!114 &7348665555253437277 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 50024352895682624, guid: c8d6186ced1ae4f6496904aea241bef9, type: 3}
+  m_PrefabInstance: {fileID: 7298659896217627421}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!114 &7520500252629112854 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 942417405437637387, guid: c8d6186ced1ae4f6496904aea241bef9, type: 3}

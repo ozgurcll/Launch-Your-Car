@@ -68,6 +68,18 @@ namespace LaunchYourCar.UI
         public SkillBranch Branch => _branch;
         public RectTransform RectTransform => _rectTransform != null ? _rectTransform : (RectTransform)transform;
 
+        // Null while the node only carries the padlock placeholder (IMG_Icon switched off in the prefab).
+        public Sprite IconSprite
+        {
+            get
+            {
+                Transform icon = transform.Find("IMG_Icon");
+                if (icon == null || !icon.gameObject.activeSelf) return null;
+                Image iconImg = icon.GetComponent<Image>();
+                return iconImg != null ? iconImg.sprite : null;
+            }
+        }
+
         private void Awake()
         {
             _rectTransform = transform as RectTransform;
@@ -158,7 +170,7 @@ namespace LaunchYourCar.UI
                 prestigeGatePill.SetActive(isPrestigeLocked);
                 if (isPrestigeLocked && gateText != null)
                 {
-                    gateText.SetText("Rebirth {0}", def.minPrestige);
+                    gateText.SetText(Localization.Get("Rebirth {0}"), def.minPrestige);
                 }
             }
 

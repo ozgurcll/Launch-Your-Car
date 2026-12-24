@@ -181,6 +181,13 @@ namespace LaunchYourCar.Editor
                 Make("mus.zone.meadow", "MUS_Meadow_L1_Base", "MusicDuck", true, 100, 1, 0, -8f, 0f, 1f, 1f, 0f),
                 Make("mus.zone.desert", "MUS_Desert_L1", "MusicDuck", true, 100, 1, 0, -8f, 0f, 1f, 1f, 0f),
                 Make("mus.zone.snow", "MUS_Snow_L1", "MusicDuck", true, 100, 1, 0, -8f, 0f, 1f, 1f, 0f),
+                // Vertical layers: AudioManager plays "<zone event>.l2" / ".l3" in sync with the base stem.
+                Make("mus.zone.meadow.l2", "MUS_Meadow_L2", "MusicDuck", true, 100, 1, 0, -8f, 0f, 1f, 1f, 0f),
+                Make("mus.zone.meadow.l3", "MUS_Meadow_L3", "MusicDuck", true, 100, 1, 0, -8f, 0f, 1f, 1f, 0f),
+                Make("mus.zone.desert.l2", "MUS_Desert_L2", "MusicDuck", true, 100, 1, 0, -8f, 0f, 1f, 1f, 0f),
+                Make("mus.zone.desert.l3", "MUS_Desert_L3", "MusicDuck", true, 100, 1, 0, -8f, 0f, 1f, 1f, 0f),
+                Make("mus.zone.snow.l2", "MUS_Snow_L2", "MusicDuck", true, 100, 1, 0, -8f, 0f, 1f, 1f, 0f),
+                Make("mus.zone.snow.l3", "MUS_Snow_L3", "MusicDuck", true, 100, 1, 0, -8f, 0f, 1f, 1f, 0f),
                 Make("amb.garage", "AMB_Garage_Loop", "Ambience", true, 150, 1, 0, -24f, 0f, 1f, 1f, 0f),
                 Make("amb.meadow", "AMB_Meadow_Loop", "Ambience", true, 150, 1, 0, -22f, 0f, 1f, 1f, 0f),
                 Make("amb.desert", "AMB_Desert_Loop", "Ambience", true, 150, 1, 0, -22f, 0f, 1f, 1f, 0f),

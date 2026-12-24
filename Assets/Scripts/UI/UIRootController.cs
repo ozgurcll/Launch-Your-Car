@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using LaunchYourCar.Core;
 using LaunchYourCar.Events;
+using LaunchYourCar.Data;
 
 namespace LaunchYourCar.UI
 {
@@ -285,11 +286,11 @@ namespace LaunchYourCar.UI
             {
                 string label = outcome.Tier switch
                 {
-                    LaunchTier.Weak => "WEAK",
-                    LaunchTier.Good => "GOOD!",
-                    LaunchTier.Great => "GREAT!",
-                    LaunchTier.Perfect => "PERFECT!",
-                    _ => "GO!"
+                    LaunchTier.Weak => Localization.Get("WEAK"),
+                    LaunchTier.Good => Localization.Get("GOOD!"),
+                    LaunchTier.Great => Localization.Get("GREAT!"),
+                    LaunchTier.Perfect => Localization.Get("PERFECT!"),
+                    _ => Localization.Get("GO!")
                 };
                 tierLabelText.SetText(label);
             }
@@ -309,7 +310,7 @@ namespace LaunchYourCar.UI
             if (stuntPopSlots[idx] != null) stuntPopSlots[idx].SetActive(true);
             if (stuntPopTexts != null && idx < stuntPopTexts.Length && stuntPopTexts[idx] != null)
             {
-                stuntPopTexts[idx].text = bonusCoins > 0 ? $"{label} +{bonusCoins}" : label;
+                stuntPopTexts[idx].text = bonusCoins > 0 ? $"{Localization.Get(label)} +{bonusCoins}" : Localization.Get(label);
             }
             _stuntPopTimers[idx] = stuntPopDuration;
         }

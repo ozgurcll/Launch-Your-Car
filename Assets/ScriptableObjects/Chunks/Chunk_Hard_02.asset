@@ -18,53 +18,53 @@ MonoBehaviour:
   lengthMeters: 100
   allowedZoneIds: []
   placements:
-  - objectId: jersey_barrier
-    localX: 0
+  - objectId: oil_barrel
+    localX: -4.125
     localZ: 15
     localY: 0
     yawDegrees: 0
-  - objectId: oil_barrel
-    localX: 3.2
+  - objectId: jersey_barrier
+    localX: 0
     localZ: 15
     localY: 0
     yawDegrees: 0
   - objectId: construction_gate
-    localX: -3.2
-    localZ: 35
+    localX: -2.75
+    localZ: 32
     localY: 0
     yawDegrees: 0
   - objectId: jersey_barrier
-    localX: 3.2
-    localZ: 35
-    localY: 0
-    yawDegrees: 0
-  - objectId: wall_low
-    localX: -3.2
-    localZ: 55
+    localX: 2.75
+    localZ: 42
     localY: 0
     yawDegrees: 0
   - objectId: tire_stack
-    localX: 0
+    localX: -1.375
+    localZ: 55
+    localY: 0
+    yawDegrees: 0
+  - objectId: wall_low
+    localX: 2.75
     localZ: 55
     localY: 0
     yawDegrees: 0
   - objectId: coin
-    localX: 3.2
+    localX: -4.125
     localZ: 55
     localY: 0.8
     yawDegrees: 0
   - objectId: coin
-    localX: 3.2
+    localX: -4.125
     localZ: 61
     localY: 0.8
     yawDegrees: 0
   - objectId: oil_barrel
-    localX: -3.2
+    localX: -4.125
     localZ: 75
     localY: 0
     yawDegrees: 0
   - objectId: construction_gate
-    localX: 3.2
+    localX: 2.75
     localZ: 75
     localY: 0
     yawDegrees: 0

@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using LaunchYourCar.Core;
 
 namespace LaunchYourCar.Data
 {
@@ -26,6 +27,30 @@ namespace LaunchYourCar.Data
         public bool enabled;
         [Min(1)] public int minEligibleCoins;
         public bool appliesToMilestones;
+    }
+
+    [Serializable]
+    public struct LuckyRunSettings
+    {
+        public bool enabled;
+        [Range(0f, 1f)] public float chance;
+        [Min(0)] public int minRunsCompleted;
+    }
+
+    [Serializable]
+    public struct LuckyRunBonusDefinition
+    {
+        public LuckyRunBonusType type;
+        [Min(1f)] public float multiplier;
+        public string toastText;
+    }
+
+    [Serializable]
+    public struct WelcomeBonusSettings
+    {
+        public bool enabled;
+        [Min(0)] public int runCount;
+        [Min(0)] public int guaranteedCoinsPerRun;
     }
 
     [CreateAssetMenu(fileName = "EconomyConfig", menuName = "LaunchYourCar/Config/Economy Config")]
@@ -71,6 +96,29 @@ namespace LaunchYourCar.Data
             new MilestoneDefinition { distanceMeters = 10000, coinReward = 8000 }
         };
 
+        [Header("Lucky Run Bonus (random per-run coin boost)")]
+        [SerializeField] private LuckyRunSettings luckyRun = new LuckyRunSettings
+        {
+            enabled = true,
+            chance = 0.35f,
+            minRunsCompleted = 2
+        };
+
+        [SerializeField] private LuckyRunBonusDefinition[] luckyRunBonuses =
+        {
+            new LuckyRunBonusDefinition { type = LuckyRunBonusType.PickupCoins,   multiplier = 2.0f, toastText = "LUCKY RUN! 2x PICKUP COINS" },
+            new LuckyRunBonusDefinition { type = LuckyRunBonusType.DistanceCoins, multiplier = 1.5f, toastText = "LUCKY RUN! 1.5x DISTANCE COINS" },
+            new LuckyRunBonusDefinition { type = LuckyRunBonusType.StuntCoins,    multiplier = 2.0f, toastText = "LUCKY RUN! 2x STUNT COINS" }
+        };
+
+        [Header("Welcome Bonus (first runs always afford the cheapest Skill Tree node)")]
+        [SerializeField] private WelcomeBonusSettings welcomeBonus = new WelcomeBonusSettings
+        {
+            enabled = true,
+            runCount = 2,
+            guaranteedCoinsPerRun = 60
+        };
+
         public float CoinsPerMeter => coinsPerMeter;
         public int NitroRefillBaseCost => nitroRefillBaseCost;
         public float NitroRefillGrowth => nitroRefillGrowth;
@@ -78,6 +126,9 @@ namespace LaunchYourCar.Data
         public AdReviveSettings AdRevive => adRevive;
         public ResultsDoubleCoinAdSettings ResultsDoubleCoinAd => resultsDoubleCoinAd;
         public MilestoneDefinition[] Milestones => milestones;
+        public LuckyRunSettings LuckyRun => luckyRun;
+        public LuckyRunBonusDefinition[] LuckyRunBonuses => luckyRunBonuses;
+        public WelcomeBonusSettings WelcomeBonus => welcomeBonus;
 
         public int GetNitroRefillCost(int usesThisRun)
         {
@@ -87,6 +138,25 @@ namespace LaunchYourCar.Data
         public float GetAdReviveFuelSeconds(int usesThisRun)
         {
             return adRevive.extraFuelSeconds * Mathf.Pow(adRevive.decayPerUse, usesThisRun);
+        }
+
+        // Rolls are passed in (0..1) so the result stays deterministic in EditMode tests.
+        public bool TryRollLuckyRunBonus(int runsCompleted, float chanceRoll01, float pickRoll01, out LuckyRunBonusDefinition bonus)
+        {
+            bonus = default;
+            if (!luckyRun.enabled || luckyRunBonuses == null || luckyRunBonuses.Length == 0) return false;
+            if (runsCompleted < luckyRun.minRunsCompleted) return false;
+            if (Mathf.Clamp01(chanceRoll01) >= luckyRun.chance) return false;
+
+            int index = Mathf.Min(luckyRunBonuses.Length - 1, Mathf.FloorToInt(Mathf.Clamp01(pickRoll01) * luckyRunBonuses.Length));
+            bonus = luckyRunBonuses[index];
+            return true;
+        }
+
+        public int GetWelcomeBonusCoins(int runsCompleted, int earnedCoins)
+        {
+            if (!welcomeBonus.enabled || runsCompleted >= welcomeBonus.runCount) return 0;
+            return Mathf.Max(0, welcomeBonus.guaranteedCoinsPerRun - earnedCoins);
         }
     }
 }

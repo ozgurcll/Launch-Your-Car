@@ -19,37 +19,37 @@ MonoBehaviour:
   allowedZoneIds: []
   placements:
   - objectId: cone
-    localX: 3.2
+    localX: 4.125
     localZ: 16
     localY: 0
     yawDegrees: 0
   - objectId: road_sign_warning
-    localX: -3.2
+    localX: -4.125
     localZ: 36
     localY: 0
     yawDegrees: 0
   - objectId: tire_stack
-    localX: 0
+    localX: 1.375
     localZ: 56
     localY: 0
     yawDegrees: 0
   - objectId: coin
-    localX: 3.2
+    localX: 4.125
     localZ: 56
     localY: 0.8
     yawDegrees: 0
   - objectId: coin
-    localX: 3.2
+    localX: 4.125
     localZ: 62
     localY: 0.8
     yawDegrees: 0
   - objectId: road_sign_arrow
-    localX: 3.2
+    localX: 4.125
     localZ: 78
     localY: 0
     yawDegrees: 0
   - objectId: hay_bale
-    localX: -3.2
+    localX: -2.75
     localZ: 90
     localY: 0
     yawDegrees: 0

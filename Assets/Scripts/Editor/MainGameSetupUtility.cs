@@ -199,6 +199,7 @@ namespace LaunchYourCar.Editor
             SetField(upgradeManager, "prestigeConfig", prestigeConfig);
             SetField(upgradeManager, "economyEvents", economyEvents);
             SetField(upgradeManager, "uiRequests", uiRequests);
+            SetField(upgradeManager, "localizationTable", AssetDatabase.LoadAssetAtPath<LocalizationTableSO>($"{ConfigsDir}/LocalizationTable.asset"));
 
             SetField(skillTreeManager, "catalog", skillTreeCatalog);
             SetField(skillTreeManager, "upgradeManager", upgradeManager);
@@ -270,6 +271,8 @@ namespace LaunchYourCar.Editor
             GameObject signPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Prefabs/World/PF_DistanceSign.prefab");
             SetField(chunkSpawner, "distanceSignPrefab", signPrefab);
             SetField(chunkSpawner, "carTransform", carRootGo.transform);
+            SetField(chunkSpawner, "upgradeManager", upgradeManager);
+            SetField(chunkSpawner, "bestMarkerPrefab", AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Prefabs/World/PF_BestMarker.prefab"));
             SetField(chunkSpawner, "runEvents", runEvents);
 
             // AudioManager & HapticsService
@@ -572,85 +575,88 @@ namespace LaunchYourCar.Editor
         }
 
         // GDD v1.0 §6.2: 15 chunks (5 Easy, 5 Mid, 5 Hard) — 3 ObstacleOnly, 1 StuntRamp, 1 BoostOrLaunch per tier.
-        // 3 lanes (-3.2, 0.0, +3.2), 4 rows x 25m, max 2 blocked lanes per row, no impossible left<->right jumps.
+        // 4 ghost lanes of 2.75m (L1..L4). Narrow obstacles take one lane, wide ones (hay_bale, construction_gate,
+        // wall_low, jersey_barrier) take two (LW = L1+L2, C = L2+L3, RW = L3+L4). Every row keeps at least one lane free
+        // and inside a chunk the free lane of the next row is never more than one lane away.
         private static ChunkDefinitionSO[] CreateV1Chunks15()
         {
-            const float L = -3.2f, C = 0f, R = 3.2f;
+            const float L1 = -4.125f, L2 = -1.375f, L3 = 1.375f, L4 = 4.125f;
+            const float LW = -2.75f, C = 0f, RW = 2.75f;
             var list = new List<ChunkDefinitionSO>(15)
             {
                 // --- EASY (5): 3 ObstacleOnly (4-5 obs), 1 StuntRamp (+StuntRing), 1 BoostOrLaunch ---
                 CreateOrUpdateChunk("Chunk_Easy_01", ChunkDifficulty.Easy, ChunkType.ObstacleOnly, new[]
                 {
-                    Place("road_sign_warning", L, 18f, 0f), Place("coin", C, 18f, 0.8f), Place("coin", C, 24f, 0.8f),
-                    Place("hay_bale", R, 42f, 0f), Place("cone", L, 65f, 0f), Place("tire_stack", C, 85f, 0f),
-                    Place("coin", R, 85f, 0.8f)
+                    Place("road_sign_warning", L1, 18f, 0f), Place("coin", L3, 18f, 0.8f), Place("coin", L3, 24f, 0.8f),
+                    Place("hay_bale", RW, 42f, 0f), Place("cone", L1, 65f, 0f), Place("tire_stack", L2, 85f, 0f),
+                    Place("coin", L4, 85f, 0.8f)
                 }),
                 CreateOrUpdateChunk("Chunk_Easy_02", ChunkDifficulty.Easy, ChunkType.ObstacleOnly, new[]
                 {
-                    Place("hay_bale", C, 20f, 0f), Place("coin", L, 20f, 0.8f), Place("coin", L, 26f, 0.8f),
-                    Place("road_sign_arrow", L, 45f, 0f), Place("crate", R, 68f, 0f), Place("cone", L, 88f, 0f),
-                    Place("fuel_can", R, 88f, 0.8f)
+                    Place("hay_bale", C, 20f, 0f), Place("coin", L1, 20f, 0.8f), Place("coin", L1, 26f, 0.8f),
+                    Place("road_sign_arrow", L1, 45f, 0f), Place("crate", L4, 68f, 0f), Place("cone", L1, 88f, 0f),
+                    Place("fuel_can", L4, 88f, 0.8f)
                 }),
                 CreateOrUpdateChunk("Chunk_Easy_03", ChunkDifficulty.Easy, ChunkType.ObstacleOnly, new[]
                 {
-                    Place("cone", R, 16f, 0f), Place("road_sign_warning", L, 36f, 0f), Place("tire_stack", C, 56f, 0f),
-                    Place("coin", R, 56f, 0.8f), Place("coin", R, 62f, 0.8f),
-                    Place("road_sign_arrow", R, 78f, 0f), Place("hay_bale", L, 90f, 0f)
+                    Place("cone", L4, 16f, 0f), Place("road_sign_warning", L1, 36f, 0f), Place("tire_stack", L3, 56f, 0f),
+                    Place("coin", L4, 56f, 0.8f), Place("coin", L4, 62f, 0.8f),
+                    Place("road_sign_arrow", L4, 78f, 0f), Place("hay_bale", LW, 90f, 0f)
                 }),
                 CreateOrUpdateChunk("Chunk_Easy_04", ChunkDifficulty.Easy, ChunkType.StuntRamp, new[]
                 {
-                    Place("road_sign_warning", L, 16f, 0f), Place("hay_bale", R, 16f, 0f),
+                    Place("road_sign_warning", L1, 16f, 0f), Place("hay_bale", RW, 16f, 0f),
                     Place("ramp_small", C, 38f, 0f),
-                    Place("stunt_ring", C, 55f, 1.5f),
-                    Place("coin", C, 52f, 2.2f), Place("coin", C, 58f, 2.5f), Place("coin", C, 64f, 2.0f),
-                    Place("cone", L, 84f, 0f), Place("tire_stack", R, 84f, 0f)
+                    Place("stunt_ring", C, 47f, -2.7f),
+                    Place("coin", C, 44f, 2.0f), Place("coin", C, 47f, 2.2f), Place("coin", C, 50f, 2.0f),
+                    Place("cone", L1, 84f, 0f), Place("tire_stack", L4, 84f, 0f)
                 }),
                 CreateOrUpdateChunk("Chunk_Easy_05", ChunkDifficulty.Easy, ChunkType.BoostOrLaunch, new[]
                 {
-                    Place("tire_stack", L, 18f, 0f), Place("road_sign_arrow", R, 38f, 0f),
+                    Place("tire_stack", L1, 18f, 0f), Place("road_sign_arrow", L4, 38f, 0f),
                     Place("boost_pad", C, 56f, 0f),
                     Place("coin", C, 66f, 0.8f), Place("coin", C, 72f, 0.8f),
-                    Place("cone", L, 86f, 0f), Place("hay_bale", R, 86f, 0f)
+                    Place("cone", L1, 86f, 0f), Place("hay_bale", RW, 86f, 0f)
                 }),
 
                 // --- MID (5): 3 ObstacleOnly (6-8 obs), 1 StuntRamp (+StuntRing), 1 BoostOrLaunch ---
                 CreateOrUpdateChunk("Chunk_Mid_01", ChunkDifficulty.Mid, ChunkType.ObstacleOnly, new[]
                 {
-                    Place("oil_barrel", L, 16f, 0f), Place("construction_gate", R, 16f, 0f),
-                    Place("crate", C, 40f, 0f), Place("road_sign_arrow", R, 40f, 0f),
-                    Place("wall_low", L, 64f, 0f), Place("tire_stack", C, 64f, 0f),
-                    Place("coin", R, 64f, 0.8f), Place("coin", R, 70f, 0.8f),
-                    Place("oil_barrel", L, 88f, 0f)
+                    Place("oil_barrel", L1, 16f, 0f), Place("construction_gate", RW, 16f, 0f),
+                    Place("crate", L2, 40f, 0f), Place("road_sign_arrow", L4, 40f, 0f),
+                    Place("wall_low", LW, 64f, 0f), Place("tire_stack", L3, 64f, 0f),
+                    Place("coin", L4, 64f, 0.8f), Place("coin", L4, 70f, 0.8f),
+                    Place("oil_barrel", L1, 88f, 0f)
                 }),
                 CreateOrUpdateChunk("Chunk_Mid_02", ChunkDifficulty.Mid, ChunkType.ObstacleOnly, new[]
                 {
-                    Place("construction_gate", C, 18f, 0f), Place("road_sign_warning", R, 18f, 0f),
-                    Place("oil_barrel", L, 42f, 0f), Place("hay_bale", R, 42f, 0f),
-                    Place("fuel_can", C, 48f, 0.8f),
-                    Place("jersey_barrier", L, 68f, 0f), Place("cone", C, 68f, 0f),
-                    Place("tire_stack", R, 90f, 0f)
+                    Place("construction_gate", C, 18f, 0f), Place("road_sign_warning", L4, 18f, 0f),
+                    Place("oil_barrel", L1, 42f, 0f), Place("hay_bale", RW, 42f, 0f),
+                    Place("fuel_can", L2, 48f, 0.8f),
+                    Place("jersey_barrier", LW, 68f, 0f), Place("cone", L3, 68f, 0f),
+                    Place("tire_stack", L4, 90f, 0f)
                 }),
                 CreateOrUpdateChunk("Chunk_Mid_03", ChunkDifficulty.Mid, ChunkType.ObstacleOnly, new[]
                 {
-                    Place("tire_stack", L, 16f, 0f), Place("road_sign_arrow", C, 16f, 0f),
-                    Place("construction_gate", R, 38f, 0f), Place("oil_barrel", L, 38f, 0f),
-                    Place("crate", C, 62f, 0f), Place("jersey_barrier", R, 62f, 0f),
-                    Place("coin", L, 62f, 0.8f), Place("coin", L, 68f, 0.8f),
-                    Place("oil_barrel", L, 86f, 0f), Place("road_sign_warning", R, 86f, 0f)
+                    Place("tire_stack", L1, 16f, 0f), Place("road_sign_arrow", L2, 16f, 0f),
+                    Place("construction_gate", RW, 38f, 0f), Place("oil_barrel", L1, 38f, 0f),
+                    Place("crate", L2, 62f, 0f), Place("jersey_barrier", RW, 62f, 0f),
+                    Place("coin", L1, 62f, 0.8f), Place("coin", L1, 68f, 0.8f),
+                    Place("oil_barrel", L1, 86f, 0f), Place("road_sign_warning", L4, 86f, 0f)
                 }),
                 CreateOrUpdateChunk("Chunk_Mid_04", ChunkDifficulty.Mid, ChunkType.StuntRamp, new[]
                 {
-                    Place("construction_gate", L, 16f, 0f), Place("oil_barrel", R, 16f, 0f),
+                    Place("construction_gate", LW, 16f, 0f), Place("oil_barrel", L4, 16f, 0f),
                     Place("ramp_big", C, 38f, 0f),
-                    Place("stunt_ring", C, 60f, 3.2f),
+                    Place("stunt_ring", C, 60f, 2.1f),
                     Place("coin", C, 54f, 4.0f), Place("coin", C, 62f, 4.4f), Place("coin", C, 70f, 3.8f),
-                    Place("tire_stack", L, 86f, 0f), Place("jersey_barrier", R, 86f, 0f), Place("cone", C, 94f, 0f)
+                    Place("tire_stack", L1, 86f, 0f), Place("jersey_barrier", RW, 86f, 0f), Place("cone", L3, 94f, 0f)
                 }),
                 CreateOrUpdateChunk("Chunk_Mid_05", ChunkDifficulty.Mid, ChunkType.BoostOrLaunch, new[]
                 {
-                    Place("jersey_barrier", L, 16f, 0f), Place("oil_barrel", C, 16f, 0f),
-                    Place("boost_pad", R, 36f, 0f),
-                    Place("construction_gate", L, 60f, 0f), Place("wall_low", R, 60f, 0f),
+                    Place("jersey_barrier", LW, 16f, 0f), Place("oil_barrel", L3, 16f, 0f),
+                    Place("boost_pad", RW, 36f, 0f),
+                    Place("construction_gate", LW, 56f, 0f), Place("wall_low", RW, 66f, 0f),
                     Place("launch_station", C, 78f, 0f),
                     Place("coin", C, 92f, 3.8f)
                 }),
@@ -658,47 +664,47 @@ namespace LaunchYourCar.Editor
                 // --- HARD (5): 3 ObstacleOnly (8-11 obs), 1 StuntRamp (+StuntRing), 1 BoostOrLaunch ---
                 CreateOrUpdateChunk("Chunk_Hard_01", ChunkDifficulty.Hard, ChunkType.ObstacleOnly, new[]
                 {
-                    Place("jersey_barrier", L, 14f, 0f), Place("wall_low", R, 14f, 0f),
-                    Place("oil_barrel", C, 36f, 0f), Place("construction_gate", R, 36f, 0f),
-                    Place("jersey_barrier", L, 58f, 0f), Place("tire_stack", R, 58f, 0f),
-                    Place("oil_barrel", L, 76f, 0f), Place("wall_low", C, 76f, 0f),
-                    Place("fuel_can", R, 80f, 0.8f),
-                    Place("jersey_barrier", L, 94f, 0f), Place("road_sign_arrow", R, 94f, 0f)
+                    Place("jersey_barrier", LW, 12f, 0f), Place("wall_low", RW, 22f, 0f),
+                    Place("oil_barrel", L2, 36f, 0f), Place("construction_gate", RW, 36f, 0f),
+                    Place("tire_stack", L1, 58f, 0f), Place("jersey_barrier", RW, 58f, 0f),
+                    Place("wall_low", C, 76f, 0f), Place("oil_barrel", L4, 76f, 0f),
+                    Place("fuel_can", L1, 80f, 0.8f),
+                    Place("road_sign_arrow", L1, 94f, 0f), Place("jersey_barrier", RW, 94f, 0f)
                 }),
                 CreateOrUpdateChunk("Chunk_Hard_02", ChunkDifficulty.Hard, ChunkType.ObstacleOnly, new[]
                 {
-                    Place("jersey_barrier", C, 15f, 0f), Place("oil_barrel", R, 15f, 0f),
-                    Place("construction_gate", L, 35f, 0f), Place("jersey_barrier", R, 35f, 0f),
-                    Place("wall_low", L, 55f, 0f), Place("tire_stack", C, 55f, 0f),
-                    Place("coin", R, 55f, 0.8f), Place("coin", R, 61f, 0.8f),
-                    Place("oil_barrel", L, 75f, 0f), Place("construction_gate", R, 75f, 0f),
+                    Place("oil_barrel", L1, 15f, 0f), Place("jersey_barrier", C, 15f, 0f),
+                    Place("construction_gate", LW, 32f, 0f), Place("jersey_barrier", RW, 42f, 0f),
+                    Place("tire_stack", L2, 55f, 0f), Place("wall_low", RW, 55f, 0f),
+                    Place("coin", L1, 55f, 0.8f), Place("coin", L1, 61f, 0.8f),
+                    Place("oil_barrel", L1, 75f, 0f), Place("construction_gate", RW, 75f, 0f),
                     Place("jersey_barrier", C, 92f, 0f)
                 }),
                 CreateOrUpdateChunk("Chunk_Hard_03", ChunkDifficulty.Hard, ChunkType.ObstacleOnly, new[]
                 {
-                    Place("oil_barrel", L, 14f, 0f), Place("jersey_barrier", C, 14f, 0f),
-                    Place("construction_gate", L, 34f, 0f), Place("tire_stack", R, 34f, 0f),
-                    Place("oil_barrel", C, 54f, 0f), Place("jersey_barrier", R, 54f, 0f),
-                    Place("wall_low", L, 74f, 0f), Place("construction_gate", R, 74f, 0f),
-                    Place("crate", C, 92f, 0f), Place("road_sign_warning", L, 92f, 0f)
+                    Place("oil_barrel", L1, 14f, 0f), Place("jersey_barrier", C, 14f, 0f),
+                    Place("construction_gate", LW, 34f, 0f), Place("tire_stack", L4, 34f, 0f),
+                    Place("jersey_barrier", LW, 54f, 0f), Place("oil_barrel", L4, 54f, 0f),
+                    Place("wall_low", LW, 70f, 0f), Place("construction_gate", RW, 80f, 0f),
+                    Place("road_sign_warning", L1, 92f, 0f), Place("crate", L3, 92f, 0f)
                 }),
                 CreateOrUpdateChunk("Chunk_Hard_04", ChunkDifficulty.Hard, ChunkType.StuntRamp, new[]
                 {
-                    Place("jersey_barrier", L, 14f, 0f), Place("jersey_barrier", R, 14f, 0f),
-                    Place("oil_barrel", L, 32f, 0f), Place("construction_gate", R, 32f, 0f),
+                    Place("jersey_barrier", LW, 10f, 0f), Place("jersey_barrier", RW, 20f, 0f),
+                    Place("oil_barrel", L1, 32f, 0f), Place("construction_gate", RW, 32f, 0f),
                     Place("ramp_big", C, 44f, 0f),
-                    Place("stunt_ring", C, 64f, 3.5f),
+                    Place("stunt_ring", C, 64f, 2.1f),
                     Place("coin", C, 60f, 4.2f), Place("coin", C, 68f, 4.5f),
-                    Place("jersey_barrier", L, 84f, 0f), Place("wall_low", C, 84f, 0f),
-                    Place("oil_barrel", R, 95f, 0f), Place("cone", L, 95f, 0f)
+                    Place("jersey_barrier", LW, 82f, 0f), Place("cone", L4, 82f, 0f),
+                    Place("oil_barrel", L1, 92f, 0f), Place("wall_low", RW, 92f, 0f)
                 }),
                 CreateOrUpdateChunk("Chunk_Hard_05", ChunkDifficulty.Hard, ChunkType.BoostOrLaunch, new[]
                 {
-                    Place("jersey_barrier", C, 14f, 0f), Place("oil_barrel", R, 14f, 0f),
-                    Place("boost_pad", L, 32f, 0f),
-                    Place("construction_gate", L, 52f, 0f), Place("jersey_barrier", R, 52f, 0f),
+                    Place("jersey_barrier", C, 14f, 0f), Place("oil_barrel", L4, 14f, 0f),
+                    Place("boost_pad", LW, 32f, 0f),
+                    Place("jersey_barrier", RW, 48f, 0f), Place("construction_gate", LW, 58f, 0f),
                     Place("launch_station", C, 68f, 0f),
-                    Place("tire_stack", L, 88f, 0f), Place("wall_low", R, 88f, 0f), Place("fuel_can", C, 92f, 0.8f)
+                    Place("tire_stack", L1, 88f, 0f), Place("wall_low", RW, 88f, 0f), Place("fuel_can", L2, 92f, 0.8f)
                 })
             };
 
@@ -934,6 +940,8 @@ namespace LaunchYourCar.Editor
             }
             SetField(pauseView, "soundToggle", FindComp<Toggle>(pauseGo, "SafeArea/Panel_Pause/Toggles_Row/Toggle_Sound/Toggle"));
             SetField(pauseView, "hapticsToggle", FindComp<Toggle>(pauseGo, "SafeArea/Panel_Pause/Toggles_Row/Toggle_Haptics/Toggle"));
+            SetField(pauseView, "languageButton", FindComp<Button>(pauseGo, "SafeArea/Panel_Pause/Accessibility_Section/Controls_List/Row_Language/BTN_Language"));
+            SetField(pauseView, "languageValueText", FindComp<TMP_Text>(pauseGo, "SafeArea/Panel_Pause/Accessibility_Section/Controls_List/Row_Language/BTN_Language/TXT_LanguageValue"));
 
             // --- ResultsModalView ---
             ResultsModalView resultsView = GetOrAdd<ResultsModalView>(resultsGo);
@@ -985,6 +993,7 @@ namespace LaunchYourCar.Editor
 
             // --- UIRootController & Overlay (Toast, TierPopup, StuntPop_Pool) ---
             UIRootController rootCtrl = GetOrAdd<UIRootController>(uiRootGo);
+            GetOrAdd<LocalizedTextGroup>(uiRootGo);
             SetField(rootCtrl, "runEvents", runEvents);
             SetField(rootCtrl, "economyEvents", economyEvents);
             SetField(rootCtrl, "uiRequests", uiRequests);

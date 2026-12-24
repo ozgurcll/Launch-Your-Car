@@ -19,52 +19,52 @@ MonoBehaviour:
   allowedZoneIds: []
   placements:
   - objectId: tire_stack
-    localX: -3.2
+    localX: -4.125
     localZ: 16
     localY: 0
     yawDegrees: 0
   - objectId: road_sign_arrow
-    localX: 0
+    localX: -1.375
     localZ: 16
     localY: 0
     yawDegrees: 0
   - objectId: construction_gate
-    localX: 3.2
+    localX: 2.75
     localZ: 38
     localY: 0
     yawDegrees: 0
   - objectId: oil_barrel
-    localX: -3.2
+    localX: -4.125
     localZ: 38
     localY: 0
     yawDegrees: 0
   - objectId: crate
-    localX: 0
+    localX: -1.375
     localZ: 62
     localY: 0
     yawDegrees: 0
   - objectId: jersey_barrier
-    localX: 3.2
+    localX: 2.75
     localZ: 62
     localY: 0
     yawDegrees: 0
   - objectId: coin
-    localX: -3.2
+    localX: -4.125
     localZ: 62
     localY: 0.8
     yawDegrees: 0
   - objectId: coin
-    localX: -3.2
+    localX: -4.125
     localZ: 68
     localY: 0.8
     yawDegrees: 0
   - objectId: oil_barrel
-    localX: -3.2
+    localX: -4.125
     localZ: 86
     localY: 0
     yawDegrees: 0
   - objectId: road_sign_warning
-    localX: 3.2
+    localX: 4.125
     localZ: 86
     localY: 0
     yawDegrees: 0

@@ -2,8 +2,10 @@ using System.Collections.Generic;
 using UnityEngine;
 using LaunchYourCar.Core;
 using LaunchYourCar.Data;
+using LaunchYourCar.Economy;
 using LaunchYourCar.Events;
 using LaunchYourCar.Pooling;
+using LaunchYourCar.Vehicle;
 
 namespace LaunchYourCar.World
 {
@@ -43,6 +45,19 @@ namespace LaunchYourCar.World
             if (roll < obstacleWeight) return ChunkType.ObstacleOnly;
             if (roll < obstacleWeight + stuntWeight) return ChunkType.StuntRamp;
             return ChunkType.BoostOrLaunch;
+        }
+
+        public static bool IsRamp(string objectId) => objectId == "ramp_small" || objectId == "ramp_big";
+
+        // Stunt rings float above the road and are only reachable from a ramp launch (GDD v1.0 §6.2).
+        public static bool RequiresRampLaunch(string objectId) => objectId == "stunt_ring";
+
+        // Ramp skills multiply the launch velocity, which lifts the flight path by the same amount at every speed.
+        // A raised ring is lifted with it so ramp upgrades never turn the ring into a wall.
+        public static float GetRingRaiseMeters(float distanceFromRamp, float launchAngleDegrees, float rampBoostMultiplier)
+        {
+            if (distanceFromRamp <= 0f || rampBoostMultiplier <= 1f) return 0f;
+            return distanceFromRamp * Mathf.Sin(launchAngleDegrees * Mathf.Deg2Rad) * (rampBoostMultiplier - 1f);
         }
 
         public static ChunkDefinitionSO SelectChunk(
@@ -142,9 +157,11 @@ namespace LaunchYourCar.World
         [SerializeField] private WorldObjectCatalogSO worldObjectCatalog;
         [SerializeField] private ChunkDefinitionSO[] chunkDefinitions;
         [SerializeField] private GameObject distanceSignPrefab;
+        [SerializeField] private GameObject bestMarkerPrefab;
 
         [Header("Target & Events")]
         [SerializeField] private Transform carTransform;
+        [SerializeField] private UpgradeManager upgradeManager;
         [SerializeField] private RunEventsSO runEvents;
 
         [Header("Streaming Settings (GDD v1.0 §6.2)")]
@@ -166,6 +183,23 @@ namespace LaunchYourCar.World
         [SerializeField, Min(0f)] private float rampBigMinDistance = 600f;
         [SerializeField, Min(0f)] private float launchStationMinDistance = 1200f;
 
+        [Header("Personal Best Marker")]
+        [SerializeField, Min(0f)] private float bestMarkerMinDistance = 50f;
+
+        [Header("Roll-Out Rescue Fuel Can")]
+        [SerializeField, Min(0)] private int rescueFuelCansPerRun = 1;
+        [SerializeField, Min(0.1f)] private float rescueFuelCanLeadSeconds = 1.2f;
+        [SerializeField, Min(1f)] private float rescueFuelCanMinAhead = 15f;
+        [SerializeField, Min(1f)] private float rescueFuelCanMaxAhead = 45f;
+        [SerializeField, Min(0f)] private float rescueFuelCanMinSpeed = 12f;
+        [SerializeField, Min(0f)] private float rescueFuelCanLaneWidth = 2.75f;
+        [SerializeField, Min(0f)] private float rescueFuelCanClearanceX = 2.6f;
+        [SerializeField, Min(0f)] private float rescueFuelCanClearanceZ = 6f;
+        [SerializeField, Min(0f)] private float rescueFuelCanHeight = 0.8f;
+
+        private const int RescueFuelCanLaneCount = 4;
+        private const int RescueFuelCanRowAttempts = 3;
+
         private Transform _poolRoot;
         private Transform _activeWorldRoot;
 
@@ -184,10 +218,19 @@ namespace LaunchYourCar.World
         private bool _initialized;
         private bool _trackAtOrigin;
         private GamePhase _currentPhase = GamePhase.Garage;
+        private CarController _carController;
+        private GameObject _bestMarkerInstance;
+        private float _bestMarkerZ;
+        private int _rescueFuelCansSpawned;
+        private bool _rescueFuelCanPending;
 
         private void Awake()
         {
             InitializePools();
+            if (carTransform != null)
+            {
+                carTransform.TryGetComponent(out _carController);
+            }
         }
 
         private void OnEnable()
@@ -220,12 +263,21 @@ namespace LaunchYourCar.World
 
             if (_currentPhase != GamePhase.Driving && _currentPhase != GamePhase.RollOut) return;
 
+            // A can dropped under a flying car would be flown over, so it waits for the landing.
+            if (_rescueFuelCanPending && (_carController == null || _carController.IsGrounded))
+            {
+                _rescueFuelCanPending = false;
+                TrySpawnRescueFuelCan();
+            }
+
             float carZ = carTransform.position.z;
             float spawnHorizon = carZ + visibleChunksAhead * chunkLengthMeters;
             int safetyCounter = 0;
+            bool trackChanged = false;
             while (_nextSpawnZ <= spawnHorizon && safetyCounter++ < 16)
             {
                 if (!SpawnNextChunk(isSafeStart: false)) break;
+                trackChanged = true;
             }
 
             float despawnThreshold = carZ - chunksKeptBehind * chunkLengthMeters;
@@ -233,12 +285,19 @@ namespace LaunchYourCar.World
             while (_activeChunks.Count > 0 && _activeChunks.Peek().EndZ < despawnThreshold && safetyCounter++ < 16)
             {
                 ReleaseChunk(_activeChunks.Dequeue());
+                trackChanged = true;
+            }
+
+            if (trackChanged)
+            {
+                UpdateBestMarkerVisibility();
             }
         }
 
         private void HandlePhaseChanged(GamePhase phase)
         {
             _currentPhase = phase;
+            _rescueFuelCanPending = phase == GamePhase.RollOut;
             if (phase == GamePhase.Driving)
             {
                 _trackAtOrigin = false;
@@ -246,6 +305,12 @@ namespace LaunchYourCar.World
             else if ((phase == GamePhase.Garage || phase == GamePhase.Charging) && !_trackAtOrigin)
             {
                 ResetTrack();
+            }
+
+            // Save data may load after the first ResetTrack, so the marker is re-read every time a run starts.
+            if (phase == GamePhase.Charging)
+            {
+                RefreshBestMarker();
             }
         }
 
@@ -262,6 +327,7 @@ namespace LaunchYourCar.World
             _lastChunkId = null;
             _consecutiveSameCount = 0;
             _lastSpawnedObjectZ.Clear();
+            _rescueFuelCansSpawned = 0;
 
             for (int i = 0; i < visibleChunksAhead + 1; i++)
             {
@@ -269,6 +335,99 @@ namespace LaunchYourCar.World
             }
 
             _trackAtOrigin = true;
+            RefreshBestMarker();
+        }
+
+        private void RefreshBestMarker()
+        {
+            _bestMarkerZ = upgradeManager != null ? upgradeManager.BestDistanceMeters : 0f;
+            UpdateBestMarkerVisibility();
+        }
+
+        // The marker is a single instance, shown only while the road chunk under it is alive.
+        private void UpdateBestMarkerVisibility()
+        {
+            if (bestMarkerPrefab == null || _activeWorldRoot == null) return;
+
+            bool show = _bestMarkerZ >= bestMarkerMinDistance && FindActiveChunkAt(_bestMarkerZ) != null;
+            if (show && _bestMarkerInstance == null)
+            {
+                _bestMarkerInstance = Instantiate(bestMarkerPrefab, _activeWorldRoot);
+            }
+            if (_bestMarkerInstance == null) return;
+
+            if (show)
+            {
+                _bestMarkerInstance.transform.SetPositionAndRotation(new Vector3(0f, 0f, _bestMarkerZ), Quaternion.identity);
+            }
+            if (_bestMarkerInstance.activeSelf != show)
+            {
+                _bestMarkerInstance.SetActive(show);
+            }
+        }
+
+        private ActiveChunkRecord FindActiveChunkAt(float worldZ)
+        {
+            foreach (ActiveChunkRecord record in _activeChunks)
+            {
+                if (worldZ >= record.StartZ && worldZ < record.EndZ) return record;
+            }
+            return null;
+        }
+
+        // Roll-Out rescue: one fuel_can drops ahead when fuel runs dry, so a Clutch Save is always within reach.
+        private void TrySpawnRescueFuelCan()
+        {
+            if (_rescueFuelCansSpawned >= rescueFuelCansPerRun || carTransform == null) return;
+
+            float speed = _carController != null ? _carController.ForwardSpeed : 0f;
+            if (speed < rescueFuelCanMinSpeed) return;
+
+            float ahead = Mathf.Clamp(speed * rescueFuelCanLeadSeconds, rescueFuelCanMinAhead, rescueFuelCanMaxAhead);
+
+            // Same 4 ghost lanes as the V1 chunks. Start on a random lane and take the first one that is clear;
+            // a fully blocked row is skipped by stepping further down the road.
+            int startLane = Random.Range(0, RescueFuelCanLaneCount);
+            for (int step = 0; step < RescueFuelCanRowAttempts; step++)
+            {
+                float worldZ = carTransform.position.z + ahead + step * rescueFuelCanClearanceZ;
+                ActiveChunkRecord record = FindActiveChunkAt(worldZ);
+                if (record == null) return;
+
+                for (int i = 0; i < RescueFuelCanLaneCount; i++)
+                {
+                    int lane = (startLane + i) % RescueFuelCanLaneCount;
+                    float laneX = (lane - (RescueFuelCanLaneCount - 1) * 0.5f) * rescueFuelCanLaneWidth;
+                    if (IsRescueSpotBlocked(record, laneX, worldZ)) continue;
+
+                    Vector3 worldPos = new Vector3(laneX, rescueFuelCanHeight, worldZ);
+                    if (SpawnWorldObject("fuel_can", record.ZoneId, worldPos, Quaternion.identity, record))
+                    {
+                        _rescueFuelCansSpawned++;
+                    }
+                    return;
+                }
+            }
+        }
+
+        private bool IsRescueSpotBlocked(ActiveChunkRecord record, float laneX, float worldZ)
+        {
+            for (int i = 0; i < record.Objects.Count; i++)
+            {
+                GameObject instance = record.Objects[i].Instance;
+                if (instance == null || !instance.activeInHierarchy) continue;
+
+                // Coins and cans mark the free lane, so pickups never block the spot.
+                WorldObjectDefinition def = worldObjectCatalog != null ? worldObjectCatalog.FindById(record.Objects[i].ObjectId) : null;
+                if (def != null && def.category == WorldObjectCategory.Pickup) continue;
+
+                Vector3 pos = instance.transform.position;
+                if (Mathf.Abs(pos.z - worldZ) <= rescueFuelCanClearanceZ && Mathf.Abs(pos.x - laneX) <= rescueFuelCanClearanceX)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private void InitializePools()
@@ -413,6 +572,8 @@ namespace LaunchYourCar.World
             ChunkObjectPlacement[] placements = chunkDef.Placements;
             if (placements == null || worldObjectCatalog == null) return;
 
+            bool hasRamp = HasSpawnableRamp(placements, startZ);
+
             for (int i = 0; i < placements.Length; i++)
             {
                 ChunkObjectPlacement p = placements[i];
@@ -421,36 +582,86 @@ namespace LaunchYourCar.World
                 // Enforce global distance cooldowns for helper objects (GDD v1.0 §6.2).
                 if (!CanSpawnWithGlobalCooldown(p.objectId, worldZ)) continue;
 
-                WorldObjectDefinition def = worldObjectCatalog.FindById(p.objectId);
-                if (def == null) continue;
-
-                string poolKey = GetBiomePoolKey(p.objectId, zoneId);
-                if (!_objectPools.TryGetValue(poolKey, out GameObjectPool objPool))
-                {
-                    poolKey = p.objectId;
-                    if (!_objectPools.TryGetValue(poolKey, out objPool)) continue;
-                }
+                // A ring whose ramp was culled by its cooldown cannot be reached, so it is culled too.
+                if (!hasRamp && ChunkSelectionUtility.RequiresRampLaunch(p.objectId)) continue;
 
                 Vector3 worldPos = new Vector3(p.localX, p.localY, worldZ);
-                Quaternion worldRot = Quaternion.Euler(0f, p.yawDegrees, 0f);
-                GameObject go = objPool.Get(worldPos, worldRot, _activeWorldRoot);
-
-                WorldInteractable interactable = go.GetComponent<WorldInteractable>();
-                if (interactable == null)
+                if (p.localY > 0f && ChunkSelectionUtility.RequiresRampLaunch(p.objectId))
                 {
-                    interactable = go.AddComponent<WorldInteractable>();
+                    worldPos.y += GetRingRaise(placements, p.localZ);
                 }
-                interactable.Configure(def);
-                interactable.ResetInteractable();
 
-                RecordCooldownSpawn(p.objectId, worldZ);
-
-                record.Objects.Add(new SpawnedObjectRecord
+                Quaternion worldRot = Quaternion.Euler(0f, p.yawDegrees, 0f);
+                if (SpawnWorldObject(p.objectId, zoneId, worldPos, worldRot, record))
                 {
-                    ObjectId = poolKey,
-                    Instance = go
-                });
+                    RecordCooldownSpawn(p.objectId, worldZ);
+                }
             }
+        }
+
+        // Rings standing above the road follow the flight path of the closest ramp before them (arch rings sunk into the road stay put).
+        private float GetRingRaise(ChunkObjectPlacement[] placements, float ringLocalZ)
+        {
+            if (_carController == null) return 0f;
+
+            int rampIndex = -1;
+            for (int i = 0; i < placements.Length; i++)
+            {
+                ChunkObjectPlacement p = placements[i];
+                if (!ChunkSelectionUtility.IsRamp(p.objectId) || p.localZ >= ringLocalZ) continue;
+                if (rampIndex < 0 || p.localZ > placements[rampIndex].localZ) rampIndex = i;
+            }
+            if (rampIndex < 0) return 0f;
+
+            ChunkObjectPlacement ramp = placements[rampIndex];
+            WorldObjectDefinition rampDef = worldObjectCatalog.FindById(ramp.objectId);
+            if (rampDef == null) return 0f;
+
+            return ChunkSelectionUtility.GetRingRaiseMeters(
+                ringLocalZ - ramp.localZ, rampDef.launchAngleDegrees, _carController.ActiveStats.RampBoostMultiplier);
+        }
+
+        private bool HasSpawnableRamp(ChunkObjectPlacement[] placements, float startZ)
+        {
+            for (int i = 0; i < placements.Length; i++)
+            {
+                ChunkObjectPlacement p = placements[i];
+                if (ChunkSelectionUtility.IsRamp(p.objectId) && CanSpawnWithGlobalCooldown(p.objectId, startZ + p.localZ))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private bool SpawnWorldObject(string objectId, string zoneId, Vector3 worldPos, Quaternion worldRot, ActiveChunkRecord record)
+        {
+            WorldObjectDefinition def = worldObjectCatalog != null ? worldObjectCatalog.FindById(objectId) : null;
+            if (def == null) return false;
+
+            string poolKey = GetBiomePoolKey(objectId, zoneId);
+            if (!_objectPools.TryGetValue(poolKey, out GameObjectPool objPool))
+            {
+                poolKey = objectId;
+                if (!_objectPools.TryGetValue(poolKey, out objPool)) return false;
+            }
+
+            GameObject go = objPool.Get(worldPos, worldRot, _activeWorldRoot);
+
+            WorldInteractable interactable = go.GetComponent<WorldInteractable>();
+            if (interactable == null)
+            {
+                interactable = go.AddComponent<WorldInteractable>();
+            }
+            interactable.Configure(def);
+            interactable.ResetInteractable();
+
+            record.Objects.Add(new SpawnedObjectRecord
+            {
+                ObjectId = poolKey,
+                Instance = go
+            });
+            return true;
         }
 
         private static string GetBiomePoolKey(string objectId, string zoneId)

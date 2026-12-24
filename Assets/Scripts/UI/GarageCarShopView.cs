@@ -48,6 +48,7 @@ namespace LaunchYourCar.UI
 
         private void OnEnable()
         {
+            Localization.LanguageChanged += RefreshDisplay;
             if (buyButton != null) buyButton.onClick.AddListener(HandleBuyClicked);
             if (equipButton != null) equipButton.onClick.AddListener(HandleEquipClicked);
             if (tuneButton != null) tuneButton.onClick.AddListener(HandleTuneClicked);
@@ -78,6 +79,7 @@ namespace LaunchYourCar.UI
 
         private void OnDisable()
         {
+            Localization.LanguageChanged -= RefreshDisplay;
             if (buyButton != null) buyButton.onClick.RemoveListener(HandleBuyClicked);
             if (equipButton != null) equipButton.onClick.RemoveListener(HandleEquipClicked);
             if (tuneButton != null) tuneButton.onClick.RemoveListener(HandleTuneClicked);
@@ -121,9 +123,9 @@ namespace LaunchYourCar.UI
             VehicleDefinition def = catalog.FindById(_selectedPreviewCarId);
             if (def == null) return;
 
-            if (carNameText != null) carNameText.text = def.displayName;
-            if (carTierText != null) carTierText.text = def.tierLabel;
-            if (perkDescText != null) perkDescText.text = $"{def.perkTitle}: {def.perkDescription}";
+            if (carNameText != null) carNameText.text = Localization.Get(def.displayName);
+            if (carTierText != null) carTierText.text = Localization.Get(def.tierLabel);
+            if (perkDescText != null) perkDescText.text = $"{Localization.Get(def.perkTitle)}: {Localization.Get(def.perkDescription)}";
 
             // Normalized stat bars (0..1)
             if (statSpeedFill != null) statSpeedFill.fillAmount = Mathf.Clamp01((def.speedMult - 0.85f) / 1.1f);
@@ -154,7 +156,7 @@ namespace LaunchYourCar.UI
             bool isOwnedOrEquipped = state == VehicleUnlockState.Owned || state == VehicleUnlockState.Equipped;
 
             if (lockedButtonRoot != null) lockedButtonRoot.SetActive(isLocked);
-            if (isLocked && unlockDistText != null) unlockDistText.SetText("REACH {0} m", def.unlockDistanceMeters);
+            if (isLocked && unlockDistText != null) unlockDistText.SetText(Localization.Get("REACH {0} m"), def.unlockDistanceMeters);
 
             if (buyButton != null)
             {
@@ -168,7 +170,7 @@ namespace LaunchYourCar.UI
             {
                 bool equipped = state == VehicleUnlockState.Equipped;
                 if (equipButton != null) equipButton.interactable = !equipped;
-                if (equipButtonText != null) equipButtonText.text = equipped ? "EQUIPPED" : "EQUIP";
+                if (equipButtonText != null) equipButtonText.text = equipped ? Localization.Get("EQUIPPED") : Localization.Get("EQUIP");
 
                 if (tuneButton != null)
                 {
@@ -180,7 +182,7 @@ namespace LaunchYourCar.UI
                         tuneButton.interactable = canTune;
                         if (tuneButtonText != null)
                         {
-                            tuneButtonText.text = tuneCost < 0 ? "MAX ★" : $"TUNE {tuneCost}";
+                            tuneButtonText.text = tuneCost < 0 ? Localization.Get("MAX ★") : Localization.Format("TUNE {0}", tuneCost);
                         }
                     }
                 }
@@ -240,8 +242,8 @@ namespace LaunchYourCar.UI
                     TMP_Text statusTxt = badge.GetComponentInChildren<TMP_Text>(true);
                     if (statusTxt != null)
                     {
-                        if (isEquipped) statusTxt.text = "EQUIPPED";
-                        else if (isOwned) statusTxt.text = "OWNED";
+                        if (isEquipped) statusTxt.text = Localization.Get("EQUIPPED");
+                        else if (isOwned) statusTxt.text = Localization.Get("OWNED");
                         else if (isUnlocked) statusTxt.SetText("{0}", cardDef.unlockCost);
                         else statusTxt.SetText("{0}m", cardDef.unlockDistanceMeters);
                     }

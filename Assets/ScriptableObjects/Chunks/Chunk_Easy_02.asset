@@ -24,32 +24,32 @@ MonoBehaviour:
     localY: 0
     yawDegrees: 0
   - objectId: coin
-    localX: -3.2
+    localX: -4.125
     localZ: 20
     localY: 0.8
     yawDegrees: 0
   - objectId: coin
-    localX: -3.2
+    localX: -4.125
     localZ: 26
     localY: 0.8
     yawDegrees: 0
   - objectId: road_sign_arrow
-    localX: -3.2
+    localX: -4.125
     localZ: 45
     localY: 0
     yawDegrees: 0
   - objectId: crate
-    localX: 3.2
+    localX: 4.125
     localZ: 68
     localY: 0
     yawDegrees: 0
   - objectId: cone
-    localX: -3.2
+    localX: -4.125
     localZ: 88
     localY: 0
     yawDegrees: 0
   - objectId: fuel_can
-    localX: 3.2
+    localX: 4.125
     localZ: 88
     localY: 0.8
     yawDegrees: 0

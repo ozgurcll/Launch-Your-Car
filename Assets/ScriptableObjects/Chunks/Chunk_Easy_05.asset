@@ -19,12 +19,12 @@ MonoBehaviour:
   allowedZoneIds: []
   placements:
   - objectId: tire_stack
-    localX: -3.2
+    localX: -4.125
     localZ: 18
     localY: 0
     yawDegrees: 0
   - objectId: road_sign_arrow
-    localX: 3.2
+    localX: 4.125
     localZ: 38
     localY: 0
     yawDegrees: 0
@@ -44,12 +44,12 @@ MonoBehaviour:
     localY: 0.8
     yawDegrees: 0
   - objectId: cone
-    localX: -3.2
+    localX: -4.125
     localZ: 86
     localY: 0
     yawDegrees: 0
   - objectId: hay_bale
-    localX: 3.2
+    localX: 2.75
     localZ: 86
     localY: 0
     yawDegrees: 0

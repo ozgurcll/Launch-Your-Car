@@ -7,10 +7,12 @@ namespace LaunchYourCar.Vehicle
     public class CarTriggerSensor : MonoBehaviour
     {
         private ICarInteractableReceiver _receiver;
+        private Collider _collider;
 
         private void Awake()
         {
             _receiver = GetComponent<ICarInteractableReceiver>();
+            _collider = GetComponent<Collider>();
         }
 
         private void OnTriggerEnter(Collider other)
@@ -20,7 +22,7 @@ namespace LaunchYourCar.Vehicle
             WorldInteractable interactable = other.GetComponentInParent<WorldInteractable>();
             if (interactable != null)
             {
-                interactable.TriggerInteraction(_receiver);
+                interactable.TriggerInteraction(_receiver, _collider);
             }
         }
     }

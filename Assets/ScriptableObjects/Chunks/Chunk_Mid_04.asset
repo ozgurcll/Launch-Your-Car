@@ -19,12 +19,12 @@ MonoBehaviour:
   allowedZoneIds: []
   placements:
   - objectId: construction_gate
-    localX: -3.2
+    localX: -2.75
     localZ: 16
     localY: 0
     yawDegrees: 0
   - objectId: oil_barrel
-    localX: 3.2
+    localX: 4.125
     localZ: 16
     localY: 0
     yawDegrees: 0
@@ -36,7 +36,7 @@ MonoBehaviour:
   - objectId: stunt_ring
     localX: 0
     localZ: 60
-    localY: 3.2
+    localY: 2.1
     yawDegrees: 0
   - objectId: coin
     localX: 0
@@ -54,17 +54,17 @@ MonoBehaviour:
     localY: 3.8
     yawDegrees: 0
   - objectId: tire_stack
-    localX: -3.2
+    localX: -4.125
     localZ: 86
     localY: 0
     yawDegrees: 0
   - objectId: jersey_barrier
-    localX: 3.2
+    localX: 2.75
     localZ: 86
     localY: 0
     yawDegrees: 0
   - objectId: cone
-    localX: 0
+    localX: 1.375
     localZ: 94
     localY: 0
     yawDegrees: 0

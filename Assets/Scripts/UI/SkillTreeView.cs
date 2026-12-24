@@ -207,6 +207,7 @@ namespace LaunchYourCar.UI
 
         private void OnEnable()
         {
+            Localization.LanguageChanged += RefreshAll;
             if (closeButton != null) closeButton.onClick.AddListener(HandleCloseClicked);
             if (openPrestigeButton != null) openPrestigeButton.onClick.AddListener(HandleOpenPrestigeClicked);
             if (centerMapButton != null) centerMapButton.onClick.AddListener(HandleCenterMapClicked);
@@ -255,6 +256,7 @@ namespace LaunchYourCar.UI
 
         private void OnDisable()
         {
+            Localization.LanguageChanged -= RefreshAll;
             if (closeButton != null) closeButton.onClick.RemoveListener(HandleCloseClicked);
             if (openPrestigeButton != null) openPrestigeButton.onClick.RemoveListener(HandleOpenPrestigeClicked);
             if (centerMapButton != null) centerMapButton.onClick.RemoveListener(HandleCenterMapClicked);
@@ -290,6 +292,46 @@ namespace LaunchYourCar.UI
             return skillTreeManager.GetNodeLevel(def.parentId) >= 1;
         }
 
+        // Node icons live on the hex prefabs, not in the catalog. Nodes without their own hex reuse the closest parent icon.
+        public Sprite FindNodeIcon(string nodeId)
+        {
+            if (hexNodes == null || skillTreeManager == null || skillTreeManager.Catalog == null) return null;
+
+            SkillNodeDefinition def = skillTreeManager.Catalog.FindNode(nodeId);
+            while (def != null)
+            {
+                for (int i = 0; i < hexNodes.Length; i++)
+                {
+                    if (hexNodes[i] == null || hexNodes[i].NodeId != def.id) continue;
+                    Sprite icon = hexNodes[i].IconSprite;
+                    if (icon != null) return icon;
+                }
+                def = string.IsNullOrEmpty(def.parentId) ? null : skillTreeManager.Catalog.FindNode(def.parentId);
+            }
+            return null;
+        }
+
+        private void FrameVisibleNodes()
+        {
+            if (mapPanZoom == null || hexNodes == null) return;
+
+            Vector2 min = Vector2.positiveInfinity;
+            Vector2 max = Vector2.negativeInfinity;
+            for (int i = 0; i < hexNodes.Length; i++)
+            {
+                HexNodeView view = hexNodes[i];
+                if (view == null || !view.gameObject.activeSelf) continue;
+
+                Vector2 pos = view.RectTransform.anchoredPosition;
+                Vector2 half = view.RectTransform.sizeDelta * 0.5f;
+                min = Vector2.Min(min, pos - half);
+                max = Vector2.Max(max, pos + half);
+            }
+
+            if (min.x > max.x) mapPanZoom.CenterMap(instant: false);
+            else mapPanZoom.FrameArea(Rect.MinMaxRect(min.x, min.y, max.x, max.y));
+        }
+
         private SkillTreeJuiceSettings GetJuice()
         {
             return feelConfig != null ? feelConfig.SkillTreeJuice : SkillTreeJuiceSettings.Default;
@@ -302,7 +344,7 @@ namespace LaunchYourCar.UI
             SkillTreeJuiceSettings juice = GetJuice();
             float stagger = juice.nodeStaggerSec > 0f ? juice.nodeStaggerSec : 0.02f;
 
-            // Stagger hex pop-ins outward from map center (0, 0) + find closest affordable node (§3.7-A).
+            // Stagger hex pop-ins outward from map center (0, 0) + select closest affordable node (§3.7-A).
             HexNodeView bestFocusNode = null;
             float bestFocusDistSq = float.MaxValue;
 
@@ -331,12 +373,10 @@ namespace LaunchYourCar.UI
                 _selectedNodeId = bestFocusNode.NodeId;
                 RefreshNodes();
                 RefreshDetailPanel();
-                mapPanZoom?.FocusOnNode(bestFocusNode.RectTransform, juice.openFocusDurationSec);
             }
-            else
-            {
-                mapPanZoom?.CenterMap(instant: false);
-            }
+
+            // Frame the whole revealed tree so edge nodes are never cut off on narrow portrait screens.
+            FrameVisibleNodes();
         }
 
         private UIPaletteTheme GetActivePalette()
@@ -389,8 +429,8 @@ namespace LaunchYourCar.UI
                     if (openPrestigeLabelText != null)
                     {
                         openPrestigeLabelText.text = ready
-                            ? $"REBIRTH! (+{prestigeManager.CalculatePendingPP()} PP)"
-                            : $"REBIRTH ({prestigeManager.CycleBestDistance}/{prestigeManager.RequiredDistance}m)";
+                            ? Localization.Format("REBIRTH! (+{0} PP)", prestigeManager.CalculatePendingPP())
+                            : Localization.Format("REBIRTH ({0}/{1}m)", prestigeManager.CycleBestDistance, prestigeManager.RequiredDistance);
                     }
                 }
             }
@@ -437,18 +477,18 @@ namespace LaunchYourCar.UI
             SkillNodeState state = skillTreeManager.GetNodeState(def.id);
             int cost = skillTreeManager.GetNodeCost(def.id);
 
-            if (detailNameText != null) detailNameText.text = def.displayName;
-            if (detailMetaText != null) detailMetaText.SetText("Lv. {0}/{1}", lvl, def.maxLevel);
-            if (detailEffectText != null) detailEffectText.text = def.description;
+            if (detailNameText != null) detailNameText.text = Localization.Get(def.displayName);
+            if (detailMetaText != null) detailMetaText.SetText(Localization.Get("Lv. {0}/{1}"), lvl, def.maxLevel);
+            if (detailEffectText != null) detailEffectText.text = Localization.Get(def.description);
 
             // Keep button clickable while not Maxed so unaffordable/locked taps deliver denied-shake feedback (§3.7-C).
             if (buyNodeButton != null) buyNodeButton.interactable = state != SkillNodeState.Maxed;
             if (buyNodeLabelText != null)
             {
-                if (state == SkillNodeState.Maxed) buyNodeLabelText.SetText("MAX");
-                else if (state == SkillNodeState.PrestigeLocked) buyNodeLabelText.SetText("REBIRTH {0} REQUIRED", def.minPrestige);
-                else if (state == SkillNodeState.ParentLocked) buyNodeLabelText.SetText("UNLOCK PARENT FIRST");
-                else buyNodeLabelText.SetText("BUY  {0}", cost);
+                if (state == SkillNodeState.Maxed) buyNodeLabelText.SetText(Localization.Get("MAX"));
+                else if (state == SkillNodeState.PrestigeLocked) buyNodeLabelText.SetText(Localization.Get("REBIRTH {0} REQUIRED"), def.minPrestige);
+                else if (state == SkillNodeState.ParentLocked) buyNodeLabelText.SetText(Localization.Get("UNLOCK PARENT FIRST"));
+                else buyNodeLabelText.SetText(Localization.Get("BUY  {0}"), cost);
             }
         }
 
@@ -698,7 +738,7 @@ namespace LaunchYourCar.UI
             }
             else
             {
-                mapPanZoom?.CenterMap(instant: false);
+                FrameVisibleNodes();
             }
 
             if (rebirthBannerRoot != null)
@@ -707,7 +747,7 @@ namespace LaunchYourCar.UI
                 _rebirthBannerTimer = Mathf.Max(2.6f, juice.prestigeLockBreakSequenceSec + 1.6f);
                 if (rebirthBannerText != null && prestigeManager != null)
                 {
-                    rebirthBannerText.text = $"REBIRTH P{newPrestigeLevel}!  x{prestigeManager.CurrentCoinMultiplier:0.00} COINS  +{earnedPP} PP";
+                    rebirthBannerText.text = Localization.Format("REBIRTH P{0}!  x{1:0.00} COINS  +{2} PP", newPrestigeLevel, prestigeManager.CurrentCoinMultiplier, earnedPP);
                 }
             }
         }
@@ -863,19 +903,19 @@ namespace LaunchYourCar.UI
 
         private static string FormatShortStatGain(SkillNodeDefinition def)
         {
-            if (def.perLevel <= 0f) return def.displayName.ToUpperInvariant() + "!";
+            if (def.perLevel <= 0f) return Localization.ToUpper(Localization.Get(def.displayName)) + "!";
             if (def.perLevel < 1f)
             {
                 int pct = Mathf.RoundToInt(def.perLevel * 100f);
-                return $"+{pct}% {def.displayName.ToUpperInvariant()}!";
+                return $"+{pct}% {Localization.ToUpper(Localization.Get(def.displayName))}!";
             }
-            return $"+{def.perLevel:0.#} {def.displayName.ToUpperInvariant()}!";
+            return $"+{def.perLevel:0.#} {Localization.ToUpper(Localization.Get(def.displayName))}!";
         }
 
         private void HandlePerkBuyClicked(string perkId) => uiRequests?.RaisePermanentPerkBuy(perkId);
         private void HandleOpenPrestigeClicked() => uiRequests?.RaiseOpenPrestigeModal();
         private void HandleCloseClicked() => uiRequests?.RaiseCloseSkillTree();
-        private void HandleCenterMapClicked() => mapPanZoom?.CenterMap(instant: false);
+        private void HandleCenterMapClicked() => FrameVisibleNodes();
         private void HandleEconomyRefresh(int _) => RefreshAll();
     }
 }

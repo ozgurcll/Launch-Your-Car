@@ -105,7 +105,7 @@ namespace LaunchYourCar.Economy
             upgradeManager.AddCoins(reward, saveImmediately: false);
             upgradeManager.SaveNow();
 
-            economyEvents?.RaiseToastRequested($"Mission Complete! +{reward}");
+            economyEvents?.RaiseToastRequested(Localization.Format("Mission Complete! +{0}", reward));
             economyEvents?.RaiseMissionsChanged();
             return true;
         }

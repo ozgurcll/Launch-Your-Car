@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: LaunchYourCar.Runtime::LaunchYourCar.Data.UIPaletteSO
   standardTheme:
-    chargeWeak: {r: 1, g: 1, b: 1, a: 1}
+    chargeWeak: {r: 0.169, g: 0.227, b: 0.333, a: 1}
     chargeSeg1Good: {r: 0.224, g: 0.827, b: 0.325, a: 1}
     chargeSeg2Great: {r: 1, g: 0.839, b: 0, a: 1}
     chargeSeg3Perfect: {r: 1, g: 0.541, b: 0.118, a: 1}
@@ -33,7 +33,7 @@ MonoBehaviour:
     carBadgeAvailable: {r: 0.18, g: 0.56, b: 0.92, a: 1}
     carBadgeLocked: {r: 0.796, g: 0.843, b: 0.91, a: 1}
   colorblindTheme:
-    chargeWeak: {r: 1, g: 1, b: 1, a: 1}
+    chargeWeak: {r: 0.169, g: 0.227, b: 0.333, a: 1}
     chargeSeg1Good: {r: 0.337, g: 0.706, b: 0.914, a: 1}
     chargeSeg2Great: {r: 0.941, g: 0.894, b: 0.259, a: 1}
     chargeSeg3Perfect: {r: 0.835, g: 0.369, b: 0, a: 1}

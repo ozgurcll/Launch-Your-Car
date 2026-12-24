@@ -957,6 +957,102 @@ MonoBehaviour:
     pitchJitter: 0
     pitchLadderSemitones: 
     ladderResetSeconds: 0.8
+  - eventId: mus.zone.meadow.l2
+    clipNamePrefix: MUS_Meadow_L2
+    clips:
+    - {fileID: 8300000, guid: a66096075345f47f3986cb66540dd059, type: 3}
+    mixerGroupName: MusicDuck
+    loop: 1
+    priority: 100
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -8
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: mus.zone.meadow.l3
+    clipNamePrefix: MUS_Meadow_L3
+    clips:
+    - {fileID: 8300000, guid: e98c6967f7dfd48a8821c0e9cbb23f4c, type: 3}
+    mixerGroupName: MusicDuck
+    loop: 1
+    priority: 100
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -8
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: mus.zone.desert.l2
+    clipNamePrefix: MUS_Desert_L2
+    clips:
+    - {fileID: 8300000, guid: f75bf7d9df2d14f7b9b7ddab2e139513, type: 3}
+    mixerGroupName: MusicDuck
+    loop: 1
+    priority: 100
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -8
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: mus.zone.desert.l3
+    clipNamePrefix: MUS_Desert_L3
+    clips:
+    - {fileID: 8300000, guid: 14eb7a1e12492426c820dcad256dda4f, type: 3}
+    mixerGroupName: MusicDuck
+    loop: 1
+    priority: 100
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -8
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: mus.zone.snow.l2
+    clipNamePrefix: MUS_Snow_L2
+    clips:
+    - {fileID: 8300000, guid: 50e3163680fc84e609f89a8da239b70a, type: 3}
+    mixerGroupName: MusicDuck
+    loop: 1
+    priority: 100
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -8
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
+  - eventId: mus.zone.snow.l3
+    clipNamePrefix: MUS_Snow_L3
+    clips:
+    - {fileID: 8300000, guid: 21cfa8f67f35f4eb4a5bd9aeb0e701e4, type: 3}
+    mixerGroupName: MusicDuck
+    loop: 1
+    priority: 100
+    maxVoices: 1
+    cooldownMs: 0
+    baseVolumeDb: -8
+    volumeJitterDb: 0
+    pitchMin: 1
+    pitchMax: 1
+    pitchJitter: 0
+    pitchLadderSemitones: 
+    ladderResetSeconds: 0.8
   - eventId: amb.garage
     clipNamePrefix: AMB_Garage_Loop
     clips:

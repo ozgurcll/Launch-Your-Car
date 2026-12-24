@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using LaunchYourCar.Economy;
+using LaunchYourCar.Data;
 
 namespace LaunchYourCar.UI
 {
@@ -60,13 +61,13 @@ namespace LaunchYourCar.UI
 
             if (nameText != null && !string.IsNullOrEmpty(info.DisplayName))
             {
-                nameText.SetText(info.DisplayName);
+                nameText.SetText(Localization.Get(info.DisplayName));
             }
 
             if (descText != null)
             {
                 string effect = FormatEffectLabel(info);
-                descText.text = $"Lv. {info.Level}/{info.MaxLevel}  •  {effect}";
+                descText.text = Localization.Format("Lv. {0}/{1}  •  {2}", info.Level, info.MaxLevel, effect);
             }
 
             if (buyButton != null)
@@ -83,7 +84,7 @@ namespace LaunchYourCar.UI
             {
                 if (info.IsMaxed)
                 {
-                    costText.SetText("MAX");
+                    costText.SetText(Localization.Get("MAX"));
                 }
                 else
                 {
@@ -111,13 +112,13 @@ namespace LaunchYourCar.UI
         {
             return info.StatType switch
             {
-                Core.UpgradeStatType.FuelSeconds => $"+{info.PerLevelValue:0.0}s Fuel",
-                Core.UpgradeStatType.MaxSpeed => $"+{info.PerLevelValue * 100f:0}% Speed",
-                Core.UpgradeStatType.CoinMultiplier => $"+{info.PerLevelValue * 100f:0}% Coins",
-                Core.UpgradeStatType.LaunchGreenWidth => $"+{info.PerLevelValue * 100f:0}% Green",
-                Core.UpgradeStatType.AirGravityReduction => $"-{info.PerLevelValue * 100f:0}% Glide",
-                Core.UpgradeStatType.BounceAndLanding => $"+{info.PerLevelValue * 100f:0}% Bounce",
-                Core.UpgradeStatType.Nitro => $"+{info.PerLevelValue:0.00}s Nitro",
+                Core.UpgradeStatType.FuelSeconds => Localization.Format("+{0:0.0}s Fuel", info.PerLevelValue),
+                Core.UpgradeStatType.MaxSpeed => Localization.Format("+{0:0}% Speed", info.PerLevelValue * 100f),
+                Core.UpgradeStatType.CoinMultiplier => Localization.Format("+{0:0}% Coins", info.PerLevelValue * 100f),
+                Core.UpgradeStatType.LaunchGreenWidth => Localization.Format("+{0:0}% Green", info.PerLevelValue * 100f),
+                Core.UpgradeStatType.AirGravityReduction => Localization.Format("-{0:0}% Glide", info.PerLevelValue * 100f),
+                Core.UpgradeStatType.BounceAndLanding => Localization.Format("+{0:0}% Bounce", info.PerLevelValue * 100f),
+                Core.UpgradeStatType.Nitro => Localization.Format("+{0:0.00}s Nitro", info.PerLevelValue),
                 _ => $"+{info.PerLevelValue:0.##}"
             };
         }
