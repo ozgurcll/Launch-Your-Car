@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using LaunchYourCar.Core;
 using LaunchYourCar.Economy;
 using LaunchYourCar.Events;
 using LaunchYourCar.Save;
+using LaunchYourCar.Data;
 
 namespace LaunchYourCar.UI
 {
@@ -90,7 +92,7 @@ namespace LaunchYourCar.UI
 
                 MissionProgressEntry m = list[i];
                 if (slot.root != null) slot.root.SetActive(true);
-                if (slot.descText != null) slot.descText.text = m.description;
+                if (slot.descText != null) slot.descText.text = FormatDescription(m);
                 if (slot.progressFill != null) slot.progressFill.fillAmount = m.target > 0 ? Mathf.Clamp01((float)m.progress / m.target) : 0f;
                 if (slot.progressText != null) slot.progressText.SetText("{0}/{1}", m.progress, m.target);
                 if (slot.rewardText != null) slot.rewardText.SetText("+{0}", m.rewardCoins);
@@ -100,8 +102,29 @@ namespace LaunchYourCar.UI
                     bool ready = m.IsCompleted && !m.claimed;
                     slot.claimButton.gameObject.SetActive(ready);
                     slot.claimButton.interactable = ready;
+
+                    // The claim button covers the reward badge, so it carries the amount itself.
+                    TMP_Text claimText = slot.claimButton.GetComponentInChildren<TMP_Text>(true);
+                    if (claimText != null) claimText.SetText("CLAIM!\n+{0}", m.rewardCoins);
                 }
             }
+        }
+
+        // Descriptions are saved already formatted in plural, so a target of 1 is corrected on display.
+        private static string FormatDescription(MissionProgressEntry m)
+        {
+            if (m.target != 1 || string.IsNullOrEmpty(m.description)) return m.description;
+
+            return m.type switch
+            {
+                MissionType.UseRampsSingleRun => m.description.Replace("ramps", "ramp"),
+                MissionType.CollectCoinsTotal => m.description.Replace("coins", "coin"),
+                MissionType.PerfectLaunchCount => m.description.Replace("launches", "launch"),
+                MissionType.NearMissSingleRun => m.description.Replace("Misses", "Miss"),
+                MissionType.CollectFuelTotal => m.description.Replace("cans", "can"),
+                MissionType.DriveUniqueCars => m.description.Replace("cars", "car"),
+                _ => m.description
+            };
         }
 
         private void HandleClaimClicked(int slotIndex)

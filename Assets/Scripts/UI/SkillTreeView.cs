@@ -290,6 +290,46 @@ namespace LaunchYourCar.UI
             return skillTreeManager.GetNodeLevel(def.parentId) >= 1;
         }
 
+        // Node icons live on the hex prefabs, not in the catalog. Nodes without their own hex reuse the closest parent icon.
+        public Sprite FindNodeIcon(string nodeId)
+        {
+            if (hexNodes == null || skillTreeManager == null || skillTreeManager.Catalog == null) return null;
+
+            SkillNodeDefinition def = skillTreeManager.Catalog.FindNode(nodeId);
+            while (def != null)
+            {
+                for (int i = 0; i < hexNodes.Length; i++)
+                {
+                    if (hexNodes[i] == null || hexNodes[i].NodeId != def.id) continue;
+                    Sprite icon = hexNodes[i].IconSprite;
+                    if (icon != null) return icon;
+                }
+                def = string.IsNullOrEmpty(def.parentId) ? null : skillTreeManager.Catalog.FindNode(def.parentId);
+            }
+            return null;
+        }
+
+        private void FrameVisibleNodes()
+        {
+            if (mapPanZoom == null || hexNodes == null) return;
+
+            Vector2 min = Vector2.positiveInfinity;
+            Vector2 max = Vector2.negativeInfinity;
+            for (int i = 0; i < hexNodes.Length; i++)
+            {
+                HexNodeView view = hexNodes[i];
+                if (view == null || !view.gameObject.activeSelf) continue;
+
+                Vector2 pos = view.RectTransform.anchoredPosition;
+                Vector2 half = view.RectTransform.sizeDelta * 0.5f;
+                min = Vector2.Min(min, pos - half);
+                max = Vector2.Max(max, pos + half);
+            }
+
+            if (min.x > max.x) mapPanZoom.CenterMap(instant: false);
+            else mapPanZoom.FrameArea(Rect.MinMaxRect(min.x, min.y, max.x, max.y));
+        }
+
         private SkillTreeJuiceSettings GetJuice()
         {
             return feelConfig != null ? feelConfig.SkillTreeJuice : SkillTreeJuiceSettings.Default;
@@ -302,7 +342,7 @@ namespace LaunchYourCar.UI
             SkillTreeJuiceSettings juice = GetJuice();
             float stagger = juice.nodeStaggerSec > 0f ? juice.nodeStaggerSec : 0.02f;
 
-            // Stagger hex pop-ins outward from map center (0, 0) + find closest affordable node (§3.7-A).
+            // Stagger hex pop-ins outward from map center (0, 0) + select closest affordable node (§3.7-A).
             HexNodeView bestFocusNode = null;
             float bestFocusDistSq = float.MaxValue;
 
@@ -331,12 +371,10 @@ namespace LaunchYourCar.UI
                 _selectedNodeId = bestFocusNode.NodeId;
                 RefreshNodes();
                 RefreshDetailPanel();
-                mapPanZoom?.FocusOnNode(bestFocusNode.RectTransform, juice.openFocusDurationSec);
             }
-            else
-            {
-                mapPanZoom?.CenterMap(instant: false);
-            }
+
+            // Frame the whole revealed tree so edge nodes are never cut off on narrow portrait screens.
+            FrameVisibleNodes();
         }
 
         private UIPaletteTheme GetActivePalette()
@@ -698,7 +736,7 @@ namespace LaunchYourCar.UI
             }
             else
             {
-                mapPanZoom?.CenterMap(instant: false);
+                FrameVisibleNodes();
             }
 
             if (rebirthBannerRoot != null)
@@ -875,7 +913,7 @@ namespace LaunchYourCar.UI
         private void HandlePerkBuyClicked(string perkId) => uiRequests?.RaisePermanentPerkBuy(perkId);
         private void HandleOpenPrestigeClicked() => uiRequests?.RaiseOpenPrestigeModal();
         private void HandleCloseClicked() => uiRequests?.RaiseCloseSkillTree();
-        private void HandleCenterMapClicked() => mapPanZoom?.CenterMap(instant: false);
+        private void HandleCenterMapClicked() => FrameVisibleNodes();
         private void HandleEconomyRefresh(int _) => RefreshAll();
     }
 }

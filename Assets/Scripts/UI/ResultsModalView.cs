@@ -15,6 +15,7 @@ namespace LaunchYourCar.UI
         [SerializeField] private UpgradeManager upgradeManager;
         [SerializeField] private MissionManager missionManager;
         [SerializeField] private SkillTreeManager skillTreeManager;
+        [SerializeField] private SkillTreeView skillTreeView;
 
         [Header("Events")]
         [SerializeField] private EconomyEventsSO economyEvents;
@@ -68,6 +69,15 @@ namespace LaunchYourCar.UI
         private float _countTimer;
         private bool _counting;
         private int _lastDisplayedDist = -1;
+        private RectTransform _panelRect;
+        private Vector2 _panelRestSize;
+
+        private void Awake()
+        {
+            if (skillTreeView == null) skillTreeView = transform.root.GetComponentInChildren<SkillTreeView>(true);
+            if (suggestedCardRoot != null) _panelRect = suggestedCardRoot.transform.parent as RectTransform;
+            if (_panelRect != null) _panelRestSize = _panelRect.sizeDelta;
+        }
 
         private void OnEnable()
         {
@@ -131,6 +141,7 @@ namespace LaunchYourCar.UI
             bool hasBonus = result.BonusCoins > 0;
             if (bonusRowObject != null) bonusRowObject.SetActive(hasBonus);
             if (hasBonus && bonusCoinsText != null) bonusCoinsText.SetText("+{0}", result.BonusCoins);
+            RefreshPanelHeight(hasBonus);
 
             if (totalCoinsText != null) totalCoinsText.SetText("+{0}", result.TotalCoins);
 
@@ -250,6 +261,21 @@ namespace LaunchYourCar.UI
             }
         }
 
+        // Upper rows hang from the panel top and the card/buttons from its bottom: a hidden bonus row shrinks the panel by one row.
+        private void RefreshPanelHeight(bool hasBonus)
+        {
+            if (_panelRect == null || bonusRowObject == null) return;
+
+            float hiddenHeight = 0f;
+            if (!hasBonus)
+            {
+                hiddenHeight = ((RectTransform)bonusRowObject.transform).rect.height;
+                VerticalLayoutGroup list = bonusRowObject.GetComponentInParent<VerticalLayoutGroup>(true);
+                if (list != null) hiddenHeight += list.spacing;
+            }
+            _panelRect.sizeDelta = _panelRestSize - new Vector2(0f, hiddenHeight);
+        }
+
         private void RefreshSuggestedUpgrade()
         {
             if (suggestedCardRoot == null || skillTreeManager == null || skillTreeManager.Catalog == null)
@@ -277,7 +303,13 @@ namespace LaunchYourCar.UI
             bool canAfford = skillTreeManager.CanBuyNode(def.id);
 
             suggestedCardRoot.SetActive(true);
-            if (suggestedNameText != null) suggestedNameText.text = $"{def.displayName}  Lv.{lvl + 1}";
+            if (suggestedIconImage != null && skillTreeView != null)
+            {
+                Sprite icon = skillTreeView.FindNodeIcon(def.id);
+                suggestedIconImage.enabled = icon != null;
+                suggestedIconImage.sprite = icon;
+            }
+            if (suggestedNameText != null) suggestedNameText.text = def.displayName;
             if (suggestedDescText != null) suggestedDescText.SetText("Lv. {0}/{1}", lvl, def.maxLevel);
             if (quickUpgradeCostText != null) quickUpgradeCostText.SetText("{0}", cost);
             if (quickUpgradeButton != null) quickUpgradeButton.interactable = canAfford;

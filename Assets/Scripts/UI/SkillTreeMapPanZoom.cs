@@ -16,6 +16,7 @@ namespace LaunchYourCar.UI
         [SerializeField] private float panLimitY = 950f;
         [SerializeField] private float rubberBandMargin = 140f;
         [SerializeField] private float scrollZoomSpeed = 0.12f;
+        [SerializeField] private float framePadding = 48f;
 
         private float _currentZoom = 0.85f;
         private float _lastPinchDist;
@@ -70,6 +71,18 @@ namespace LaunchYourCar.UI
                 float dur = feelConfig != null ? feelConfig.SkillTreeJuice.openFocusDurationSec : 0.28f;
                 FocusOnAnchoredPosition(Vector2.zero, dur);
             }
+        }
+
+        // Fits a MapContent-space area inside the viewport (never above authored size) and glides to its center.
+        public void FrameArea(Rect area)
+        {
+            if (mapContent == null) return;
+            float dur = feelConfig != null ? feelConfig.SkillTreeJuice.openFocusDurationSec : 0.28f;
+
+            Vector2 viewSize = ((RectTransform)transform).rect.size - Vector2.one * (framePadding * 2f);
+            float fit = Mathf.Min(viewSize.x / Mathf.Max(1f, area.width), viewSize.y / Mathf.Max(1f, area.height));
+            ApplyZoom(Mathf.Min(fit, 1f));
+            FocusOnAnchoredPosition(-area.center * _currentZoom, dur);
         }
 
         public void FocusOnNode(RectTransform nodeRect, float durationSec = -1f)
