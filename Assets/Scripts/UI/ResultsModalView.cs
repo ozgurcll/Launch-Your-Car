@@ -25,6 +25,7 @@ namespace LaunchYourCar.UI
         [SerializeField] private TMP_Text tierTitleText;
         [SerializeField] private TMP_Text distanceResultText;
         [SerializeField] private TMP_Text bestDistanceText;
+        [SerializeField] private TMP_Text nextGoalText;
         [SerializeField] private GameObject newBestBadge;
         [SerializeField] private Transform starburstTransform;
         [SerializeField] private Sprite weakBannerSprite;
@@ -116,6 +117,7 @@ namespace LaunchYourCar.UI
             if (newBestBadge != null) newBestBadge.SetActive(result.IsNewBest);
             if (starburstTransform != null) starburstTransform.gameObject.SetActive(result.IsNewBest);
             if (bestDistanceText != null) bestDistanceText.SetText("BEST {0} m", result.BestDistanceMeters);
+            RefreshNextGoal(result);
 
             if (newBestConfettiVfx != null)
             {
@@ -226,6 +228,25 @@ namespace LaunchYourCar.UI
                     _ => "RUN COMPLETE"
                 };
                 tierTitleText.SetText(title);
+            }
+        }
+
+        private void RefreshNextGoal(RunResult result)
+        {
+            if (nextGoalText == null) return;
+
+            int remaining = result.NextGoalRemainingMeters;
+            bool hasGoal = remaining > 0;
+            nextGoalText.gameObject.SetActive(hasGoal);
+            if (!hasGoal) return;
+
+            if (!string.IsNullOrEmpty(result.NextGoalCarName))
+            {
+                nextGoalText.text = string.Format("{0} m TO UNLOCK {1}", remaining, result.NextGoalCarName);
+            }
+            else
+            {
+                nextGoalText.SetText("{0} m TO +{1} COINS", remaining, result.NextGoalRewardCoins);
             }
         }
 

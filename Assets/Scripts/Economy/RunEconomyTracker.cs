@@ -37,6 +37,11 @@ namespace LaunchYourCar.Economy
         private bool _runActive;
         private int _lastDoubleEligibleCoins;
         private bool _doubleAdClaimedThisResult;
+        private int _runStartBestMeters;
+        private bool _bestPassedThisRun;
+        private bool _hasLuckyRunBonus;
+        private bool _luckyRunRolled;
+        private LuckyRunBonusDefinition _luckyRunBonus;
 
         public int PickedCoins => _pickedCoins;
         public int BonusCoins => _milestoneCoins;
@@ -95,7 +100,16 @@ namespace LaunchYourCar.Economy
                 _pendingZones.Clear();
                 _lastDoubleEligibleCoins = 0;
                 _doubleAdClaimedThisResult = false;
+                _runStartBestMeters = upgradeManager != null ? upgradeManager.BestDistanceMeters : 0;
+                _bestPassedThisRun = false;
                 _runActive = true;
+
+                // The roll is kept until the run is finalized, so restarting from pause cannot re-roll it.
+                if (!_luckyRunRolled)
+                {
+                    _luckyRunRolled = true;
+                    RollLuckyRunBonus();
+                }
             }
             else if (phase == GamePhase.Garage)
             {
@@ -129,6 +143,74 @@ namespace LaunchYourCar.Economy
             _currentDistanceMeters = meters;
             CheckMilestones(meters);
             CheckDistanceJackpot(meters);
+            CheckBestDistancePassed(meters);
+        }
+
+        // Personal best marker: celebrate the moment this run passes the previous record.
+        private void CheckBestDistancePassed(int meters)
+        {
+            if (_bestPassedThisRun || _runStartBestMeters <= 0 || meters <= _runStartBestMeters) return;
+
+            _bestPassedThisRun = true;
+            economyEvents?.RaiseToastRequested("NEW BEST!");
+            runEvents?.RaiseHapticRequested(HapticTier.Success);
+        }
+
+        // Lucky Run: some runs roll a random coin boost, announced while charging.
+        private void RollLuckyRunBonus()
+        {
+            _hasLuckyRunBonus = false;
+            if (economyConfig == null || upgradeManager == null || upgradeManager.SaveData == null) return;
+
+            int runsCompleted = upgradeManager.SaveData.totalRunsCompleted;
+            _hasLuckyRunBonus = economyConfig.TryRollLuckyRunBonus(runsCompleted, Random.value, Random.value, out _luckyRunBonus);
+            if (_hasLuckyRunBonus && !string.IsNullOrEmpty(_luckyRunBonus.toastText))
+            {
+                economyEvents?.RaiseToastRequested(_luckyRunBonus.toastText);
+            }
+        }
+
+        private float GetLuckyRunMultiplier(LuckyRunBonusType type)
+        {
+            return _hasLuckyRunBonus && _luckyRunBonus.type == type ? Mathf.Max(1f, _luckyRunBonus.multiplier) : 1f;
+        }
+
+        // Results "next goal" line: nearest unclaimed milestone or locked car.
+        // Milestones restart with each Rebirth cycle, cars unlock on the all-time best.
+        private void FindNextGoal(int bestMeters, out int goalMeters, out int remainingMeters, out int rewardCoins, out string carName)
+        {
+            goalMeters = 0;
+            remainingMeters = 0;
+            rewardCoins = 0;
+            carName = null;
+            if (upgradeManager == null || upgradeManager.SaveData == null) return;
+
+            SaveData save = upgradeManager.SaveData;
+            int cycleBestMeters = save.cycleBestDistanceMeters;
+            MilestoneDefinition[] milestones = economyConfig != null ? economyConfig.Milestones : null;
+            if (milestones != null)
+            {
+                for (int i = 0; i < milestones.Length; i++)
+                {
+                    int dist = milestones[i].distanceMeters;
+                    if (dist <= cycleBestMeters || save.IsMilestoneClaimed(dist)) continue;
+                    if (goalMeters <= 0 || dist < goalMeters)
+                    {
+                        goalMeters = dist;
+                        remainingMeters = dist - cycleBestMeters;
+                        rewardCoins = milestones[i].coinReward;
+                    }
+                }
+            }
+
+            VehicleDefinition nextCar = upgradeManager.FindNextLockedVehicle(bestMeters);
+            if (nextCar != null && (goalMeters <= 0 || nextCar.unlockDistanceMeters - bestMeters < remainingMeters))
+            {
+                goalMeters = nextCar.unlockDistanceMeters;
+                remainingMeters = nextCar.unlockDistanceMeters - bestMeters;
+                rewardCoins = 0;
+                carName = nextCar.displayName;
+            }
         }
 
         // eco_jackpot (Gold Rain): surprise coin burst every 500m (Skill Tree Spec §4.2).
@@ -196,10 +278,11 @@ namespace LaunchYourCar.Economy
             float overdriveMult = zoneCatalog != null ? zoneCatalog.GetOverdriveCoinMultiplier(_currentDistanceMeters) : 1f;
 
             float launchCoinMult = _lastLaunchCoinMult >= 1f ? _lastLaunchCoinMult : 1f;
-            int distanceCoins = Mathf.FloorToInt(_currentDistanceMeters * coinsPerMeter * coinMult * overdriveMult * launchCoinMult);
-            int pickupCoins = Mathf.FloorToInt(_pickedCoins * launchCoinMult);
+            int distanceCoins = Mathf.FloorToInt(_currentDistanceMeters * coinsPerMeter * coinMult * overdriveMult * launchCoinMult
+                                                 * GetLuckyRunMultiplier(LuckyRunBonusType.DistanceCoins));
+            int pickupCoins = Mathf.FloorToInt(_pickedCoins * launchCoinMult * GetLuckyRunMultiplier(LuckyRunBonusType.PickupCoins));
             int rawStuntCoins = stuntTracker != null ? stuntTracker.CollectFinalStuntCoins() : 0;
-            int stuntCoins = Mathf.FloorToInt(rawStuntCoins * launchCoinMult);
+            int stuntCoins = Mathf.FloorToInt(rawStuntCoins * launchCoinMult * GetLuckyRunMultiplier(LuckyRunBonusType.StuntCoins));
             // GDD v1.0 §3.1 & §7.1: launchCoinMult applies to Distance + Pickup + Stunt coins, never to Milestones.
             int bonusCoins = stuntCoins + _milestoneCoins;
             int totalCoins = distanceCoins + pickupCoins + bonusCoins;
@@ -222,6 +305,7 @@ namespace LaunchYourCar.Economy
             bool isNewBest = false;
             string unlockedCarId = null;
             string unlockedCarName = null;
+            int welcomeBonusCoins = 0;
 
             if (upgradeManager != null && upgradeManager.SaveData != null)
             {
@@ -252,6 +336,19 @@ namespace LaunchYourCar.Economy
                     unlockedCarName = unlockedCar.displayName;
                 }
 
+                // Welcome Bonus: tops the first runs up so the cheapest Skill Tree node is always affordable.
+                if (economyConfig != null)
+                {
+                    welcomeBonusCoins = economyConfig.GetWelcomeBonusCoins(save.totalRunsCompleted, totalCoins);
+                    if (welcomeBonusCoins > 0)
+                    {
+                        _milestoneCoins += welcomeBonusCoins;
+                        bonusCoins += welcomeBonusCoins;
+                        totalCoins += welcomeBonusCoins;
+                        economyEvents?.RaiseToastRequested(string.Format("WELCOME BONUS! +{0}", welcomeBonusCoins));
+                    }
+                }
+
                 save.totalRunsCompleted++;
                 int hintCount = chargeConfig != null ? chargeConfig.HintRunCount : 3;
                 if (save.totalRunsCompleted >= hintCount)
@@ -267,6 +364,8 @@ namespace LaunchYourCar.Economy
             _pendingMilestones.Clear();
 
             string suggestedId = upgradeManager != null ? upgradeManager.GetCheapestUpgradeId() : null;
+            FindNextGoal(newBest, out int nextGoalMeters, out int nextGoalRemaining, out int nextGoalReward, out string nextGoalCarName);
+            _luckyRunRolled = false;
 
             return new RunResult
             {
@@ -285,7 +384,12 @@ namespace LaunchYourCar.Economy
                 DoubleAdEligibleCoins = eligibleForDouble,
                 SuggestedUpgradeId = suggestedId,
                 NewlyUnlockedCarId = unlockedCarId,
-                NewlyUnlockedCarName = unlockedCarName
+                NewlyUnlockedCarName = unlockedCarName,
+                WelcomeBonusCoins = welcomeBonusCoins,
+                NextGoalMeters = nextGoalMeters,
+                NextGoalRemainingMeters = nextGoalRemaining,
+                NextGoalRewardCoins = nextGoalReward,
+                NextGoalCarName = nextGoalCarName
             };
         }
 

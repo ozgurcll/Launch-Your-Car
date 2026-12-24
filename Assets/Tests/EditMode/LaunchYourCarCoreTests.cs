@@ -210,6 +210,39 @@ namespace LaunchYourCar.Tests.EditMode
         }
 
         [Test]
+        public void EconomyConfig_LuckyRunAndWelcomeBonus_FollowChanceAndFirstRunRules()
+        {
+            EconomyConfigSO eco = ScriptableObject.CreateInstance<EconomyConfigSO>();
+            try
+            {
+                Assert.That(eco.LuckyRun.chance, Is.EqualTo(0.35f).Within(0.001f));
+                Assert.That(eco.LuckyRunBonuses.Length, Is.EqualTo(3));
+
+                // First runs never roll a Lucky Run, so it cannot hide the Welcome Bonus.
+                Assert.That(eco.TryRollLuckyRunBonus(1, 0.0f, 0.0f, out _), Is.False);
+                Assert.That(eco.TryRollLuckyRunBonus(2, 0.35f, 0.0f, out _), Is.False);
+
+                Assert.That(eco.TryRollLuckyRunBonus(2, 0.34f, 0.0f, out LuckyRunBonusDefinition pickup), Is.True);
+                Assert.That(pickup.type, Is.EqualTo(LuckyRunBonusType.PickupCoins));
+                Assert.That(pickup.multiplier, Is.EqualTo(2.0f).Within(0.001f));
+
+                Assert.That(eco.TryRollLuckyRunBonus(10, 0.0f, 0.5f, out LuckyRunBonusDefinition distance), Is.True);
+                Assert.That(distance.type, Is.EqualTo(LuckyRunBonusType.DistanceCoins));
+
+                Assert.That(eco.TryRollLuckyRunBonus(10, 0.0f, 1.0f, out LuckyRunBonusDefinition stunt), Is.True);
+                Assert.That(stunt.type, Is.EqualTo(LuckyRunBonusType.StuntCoins));
+
+                Assert.That(eco.GetWelcomeBonusCoins(0, 38), Is.EqualTo(22));
+                Assert.That(eco.GetWelcomeBonusCoins(1, 60), Is.EqualTo(0));
+                Assert.That(eco.GetWelcomeBonusCoins(1, 75), Is.EqualTo(0));
+                Assert.That(eco.GetWelcomeBonusCoins(2, 0), Is.EqualTo(0));
+            }
+            finally
+            {
+                Object.DestroyImmediate(eco);
+            }
+        }
+
         public void ChunkSelectionUtility_RespectsConsecutiveGuardAnd60_25_15Weights()
         {
             Assert.That(ChunkSelectionUtility.RollChunkType(0.30f), Is.EqualTo(ChunkType.ObstacleOnly));

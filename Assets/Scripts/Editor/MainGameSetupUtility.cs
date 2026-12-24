@@ -270,6 +270,8 @@ namespace LaunchYourCar.Editor
             GameObject signPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Prefabs/World/PF_DistanceSign.prefab");
             SetField(chunkSpawner, "distanceSignPrefab", signPrefab);
             SetField(chunkSpawner, "carTransform", carRootGo.transform);
+            SetField(chunkSpawner, "upgradeManager", upgradeManager);
+            SetField(chunkSpawner, "bestMarkerPrefab", AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Prefabs/World/PF_BestMarker.prefab"));
             SetField(chunkSpawner, "runEvents", runEvents);
 
             // AudioManager & HapticsService

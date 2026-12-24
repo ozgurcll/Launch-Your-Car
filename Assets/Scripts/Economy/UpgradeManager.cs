@@ -165,6 +165,25 @@ namespace LaunchYourCar.Economy
             return newlyUnlocked;
         }
 
+        public VehicleDefinition FindNextLockedVehicle(int bestDistanceMeters)
+        {
+            if (_saveData == null || vehicleCatalog == null) return null;
+
+            VehicleDefinition next = null;
+            for (int i = 0; i < vehicleCatalog.Count; i++)
+            {
+                VehicleDefinition def = vehicleCatalog.GetAt(i);
+                if (def == null || def.unlockDistanceMeters <= bestDistanceMeters) continue;
+                // Prestige tiers can unlock a car before its distance is reached.
+                if (_saveData.IsCarOwned(def.id) || _saveData.IsCarUnlockedNotified(def.id)) continue;
+                if (next == null || def.unlockDistanceMeters < next.unlockDistanceMeters)
+                {
+                    next = def;
+                }
+            }
+            return next;
+        }
+
         public bool TryPurchaseVehicle(string carId)
         {
             if (_saveData == null || vehicleCatalog == null) return false;

@@ -104,6 +104,13 @@ namespace LaunchYourCar.Core
         DriveUniqueCars = 6
     }
 
+    public enum LuckyRunBonusType
+    {
+        PickupCoins = 0,
+        DistanceCoins = 1,
+        StuntCoins = 2
+    }
+
     public enum HapticTier
     {
         Selection = 0,
@@ -194,5 +201,10 @@ namespace LaunchYourCar.Core
         public string SuggestedUpgradeId;
         public string NewlyUnlockedCarId;
         public string NewlyUnlockedCarName;
+        public int WelcomeBonusCoins;
+        public int NextGoalMeters;
+        public int NextGoalRemainingMeters;
+        public int NextGoalRewardCoins;
+        public string NextGoalCarName;
     }
 }

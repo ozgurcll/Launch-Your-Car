@@ -1396,6 +1396,7 @@ MonoBehaviour:
   upgradeCatalog: {fileID: 11400000, guid: ca3fe6e35f5ae4d808b6fd136a894a57, type: 2}
   vehicleCatalog: {fileID: 11400000, guid: e3ba9d00a0270446d9e074c8362e8019, type: 2}
   prestigeConfig: {fileID: 11400000, guid: 02bfce33d049640faaccc45d8b6cfed9, type: 2}
+  localizationTable: {fileID: 11400000, guid: 0bdbb97dba4d3479383675fca260a490, type: 2}
   economyEvents: {fileID: 11400000, guid: ccec48238bb5c4cdb9aa287f23baf828, type: 2}
   uiRequests: {fileID: 11400000, guid: a69fada8488004b6fa5eac2a405189ee, type: 2}
 --- !u!114 &1404570121
@@ -1445,7 +1446,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9081a9897e359428ab899c02f7687723, type: 2}
   - {fileID: 11400000, guid: f31ded81755e8404eabb2650c982afc8, type: 2}
   distanceSignPrefab: {fileID: 4290155911926370692, guid: bd4f7f26253844f15842d33612b9c6d7, type: 3}
+  bestMarkerPrefab: {fileID: 4503612570700431730, guid: 657236502de3946b086b4e0dcdaff85a, type: 3}
   carTransform: {fileID: 946326691}
+  upgradeManager: {fileID: 1404570120}
   runEvents: {fileID: 11400000, guid: 52792c11f2b5e46f8927313a6f09f740, type: 2}
   chunkLengthMeters: 100
   visibleChunksAhead: 4
@@ -1460,6 +1463,16 @@ MonoBehaviour:
   boostPadMinDistance: 450
   rampBigMinDistance: 600
   launchStationMinDistance: 1200
+  bestMarkerMinDistance: 50
+  rescueFuelCansPerRun: 1
+  rescueFuelCanLeadSeconds: 1.2
+  rescueFuelCanMinAhead: 15
+  rescueFuelCanMaxAhead: 45
+  rescueFuelCanMinSpeed: 12
+  rescueFuelCanLaneWidth: 2.75
+  rescueFuelCanClearanceX: 2.6
+  rescueFuelCanClearanceZ: 6
+  rescueFuelCanHeight: 0.8
 --- !u!114 &1404570123
 MonoBehaviour:
   m_ObjectHideFlags: 0
